@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BASTA ARCADE — Stop Personalizable</title>
+  <meta name="description" content="Juego de Stop / Basta / Tutti Frutti multijugador local y online con categorías por país y reglas 100% personalizables." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand" id="btn-home" role="button" tabindex="0" title="Volver al inicio">
+        <span class="brand-badge">STOP</span>
+        <span class="brand-title">BASTA ARCADE</span>
+      </div>
+      <div class="topbar-meta" id="topbar-meta"></div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="alert"></div>
+
+    <!-- VIEW 1: HOME / ENTRY -->
+    <main id="view-home" class="view active">
+      <section class="hero-block">
+        <h1>Tu Stop, tus reglas.</h1>
+        <p class="hero-sub">
+          Elige categorías de tu país o créalas desde cero, juega sin mínimos absurdos y compite en modo local o en salas online.
+        </p>
+      </section>
+
+      <section class="home-grid">
+        <!-- Player Profile Card -->
+        <div class="panel profile-panel">
+          <div class="panel-header">
+            <h2>Tu Personaje</h2>
+            <span class="muted-tag">Perfil de jugador</span>
+          </div>
+
+          <div class="field-group">
+            <label for="player-name">Nombre o Apodo</label>
+            <input type="text" id="player-name" maxlength="18" placeholder="Ej. Jugador 1" value="Jugador 1" />
+          </div>
+
+          <div class="field-group">
+            <label>Elige tu Avatar</label>
+            <div id="avatar-picker" class="avatar-grid"></div>
+          </div>
+        </div>
+
+        <!-- Mode Selection Card -->
+        <div class="panel modes-panel">
+          <div class="panel-header">
+            <h2>Modo de Juego</h2>
+            <span class="muted-tag">Elige cómo jugar</span>
+          </div>
+
+          <div class="mode-actions">
+            <button id="btn-create-online" class="btn btn-primary btn-lg">
+              <span class="btn-icon">🌐</span>
+              <span class="btn-text">
+                <strong>Crear Sala Online</strong>
+                <small>Invita amigos con código o agrega bots</small>
+              </span>
+            </button>
+
+            <div class="join-row">
+              <input type="text" id="join-code-input" maxlength="5" placeholder="CÓDIGO (ej. K7P2M)" />
+              <button id="btn-join-online" class="btn btn-secondary">Unirse</button>
+            </div>
+
+            <div class="divider-line"><span>o juega en este dispositivo</span></div>
+
+            <button id="btn-solo-bots" class="btn btn-cyan btn-lg">
+              <span class="btn-icon">🤖</span>
+              <span class="btn-text">
+                <strong>Jugar Solo vs Bots</strong>
+                <small>Partida rápida instantánea contra la IA</small>
+              </span>
+            </button>
+
+            <button id="btn-local-pass" class="btn btn-ghost btn-lg">
+              <span class="btn-icon">📱</span>
+              <span class="btn-text">
+                <strong>Multijugador Local (Por Turnos)</strong>
+                <small>Varios jugadores en el mismo dispositivo</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: LOCAL PASS-AND-PLAY SETUP -->
+    <main id="view-local-setup" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Multijugador Local (Por Turnos)</h2>
+          <p class="muted-text">Agrega a los jugadores que compartirán este dispositivo.</p>
+        </div>
+        <button id="btn-local-back" class="btn btn-ghost">Volver</button>
+      </div>
+
+      <div class="panel">
+        <div class="local-add-row">
+          <input type="text" id="local-player-input" maxlength="18" placeholder="Nombre del jugador..." />
+          <button id="btn-add-local-player" class="btn btn-secondary">Agregar Jugador</button>
+        </div>
+        <div id="local-players-list" class="players-chip-list"></div>
+        <div class="panel-footer">
+          <button id="btn-local-to-lobby" class="btn btn-primary">Configurar Reglas y Categorías →</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 3: LOBBY & CUSTOM RULES -->
+    <main id="view-lobby" class="view">
+      <div class="view-header">
+        <div class="room-title-wrap">
+          <h2 id="lobby-title">Sala de Juego</h2>
+          <div id="room-code-box" class="room-code-box hidden">
+            <span>Código:</span>
+            <strong id="room-code-display">-----</strong>
+            <button id="btn-copy-code" class="btn-mini" title="Copiar código">Copiar</button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-leave-lobby" class="btn btn-ghost">Salir</button>
+          <button id="btn-start-game" class="btn btn-primary">¡Iniciar Partida!</button>
+        </div>
+      </div>
+
+      <div class="lobby-layout">
+        <!-- Players Column -->
+        <aside class="panel players-sidebar">
+          <div class="panel-header">
+            <h3>Jugadores (<span id="player-count">1</span>)</h3>
+            <button id="btn-add-bot" class="btn-mini">+ Bot</button>
+          </div>
+          <ul id="lobby-players-list" class="player-list"></ul>
+        </aside>
+
+        <!-- Custom Rules & Categories Column -->
+        <section class="panel rules-panel">
+          <div class="panel-header">
+            <h3>Categorías y Reglas</h3>
+            <span class="muted-tag" id="rules-lock-hint">Personalizable</span>
+          </div>
+
+          <!-- Country Presets -->
+          <div class="field-group">
+            <label>Plantillas por País o Estilo (1 clic)</label>
+            <div id="preset-buttons" class="preset-grid"></div>
+          </div>
+
+          <!-- Category Editor -->
+          <div class="field-group">
+            <div class="label-row">
+              <label>Categorías Activas (<span id="cat-count">0</span>/15)</label>
+              <span class="muted-text-sm">Sin mínimo obligatorio</span>
+            </div>
+            <div class="cat-add-row" id="cat-add-controls">
+              <input type="text" id="new-category-input" maxlength="28" placeholder="Escribe una categoría nueva (ej. Serie, Marca, Comida)..." />
+              <button id="btn-add-category" class="btn btn-secondary">Agregar</button>
+            </div>
+            <div id="categories-list" class="categories-chips"></div>
+          </div>
+
+          <!-- Rule Controls Grid -->
+          <div class="rules-grid">
+            <div class="field-group">
+              <label for="rule-min-stop">Mínimo para presionar STOP</label>
+              <select id="rule-min-stop">
+                <option value="0">Libre (cuando quieras)</option>
+                <option value="half">Al menos la mitad</option>
+                <option value="all">Todas llenas (100%)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="rule-time">Tiempo por ronda</label>
+              <select id="rule-time">
+                <option value="30">30 segundos (Turbo)</option>
+                <option value="45">45 segundos</option>
+                <option value="60" selected>60 segundos</option>
+                <option value="90">90 segundos</option>
+                <option value="120">120 segundos</option>
+                <option value="0">Sin límite de tiempo</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="rule-rounds">Cantidad de rondas</label>
+              <select id="rule-rounds">
+                <option value="3">3 rondas</option>
+                <option value="5" selected>5 rondas</option>
+                <option value="7">7 rondas</option>
+                <option value="10">10 rondas</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="rule-scoring">Sistema de Puntuación</label>
+              <select id="rule-scoring">
+                <option value="arcade">Arcade (15 / 5 / +5 STOP)</option>
+                <option value="classic">Clásica (10 única / 5 rep)</option>
+                <option value="strict">Estricta (10 / 0 / -2 vacía)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="rule-validation">Validación de palabras</label>
+              <select id="rule-validation">
+                <option value="auto">Automática (instantánea)</option>
+                <option value="vote">Votación entre jugadores</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Letters Toggle -->
+          <div class="field-group">
+            <div class="label-row">
+              <label>Letras permitidas</label>
+              <span class="muted-text-sm">Clic para activar o excluir</span>
+            </div>
+            <div id="letters-grid" class="letters-grid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 4: PASS-AND-PLAY CURTAIN -->
+    <main id="view-curtain" class="view">
+      <div class="panel curtain-card">
+        <div class="curtain-avatar" id="curtain-avatar"></div>
+        <h2 id="curtain-title">Turno de Jugador</h2>
+        <p id="curtain-subtitle" class="muted-text">Pásale el dispositivo a este jugador sin mostrar la pantalla anterior.</p>
+        <div class="curtain-letter-hint">
+          Letra de la ronda: <strong id="curtain-letter">A</strong>
+        </div>
+        <button id="btn-curtain-ready" class="btn btn-primary btn-lg">¡Estoy listo, mostrar categorías!</button>
+      </div>
+    </main>
+
+    <!-- VIEW 5: PLAYING ROUND -->
+    <main id="view-play" class="view">
+      <div class="play-hud">
+        <div class="hud-letter-card">
+          <span class="hud-label">LETRA</span>
+          <span id="play-letter" class="hud-letter">A</span>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-round-info">
+            <span id="play-round-badge" class="round-pill">Ronda 1 / 5</span>
+            <span id="play-player-badge" class="player-turn-pill hidden">Turno</span>
+          </div>
+          <div class="timer-bar-wrap">
+            <div id="timer-bar-fill" class="timer-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-timer-card">
+          <span class="hud-label">TIEMPO</span>
+          <span id="play-timer" class="hud-timer">60s</span>
+        </div>
+      </div>
+
+      <div class="play-layout">
+        <form id="answers-form" class="answers-grid" autocomplete="off"></form>
+
+        <div class="play-actions-bar">
+          <div id="stop-requirement-hint" class="stop-hint">Puedes presionar STOP en cualquier momento</div>
+          <button type="button" id="btn-stop" class="btn-stop">¡STOP!</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 6: VOTING PHASE -->
+    <main id="view-voting" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Validación de Respuestas — Letra <span id="vote-letter">A</span></h2>
+          <p class="muted-text">Haz clic en cualquier palabra para marcarla como válida o inválida.</p>
+        </div>
+        <button id="btn-finish-voting" class="btn btn-primary">Confirmar Puntos →</button>
+      </div>
+
+      <div class="panel table-panel">
+        <div id="voting-table-wrap" class="table-scroll"></div>
+      </div>
+    </main>
+
+    <!-- VIEW 7: ROUND RESULTS -->
+    <main id="view-results" class="view">
+      <div class="view-header">
+        <div>
+          <h2 id="results-title">Resultados de la Ronda</h2>
+          <p id="results-subtitle" class="muted-text"></p>
+        </div>
+        <button id="btn-next-round" class="btn btn-primary">Siguiente Ronda →</button>
+      </div>
+
+      <div class="results-layout">
+        <div class="panel table-panel">
+          <div id="results-table-wrap" class="table-scroll"></div>
+        </div>
+
+        <aside class="panel standings-panel">
+          <h3>Tabla General</h3>
+          <ul id="standings-list" class="standings-list"></ul>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 8: GAME OVER PODIUM -->
+    <main id="view-gameover" class="view">
+      <div class="panel gameover-card">
+        <span class="trophy-icon">🏆</span>
+        <h2>¡Fin de la Partida!</h2>
+        <p class="muted-text">Clasificación final</p>
+        <div id="podium-list" class="podium-list"></div>
+        <div class="gameover-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-lg">Jugar de Nuevo (Misma Sala)</button>
+          <button id="btn-back-home" class="btn btn-ghost btn-lg">Volver al Menú</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

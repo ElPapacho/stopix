@@ -1,0 +1,25 @@
+{
+  "name": "basta-arcade",
+  "version": "1.0.0",
+  "description": "Juego de Stop / Basta / Tutti Frutti multijugador local y online con categorías y reglas personalizables.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "stopots",
+    "basta",
+    "tutti-frutti",
+    "game",
+    "multiplayer",
+    "websocket"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -47,16 +47,23 @@
         <div class="panel profile-panel">
           <div class="panel-header">
             <h2>Tu Personaje</h2>
-            <span class="muted-tag">Perfil de jugador</span>
+            <span class="muted-tag">Pixel Art 16-bit</span>
+          </div>
+
+          <div class="profile-top-row">
+            <div class="avatar-preview-box" id="avatar-preview-box"></div>
+            <div class="field-group" style="flex:1; margin-bottom:0;">
+              <label for="player-name">Nombre o Apodo</label>
+              <input type="text" id="player-name" maxlength="18" placeholder="Ej. Jugador 1" value="Jugador 1" />
+              <div class="variant-row">
+                <span class="muted-text-sm">Color:</span>
+                <div id="avatar-variant-picker" class="variant-swatches"></div>
+              </div>
+            </div>
           </div>
 
           <div class="field-group">
-            <label for="player-name">Nombre o Apodo</label>
-            <input type="text" id="player-name" maxlength="18" placeholder="Ej. Jugador 1" value="Jugador 1" />
-          </div>
-
-          <div class="field-group">
-            <label>Elige tu Avatar</label>
+            <div id="avatar-pack-tabs" class="pack-tabs"></div>
             <div id="avatar-picker" class="avatar-grid"></div>
           </div>
         </div>

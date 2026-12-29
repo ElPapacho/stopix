@@ -4,10 +4,14 @@
     mode: null, // 'online' | 'local'
     presets: {},
     avatars: [],
+    avatarPacks: [],
+    avatarVariants: [],
     allLetters: [],
     defaultExcludedLetters: [],
     botWords: {},
-    selectedAvatar: 'rex',
+    selectedPack: 'ki',
+    selectedAvatar: 'kairo',
+    selectedVariant: 'base',
     playerName: 'Jugador 1',
 
     // Online WS state
@@ -69,7 +73,21 @@
   }
 
   function getAvatar(id) {
-    return state.avatars.find((a) => a.id === id) || { emoji: '🎮', name: 'Arcade', color: '#F59E0B' };
+    return state.avatars.find((a) => a.id === id) || state.avatars[0] || { id: 'kairo', emoji: '⚡', name: 'Kairo', img: '/avatars/kairo.png' };
+  }
+
+  function getVariant(variantId) {
+    return state.avatarVariants.find((v) => v.id === variantId) || { id: 'base', name: 'Original', filter: 'none' };
+  }
+
+  function renderAvatarImg(avatarId, variantId = 'base', sizeClass = 'avatar-sprite-sm') {
+    const av = getAvatar(avatarId);
+    const v = getVariant(variantId);
+    const filterStyle = v && v.filter && v.filter !== 'none' ? `style="filter:${v.filter}"` : '';
+    if (av.img) {
+      return `<img src="${av.img}" alt="${escapeHtml(av.name)}" class="avatar-sprite ${sizeClass}" ${filterStyle} />`;
+    }
+    return `<span>${av.emoji || '🎮'}</span>`;
   }
 
   // Arcade Web Audio SFX
@@ -156,7 +174,8 @@
               type: 'join_room',
               code: r.code,
               name: state.playerName,
-              avatarId: state.selectedAvatar
+              avatarId: state.selectedAvatar,
+              avatarVariant: state.selectedVariant
             });
           });
         });
@@ -179,7 +198,9 @@
       const res = await fetch('/api/presets');
       const data = await res.json();
       state.presets = data.presets;
-      state.avatars = data.avatars;
+      state.avatars = data.avatars || [];
+      state.avatarPacks = data.avatarPacks || [];
+      state.avatarVariants = data.avatarVariants || [];
       state.allLetters = data.allLetters;
       state.defaultExcludedLetters = data.defaultExcludedLetters;
       state.botWords = data.botWords || {};
@@ -193,13 +214,56 @@
   }
 
   function renderAvatarPicker() {
+    // Live preview box
+    const previewBox = $('avatar-preview-box');
+    if (previewBox) {
+      previewBox.innerHTML = renderAvatarImg(state.selectedAvatar, state.selectedVariant, 'avatar-sprite');
+    }
+
+    // Color variant swatches
+    const varContainer = $('avatar-variant-picker');
+    if (varContainer) {
+      varContainer.innerHTML = '';
+      state.avatarVariants.forEach((v) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `variant-dot ${state.selectedVariant === v.id ? 'selected' : ''}`;
+        btn.style.backgroundColor = v.swatch;
+        btn.title = v.name;
+        btn.addEventListener('click', () => {
+          state.selectedVariant = v.id;
+          renderAvatarPicker();
+        });
+        varContainer.appendChild(btn);
+      });
+    }
+
+    // Pack tabs
+    const tabsEl = $('avatar-pack-tabs');
+    if (tabsEl) {
+      tabsEl.innerHTML = '';
+      state.avatarPacks.forEach((pack) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = `pack-tab ${state.selectedPack === pack.id ? 'active' : ''}`;
+        tab.textContent = pack.name;
+        tab.addEventListener('click', () => {
+          state.selectedPack = pack.id;
+          renderAvatarPicker();
+        });
+        tabsEl.appendChild(tab);
+      });
+    }
+
+    // Avatar grid filtered by pack
     const container = $('avatar-picker');
     container.innerHTML = '';
-    state.avatars.forEach((av) => {
+    const filtered = state.avatars.filter((a) => !a.pack || a.pack === state.selectedPack);
+    filtered.forEach((av) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `avatar-option ${state.selectedAvatar === av.id ? 'selected' : ''}`;
-      btn.innerHTML = `<span class="avatar-emoji">${av.emoji}</span><span class="avatar-name">${av.name}</span>`;
+      btn.innerHTML = `${renderAvatarImg(av.id, state.selectedVariant, 'avatar-sprite-card')}<span class="avatar-name">${escapeHtml(av.name)}</span>`;
       btn.addEventListener('click', () => {
         state.selectedAvatar = av.id;
         renderAvatarPicker();
@@ -395,7 +459,7 @@
       li.className = 'player-item';
       li.innerHTML = `
         <div class="player-item-left">
-          <span class="player-avatar-dot">${av.emoji}</span>
+          <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
           <span>${escapeHtml(p.name)}</span>
           ${p.id === room.hostId ? '<span class="player-role-badge">Anfitrión</span>' : ''}
           ${p.isBot ? '<span class="player-bot-badge">BOT</span>' : ''}
@@ -562,8 +626,7 @@
     }
     box.innerHTML = msgs
       .map((m) => {
-        const av = getAvatar(m.avatarId);
-        return `<div class="chat-msg"><strong>${av.emoji} ${escapeHtml(m.name)}:</strong>${escapeHtml(m.text)}</div>`;
+        return `<div class="chat-msg"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong>${escapeHtml(m.text)}</div>`;
       })
       .join('');
     box.scrollTop = box.scrollHeight;
@@ -640,8 +703,7 @@
     const tbody = document.createElement('tbody');
     room.players.forEach((p) => {
       const tr = document.createElement('tr');
-      const av = getAvatar(p.avatarId);
-      tr.innerHTML = `<td><strong>${av.emoji} ${escapeHtml(p.name)}</strong></td>`;
+      tr.innerHTML = `<td><strong class="player-inline">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</strong></td>`;
 
       room.rules.categories.forEach((cat) => {
         const td = document.createElement('td');
@@ -700,9 +762,8 @@
     html += '<th>Ronda</th></tr></thead><tbody>';
 
     room.players.forEach((p) => {
-      const av = getAvatar(p.avatarId);
       const rs = room.roundScores[p.id] || { total: 0, byCategory: {} };
-      html += `<tr><td><strong>${av.emoji} ${escapeHtml(p.name)}</strong></td>`;
+      html += `<tr><td><strong class="player-inline">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</strong></td>`;
       room.rules.categories.forEach((cat) => {
         const item = rs.byCategory[cat] || { word: '', pts: 0, status: 'empty' };
         const label = item.word ? `${escapeHtml(item.word)} (${item.pts > 0 ? '+' + item.pts : item.pts})` : `— (${item.pts})`;
@@ -719,11 +780,10 @@
     const sList = $('standings-list');
     sList.innerHTML = '';
     sorted.forEach((p, idx) => {
-      const av = getAvatar(p.avatarId);
       const li = document.createElement('li');
       li.className = 'standing-row';
       li.innerHTML = `
-        <span>#${idx + 1} ${av.emoji} ${escapeHtml(p.name)}</span>
+        <span class="player-inline">#${idx + 1} ${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</span>
         <span class="standing-score">${p.score} pts</span>
       `;
       sList.appendChild(li);
@@ -736,11 +796,10 @@
     list.innerHTML = '';
     const medals = ['🥇', '🥈', '🥉'];
     sorted.forEach((p, idx) => {
-      const av = getAvatar(p.avatarId);
       const li = document.createElement('div');
       li.className = 'standing-row';
       li.innerHTML = `
-        <span>${medals[idx] || `#${idx + 1}`} ${av.emoji} <strong>${escapeHtml(p.name)}</strong></span>
+        <span class="player-inline">${medals[idx] || `#${idx + 1}`} ${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')} <strong>${escapeHtml(p.name)}</strong></span>
         <span class="standing-score">${p.score} pts</span>
       `;
       list.appendChild(li);
@@ -753,8 +812,8 @@
     readProfile();
     state.mode = 'local';
     state.localPlayers = [
-      { id: 'loc_1', name: state.playerName, avatarId: state.selectedAvatar, score: 0 },
-      { id: 'loc_2', name: 'Jugador 2', avatarId: state.avatars[1]?.id || 'neko', score: 0 }
+      { id: 'loc_1', name: state.playerName, avatarId: state.selectedAvatar, avatarVariant: state.selectedVariant, score: 0 },
+      { id: 'loc_2', name: 'Jugador 2', avatarId: state.avatars[1]?.id || 'vex', avatarVariant: 'azul', score: 0 }
     ];
     renderLocalPlayersChips();
     showView('localSetup');
@@ -764,10 +823,9 @@
     const wrap = $('local-players-list');
     wrap.innerHTML = '';
     state.localPlayers.forEach((p, idx) => {
-      const av = getAvatar(p.avatarId);
       const chip = document.createElement('span');
       chip.className = 'cat-chip';
-      chip.innerHTML = `<span>${av.emoji} ${escapeHtml(p.name)}</span>`;
+      chip.innerHTML = `<span class="player-inline">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</span>`;
       if (state.localPlayers.length > 2) {
         const del = document.createElement('button');
         del.textContent = '×';
@@ -819,8 +877,7 @@
 
   function showLocalCurtain() {
     const player = state.room.players[state.localTurnIndex];
-    const av = getAvatar(player.avatarId);
-    $('curtain-avatar').textContent = av.emoji;
+    $('curtain-avatar').innerHTML = renderAvatarImg(player.avatarId, player.avatarVariant, 'avatar-sprite-lg');
     $('curtain-title').textContent = `Turno de ${player.name}`;
     $('curtain-letter').textContent = state.room.currentLetter;
     showView('curtain');
@@ -962,6 +1019,7 @@
           type: 'create_room',
           name: state.playerName,
           avatarId: state.selectedAvatar,
+          avatarVariant: state.selectedVariant,
           rules: createDefaultRules()
         });
       });
@@ -980,7 +1038,8 @@
           type: 'join_room',
           code,
           name: state.playerName,
-          avatarId: state.selectedAvatar
+          avatarId: state.selectedAvatar,
+          avatarVariant: state.selectedVariant
         });
       });
     });
@@ -989,15 +1048,24 @@
       readProfile();
       state.mode = 'local';
       const botAvatars = state.avatars.filter((a) => a.id !== state.selectedAvatar);
+      const variants = state.avatarVariants.map((v) => v.id);
       const players = [
-        { id: 'loc_human', name: state.playerName, avatarId: state.selectedAvatar, isBot: false, score: 0 }
+        {
+          id: 'loc_human',
+          name: state.playerName,
+          avatarId: state.selectedAvatar,
+          avatarVariant: state.selectedVariant,
+          isBot: false,
+          score: 0
+        }
       ];
       for (let i = 0; i < 3; i++) {
-        const av = botAvatars[i % botAvatars.length] || { id: 'rex', name: 'Bot' };
+        const av = botAvatars[(i * 4) % botAvatars.length] || { id: 'vex', name: 'Bot' };
         players.push({
           id: `bot_${i + 1}`,
           name: `Bot ${av.name}`,
           avatarId: av.id,
+          avatarVariant: variants[(i + 1) % variants.length] || 'base',
           isBot: true,
           score: 0
         });

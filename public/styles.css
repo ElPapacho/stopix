@@ -1191,3 +1191,125 @@ table.score-table th {
     font-size: 0.8rem;
   }
 }
+
+/* 16-bit Pixel Art Avatars & Color Variants */
+.profile-top-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.avatar-preview-box {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 60%, rgba(245, 158, 11, 0.16), var(--bg-elevated) 72%);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.avatar-preview-box img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.pack-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pack-tab {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.pack-tab:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.pack-tab.active {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.variant-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.variant-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.variant-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.variant-dot:hover {
+  transform: scale(1.12);
+}
+
+.variant-dot.selected {
+  border-color: #ffffff;
+  transform: scale(1.15);
+}
+
+.avatar-sprite {
+  image-rendering: pixelated;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.avatar-sprite-card {
+  width: 52px;
+  height: 52px;
+}
+
+.avatar-sprite-sm {
+  width: 28px;
+  height: 28px;
+}
+
+.avatar-sprite-xs {
+  width: 22px;
+  height: 22px;
+}
+
+.avatar-sprite-lg {
+  width: 84px;
+  height: 84px;
+}
+
+.player-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}

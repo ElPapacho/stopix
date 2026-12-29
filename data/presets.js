@@ -97,15 +97,43 @@ const CATEGORY_PRESETS = {
   }
 };
 
+const AVATAR_PACKS = [
+  { id: 'ki', name: 'Guerreros Ki' },
+  { id: 'shinobi', name: 'Shinobis' },
+  { id: 'criaturas', name: 'Criaturas' },
+  { id: 'cosmos', name: 'Estelares y Caballeros' }
+];
+
+const AVATAR_VARIANTS = [
+  { id: 'base', name: 'Original', swatch: '#F59E0B', filter: 'none' },
+  { id: 'azul', name: 'Azul Hielo', swatch: '#0EA5E9', filter: 'hue-rotate(185deg) saturate(1.25)' },
+  { id: 'carmesi', name: 'Carmesí', swatch: '#EF4444', filter: 'hue-rotate(310deg) saturate(1.35)' },
+  { id: 'esmeralda', name: 'Esmeralda', swatch: '#10B981', filter: 'hue-rotate(95deg) saturate(1.2)' },
+  { id: 'dorado', name: 'Dorado', swatch: '#EAB308', filter: 'sepia(0.55) saturate(2.1) brightness(1.08)' },
+  { id: 'sombra', name: 'Sombra', swatch: '#64748B', filter: 'saturate(0.35) contrast(1.25) brightness(0.92)' }
+];
+
 const AVATARS = [
-  { id: 'rex', name: 'Rex', color: '#F59E0B', emoji: '🦖' },
-  { id: 'neko', name: 'Neko', color: '#EC4899', emoji: '🐱' },
-  { id: 'astro', name: 'Astro', color: '#0EA5E9', emoji: '🚀' },
-  { id: 'chispa', name: 'Chispa', color: '#EF4444', emoji: '🦊' },
-  { id: 'lobo', name: 'Lobo', color: '#10B981', emoji: '🐺' },
-  { id: 'buho', name: 'Búho', color: '#F97316', emoji: '🦉' },
-  { id: 'pixel', name: 'Píxel', color: '#06B6D4', emoji: '👾' },
-  { id: 'rayo', name: 'Rayo', color: '#EAB308', emoji: '⚡' }
+  // Guerreros Ki
+  { id: 'kairo', name: 'Kairo', pack: 'ki', img: '/avatars/kairo.png', emoji: '⚡' },
+  { id: 'vex', name: 'Vex', pack: 'ki', img: '/avatars/vex.png', emoji: '🔥' },
+  { id: 'cyborg', name: 'Cyborg-18', pack: 'ki', img: '/avatars/cyborg.png', emoji: '🤖' },
+  { id: 'neko', name: 'Neko-Sama', pack: 'ki', img: '/avatars/neko.png', emoji: '🐱' },
+  // Shinobis
+  { id: 'kaze', name: 'Kaze', pack: 'shinobi', img: '/avatars/kaze.png', emoji: '🌀' },
+  { id: 'raiden', name: 'Raiden', pack: 'shinobi', img: '/avatars/raiden.png', emoji: '⚔️' },
+  { id: 'hana', name: 'Hana', pack: 'shinobi', img: '/avatars/hana.png', emoji: '🌸' },
+  { id: 'kuro', name: 'Kuro', pack: 'shinobi', img: '/avatars/kuro.png', emoji: '🥷' },
+  // Criaturas
+  { id: 'chispi', name: 'Chispi', pack: 'criaturas', img: '/avatars/chispi.png', emoji: '⚡' },
+  { id: 'pyro', name: 'Pyro', pack: 'criaturas', img: '/avatars/pyro.png', emoji: '🔥' },
+  { id: 'aqua', name: 'Aqua', pack: 'criaturas', img: '/avatars/aqua.png', emoji: '💧' },
+  { id: 'umbra', name: 'Umbra', pack: 'criaturas', img: '/avatars/umbra.png', emoji: '👻' },
+  // Estelares y Caballeros
+  { id: 'luna', name: 'Luna', pack: 'cosmos', img: '/avatars/luna.png', emoji: '🌙' },
+  { id: 'solaria', name: 'Solaria', pack: 'cosmos', img: '/avatars/solaria.png', emoji: '⭐' },
+  { id: 'pegaso', name: 'Pegaso', pack: 'cosmos', img: '/avatars/pegaso.png', emoji: '🛡️' },
+  { id: 'aureo', name: 'Áureo', pack: 'cosmos', img: '/avatars/aureo.png', emoji: '👑' }
 ];
 
 const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -138,6 +166,8 @@ const BOT_WORDS = {
 module.exports = {
   CATEGORY_PRESETS,
   AVATARS,
+  AVATAR_PACKS,
+  AVATAR_VARIANTS,
   ALL_LETTERS,
   DEFAULT_EXCLUDED_LETTERS,
   BOT_WORDS

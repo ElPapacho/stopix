@@ -6,6 +6,8 @@ const { WebSocketServer } = require('ws');
 const {
   CATEGORY_PRESETS,
   AVATARS,
+  AVATAR_PACKS,
+  AVATAR_VARIANTS,
   ALL_LETTERS,
   DEFAULT_EXCLUDED_LETTERS,
   BOT_WORDS
@@ -83,6 +85,7 @@ function sanitizeRoomState(room) {
       id: p.id,
       name: p.name,
       avatarId: p.avatarId,
+      avatarVariant: p.avatarVariant || 'base',
       isBot: !!p.isBot,
       score: p.score,
       connected: p.isBot ? true : p.connected,
@@ -291,6 +294,8 @@ const server = http.createServer((req, res) => {
       JSON.stringify({
         presets: CATEGORY_PRESETS,
         avatars: AVATARS,
+        avatarPacks: AVATAR_PACKS,
+        avatarVariants: AVATAR_VARIANTS,
         allLetters: ALL_LETTERS,
         defaultExcludedLetters: DEFAULT_EXCLUDED_LETTERS,
         botWords: BOT_WORDS
@@ -399,7 +404,8 @@ wss.on('connection', (ws) => {
           {
             id: playerId,
             name: playerName,
-            avatarId: msg.avatarId || 'rex',
+            avatarId: msg.avatarId || 'kairo',
+            avatarVariant: msg.avatarVariant || 'base',
             isBot: false,
             score: 0,
             connected: true,
@@ -452,6 +458,7 @@ wss.on('connection', (ws) => {
         id: playerId,
         name: (msg.name || `Jugador ${room.players.length + 1}`).slice(0, 18),
         avatarId: msg.avatarId || AVATARS[room.players.length % AVATARS.length].id,
+        avatarVariant: msg.avatarVariant || 'base',
         isBot: false,
         score: 0,
         connected: true,

@@ -211,6 +211,20 @@
     renderAvatarPicker();
     bindEvents();
     fetchPublicRooms();
+
+    // Auto-refresh open rooms every 5s while on Home screen
+    setInterval(() => {
+      if (views.home && views.home.classList.contains('active')) {
+        fetchPublicRooms();
+      }
+    }, 5000);
+
+    // Support direct invite link ?room=CODE
+    const params = new URLSearchParams(location.search);
+    const inviteCode = params.get('room');
+    if (inviteCode && $('join-code-input')) {
+      $('join-code-input').value = inviteCode.toUpperCase().slice(0, 5);
+    }
   }
 
   function renderAvatarPicker() {
@@ -1044,7 +1058,7 @@
       });
     });
 
-    $('btn-solo-bots').addEventListener('click', () => {
+    $('btn-solo-bots')?.addEventListener('click', () => {
       readProfile();
       state.mode = 'local';
       const botAvatars = state.avatars.filter((a) => a.id !== state.selectedAvatar);
@@ -1083,8 +1097,8 @@
       showView('lobby');
     });
 
-    $('btn-local-pass').addEventListener('click', initLocalSetup);
-    $('btn-local-back').addEventListener('click', () => showView('home'));
+    $('btn-local-pass')?.addEventListener('click', initLocalSetup);
+    $('btn-local-back')?.addEventListener('click', () => showView('home'));
 
     $('btn-add-local-player').addEventListener('click', () => {
       const inp = $('local-player-input');

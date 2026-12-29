@@ -71,56 +71,37 @@
         <!-- Mode Selection Card -->
         <div class="panel modes-panel">
           <div class="panel-header">
-            <h2>Modo de Juego</h2>
-            <span class="muted-tag">Elige cómo jugar</span>
+            <h2>Jugar en Sala</h2>
+            <span class="muted-tag">Online o Wi-Fi Local</span>
           </div>
 
           <div class="mode-actions">
             <button id="btn-create-online" class="btn btn-primary btn-lg">
-              <span class="btn-icon">🌐</span>
+              <span class="btn-icon">🕹️</span>
               <span class="btn-text">
-                <strong>Crear Sala Online</strong>
-                <small>Invita amigos con código o agrega bots</small>
+                <strong>Crear Sala</strong>
+                <small>Se muestra automáticamente a todos en tu Wi-Fi o servidor</small>
               </span>
             </button>
+
+            <div class="divider-line"><span>o únete con código privado</span></div>
 
             <div class="join-row">
               <input type="text" id="join-code-input" maxlength="5" placeholder="CÓDIGO (ej. K7P2M)" />
               <button id="btn-join-online" class="btn btn-secondary">Unirse</button>
             </div>
-
-            <div class="divider-line"><span>o juega en este dispositivo</span></div>
-
-            <button id="btn-solo-bots" class="btn btn-cyan btn-lg">
-              <span class="btn-icon">🤖</span>
-              <span class="btn-text">
-                <strong>Jugar Solo vs Bots</strong>
-                <small>Partida rápida instantánea contra la IA</small>
-              </span>
-            </button>
-
-            <button id="btn-local-pass" class="btn btn-ghost btn-lg">
-              <span class="btn-icon">📱</span>
-              <span class="btn-text">
-                <strong>Multijugador Local (Por Turnos)</strong>
-                <small>Varios jugadores en el mismo dispositivo</small>
-              </span>
-            </button>
           </div>
-        </div>
-      </section>
 
-      <!-- Public Rooms Browser -->
-      <section class="panel public-rooms-panel" id="public-rooms-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Salas Públicas Abiertas</h2>
-            <p class="muted-text-sm">Únete en 1 clic a una partida online en espera</p>
+          <!-- Auto-discovered Open Rooms -->
+          <div class="open-rooms-box" id="public-rooms-panel">
+            <div class="label-row" style="margin-top:18px;">
+              <label>Salas abiertas en esta red / servidor</label>
+              <button id="btn-refresh-rooms" class="btn-mini" type="button">↻ Buscar</button>
+            </div>
+            <div id="public-rooms-list" class="public-rooms-grid">
+              <div class="empty-rooms-msg">No hay salas abiertas ahora. ¡Crea una arriba y aparecerá aquí!</div>
+            </div>
           </div>
-          <button id="btn-refresh-rooms" class="btn-mini" type="button">↻ Actualizar</button>
-        </div>
-        <div id="public-rooms-list" class="public-rooms-grid">
-          <div class="empty-rooms-msg">No hay salas públicas abiertas ahora. ¡Crea una arriba!</div>
         </div>
       </section>
     </main>

@@ -72,8 +72,109 @@
     return state.avatars.find((a) => a.id === id) || { emoji: '🎮', name: 'Arcade', color: '#F59E0B' };
   }
 
+  // Arcade Web Audio SFX
+  let soundEnabled = true;
+  let audioCtx = null;
+  function playSound(kind) {
+    if (!soundEnabled) return;
+    try {
+      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCls) return;
+      if (!audioCtx) audioCtx = new AudioContextCls();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (kind === 'start') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } else if (kind === 'stop') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.24);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now);
+        osc.stop(now + 0.27);
+      } else if (kind === 'tick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(760, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (kind === 'win') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.1);
+        osc.frequency.setValueAtTime(784, now + 0.2);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+    } catch {
+      // Ignore audio errors when autoplay is restricted
+    }
+  }
+
+  async function fetchPublicRooms() {
+    const listEl = $('public-rooms-list');
+    if (!listEl) return;
+    try {
+      const res = await fetch('/api/rooms');
+      if (!res.ok) return;
+      const data = await res.json();
+      const rooms = data.rooms || [];
+      if (!rooms.length) {
+        listEl.innerHTML = '<div class="empty-rooms-msg">No hay salas públicas abiertas ahora. ¡Crea una arriba!</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      rooms.forEach((r) => {
+        const card = document.createElement('div');
+        card.className = 'public-room-card';
+        card.innerHTML = `
+          <div class="public-room-info">
+            <strong>${escapeHtml(r.name)}</strong>
+            <span class="public-room-meta">👥 ${r.playerCount}/${r.maxPlayers} · ${r.categoriesCount} temas · ${r.roundTime > 0 ? r.roundTime + 's' : 'Sin tiempo'}</span>
+          </div>
+          <button type="button" class="btn-mini">Unirse</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          readProfile();
+          state.mode = 'online';
+          connectWS(() => {
+            sendWS({
+              type: 'join_room',
+              code: r.code,
+              name: state.playerName,
+              avatarId: state.selectedAvatar
+            });
+          });
+        });
+        listEl.appendChild(card);
+      });
+    } catch {
+      // Offline / standalone artifact mode
+      const panel = $('public-rooms-panel');
+      if (panel) panel.classList.add('hidden');
+    }
+  }
+
   // Init
   async function init() {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
     try {
       const res = await fetch('/api/presets');
       const data = await res.json();
@@ -88,6 +189,7 @@
 
     renderAvatarPicker();
     bindEvents();
+    fetchPublicRooms();
   }
 
   function renderAvatarPicker() {
@@ -184,8 +286,13 @@
         }
         break;
 
+      case 'chat_updated':
+        renderChat();
+        break;
+
       case 'round_started':
         state.answers = {};
+        playSound('start');
         renderPlayScreen();
         showView('play');
         break;
@@ -195,6 +302,7 @@
         break;
 
       case 'stop_called': {
+        playSound('stop');
         const stopper = state.room.players.find((p) => p.id === msg.stoppedBy);
         showToast(`¡${stopper ? stopper.name : 'Alguien'} gritó STOP!`);
         sendWS({ type: 'update_answers', answers: state.answers });
@@ -207,11 +315,13 @@
         break;
 
       case 'round_results':
+        playSound('win');
         renderResults();
         showView('results');
         break;
 
       case 'game_over':
+        playSound('win');
         renderGameOver();
         showView('gameover');
         break;
@@ -261,8 +371,18 @@
     if (state.mode === 'online') {
       $('room-code-box').classList.remove('hidden');
       $('room-code-display').textContent = room.code;
+      const pubBtn = $('btn-toggle-public');
+      if (pubBtn) {
+        pubBtn.textContent = room.isPublic ? '🌐 Pública' : '🔒 Privada';
+        pubBtn.disabled = !host;
+      }
+      const chatPanel = $('lobby-chat-panel');
+      if (chatPanel) chatPanel.classList.remove('hidden');
+      renderChat();
     } else {
       $('room-code-box').classList.add('hidden');
+      const chatPanel = $('lobby-chat-panel');
+      if (chatPanel) chatPanel.classList.add('hidden');
     }
 
     // Players
@@ -432,6 +552,23 @@
     updateStopButtonState();
   }
 
+  function renderChat() {
+    const box = $('chat-messages');
+    if (!box || !state.room) return;
+    const msgs = state.room.chat || [];
+    if (!msgs.length) {
+      box.innerHTML = '<div class="muted-text-sm">Sin mensajes aún. ¡Saluda a la sala!</div>';
+      return;
+    }
+    box.innerHTML = msgs
+      .map((m) => {
+        const av = getAvatar(m.avatarId);
+        return `<div class="chat-msg"><strong>${av.emoji} ${escapeHtml(m.name)}:</strong>${escapeHtml(m.text)}</div>`;
+      })
+      .join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
   function updateStopButtonState() {
     const room = state.room;
     const total = room.rules.categories.length;
@@ -445,8 +582,8 @@
     const hint = $('stop-requirement-hint');
 
     if (state.mode === 'local') {
-      btn.textContent =
-        state.localTurnIndex < room.players.length - 1 ? 'Terminar Turno →' : '¡STOP / Finalizar!';
+      const moreHumans = room.players.slice(state.localTurnIndex + 1).some((p) => !p.isBot);
+      btn.textContent = moreHumans ? 'Terminar Turno →' : '¡STOP!';
     } else {
       btn.textContent = '¡STOP!';
     }
@@ -479,6 +616,9 @@
     const isUrgent = timeLeft <= 10;
     timerEl.classList.toggle('urgent', isUrgent);
     barEl.classList.toggle('urgent', isUrgent);
+    if (timeLeft > 0 && timeLeft <= 5) {
+      playSound('tick');
+    }
   }
 
   // Voting Screen
@@ -918,11 +1058,37 @@
       }
     });
 
+    $('btn-sound-toggle')?.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      $('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playSound('tick');
+    });
+
+    $('btn-refresh-rooms')?.addEventListener('click', () => {
+      fetchPublicRooms();
+    });
+
+    $('btn-toggle-public')?.addEventListener('click', () => {
+      if (state.mode === 'online' && isHost() && state.room) {
+        sendWS({ type: 'update_room_meta', isPublic: !state.room.isPublic });
+      }
+    });
+
+    $('chat-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('chat-input');
+      const text = inp.value.trim();
+      if (!text || state.mode !== 'online') return;
+      sendWS({ type: 'chat_message', text });
+      inp.value = '';
+    });
+
     $('btn-leave-lobby').addEventListener('click', () => {
       if (state.ws) state.ws.close();
       state.room = null;
       $('topbar-meta').textContent = '';
       showView('home');
+      fetchPublicRooms();
     });
 
     $('btn-add-bot').addEventListener('click', () => {

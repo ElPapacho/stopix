@@ -2,9 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BASTA ARCADE — Stop Personalizable</title>
-  <meta name="description" content="Juego de Stop / Basta / Tutti Frutti multijugador local y online con categorías por país y reglas 100% personalizables." />
+  <meta name="description" content="Juego de Stop / Basta / Tutti Frutti multijugador local y online con temas y reglas 100% personalizables." />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -18,7 +24,10 @@
         <span class="brand-badge">STOP</span>
         <span class="brand-title">BASTA ARCADE</span>
       </div>
-      <div class="topbar-meta" id="topbar-meta"></div>
+      <div class="topbar-right">
+        <div class="topbar-meta" id="topbar-meta"></div>
+        <button id="btn-sound-toggle" class="btn-mini" title="Activar o silenciar sonidos">🔊</button>
+      </div>
     </header>
 
     <!-- Toast Notification -->
@@ -93,6 +102,20 @@
           </div>
         </div>
       </section>
+
+      <!-- Public Rooms Browser -->
+      <section class="panel public-rooms-panel" id="public-rooms-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Salas Públicas Abiertas</h2>
+            <p class="muted-text-sm">Únete en 1 clic a una partida online en espera</p>
+          </div>
+          <button id="btn-refresh-rooms" class="btn-mini" type="button">↻ Actualizar</button>
+        </div>
+        <div id="public-rooms-list" class="public-rooms-grid">
+          <div class="empty-rooms-msg">No hay salas públicas abiertas ahora. ¡Crea una arriba!</div>
+        </div>
+      </section>
     </main>
 
     <!-- VIEW 2: LOCAL PASS-AND-PLAY SETUP -->
@@ -126,6 +149,7 @@
             <span>Código:</span>
             <strong id="room-code-display">-----</strong>
             <button id="btn-copy-code" class="btn-mini" title="Copiar código">Copiar</button>
+            <button id="btn-toggle-public" class="btn-mini" title="Cambiar visibilidad">🌐 Pública</button>
           </div>
         </div>
         <div class="header-actions">
@@ -135,13 +159,26 @@
       </div>
 
       <div class="lobby-layout">
-        <!-- Players Column -->
-        <aside class="panel players-sidebar">
-          <div class="panel-header">
-            <h3>Jugadores (<span id="player-count">1</span>)</h3>
-            <button id="btn-add-bot" class="btn-mini">+ Bot</button>
+        <!-- Players + Chat Column -->
+        <aside class="lobby-left-col">
+          <div class="panel players-sidebar">
+            <div class="panel-header">
+              <h3>Jugadores (<span id="player-count">1</span>)</h3>
+              <button id="btn-add-bot" class="btn-mini">+ Bot</button>
+            </div>
+            <ul id="lobby-players-list" class="player-list"></ul>
           </div>
-          <ul id="lobby-players-list" class="player-list"></ul>
+
+          <div class="panel chat-panel hidden" id="lobby-chat-panel">
+            <div class="panel-header">
+              <h3>Chat de Sala</h3>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-form" autocomplete="off">
+              <input type="text" id="chat-input" maxlength="140" placeholder="Escribe un mensaje..." />
+              <button type="submit" class="btn-mini">Enviar</button>
+            </form>
+          </div>
         </aside>
 
         <!-- Custom Rules & Categories Column -->

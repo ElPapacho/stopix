@@ -1,0 +1,27 @@
+{
+  "name": "BASTA ARCADE — Stop Personalizable",
+  "short_name": "Basta Arcade",
+  "description": "Juego de Stop / Basta / Tutti Frutti multijugador local y online con temas y reglas 100% personalizables.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "lang": "es",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

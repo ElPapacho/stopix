@@ -69,6 +69,8 @@ function sanitizeRoomState(room) {
   return {
     code: room.code,
     hostId: room.hostId,
+    isPublic: !!room.isPublic,
+    roomName: room.roomName || '',
     phase: room.phase, // 'lobby' | 'playing' | 'voting' | 'results' | 'gameover'
     rules: room.rules,
     currentRound: room.currentRound,
@@ -76,6 +78,7 @@ function sanitizeRoomState(room) {
     usedLetters: room.usedLetters,
     timeLeft: room.timeLeft,
     stoppedBy: room.stoppedBy,
+    chat: (room.chat || []).slice(-30),
     players: room.players.map((p) => ({
       id: p.id,
       name: p.name,
@@ -296,6 +299,26 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (urlPath === '/api/rooms') {
+    const publicRooms = [];
+    for (const room of rooms.values()) {
+      if (room.isPublic && room.phase === 'lobby' && room.players.length < 10) {
+        publicRooms.push({
+          code: room.code,
+          name: room.roomName || `Sala de ${room.players[0]?.name || 'Jugador'}`,
+          playerCount: room.players.length,
+          maxPlayers: 10,
+          categoriesCount: room.rules.categories.length,
+          roundTime: room.rules.roundTime,
+          scoringMode: room.rules.scoringMode
+        });
+      }
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ rooms: publicRooms }));
+    return;
+  }
+
   if (urlPath === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: true }));
@@ -358,9 +381,12 @@ wss.on('connection', (ws) => {
       while (rooms.has(code)) code = generateRoomCode();
 
       const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
+      const playerName = (msg.name || 'Jugador 1').slice(0, 18);
       const room = {
         code,
         hostId: playerId,
+        isPublic: msg.isPublic !== false,
+        roomName: (msg.roomName || `Sala de ${playerName}`).slice(0, 32),
         phase: 'lobby',
         rules: msg.rules ? { ...defaultRules(), ...msg.rules } : defaultRules(),
         currentRound: 0,
@@ -368,10 +394,11 @@ wss.on('connection', (ws) => {
         usedLetters: [],
         timeLeft: 0,
         stoppedBy: null,
+        chat: [],
         players: [
           {
             id: playerId,
-            name: (msg.name || 'Jugador 1').slice(0, 18),
+            name: playerName,
             avatarId: msg.avatarId || 'rex',
             isBot: false,
             score: 0,
@@ -457,6 +484,34 @@ wss.on('connection', (ws) => {
       }
       room.rules = nextRules;
       broadcastRoom(room, 'room_updated');
+      return;
+    }
+
+    if (type === 'update_room_meta' && currentPlayerId === room.hostId && room.phase === 'lobby') {
+      if (typeof msg.isPublic === 'boolean') room.isPublic = msg.isPublic;
+      if (typeof msg.roomName === 'string' && msg.roomName.trim()) {
+        room.roomName = msg.roomName.trim().slice(0, 32);
+      }
+      broadcastRoom(room, 'room_updated');
+      return;
+    }
+
+    if (type === 'chat_message') {
+      const text = String(msg.text || '').trim().slice(0, 140);
+      if (!text) return;
+      const sender = room.players.find((p) => p.id === currentPlayerId);
+      if (!sender) return;
+      room.chat = room.chat || [];
+      room.chat.push({
+        id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        playerId: sender.id,
+        name: sender.name,
+        avatarId: sender.avatarId,
+        text,
+        ts: Date.now()
+      });
+      if (room.chat.length > 50) room.chat = room.chat.slice(-50);
+      broadcastRoom(room, 'chat_updated');
       return;
     }
 

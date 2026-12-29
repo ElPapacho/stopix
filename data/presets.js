@@ -114,26 +114,34 @@ const AVATAR_VARIANTS = [
 ];
 
 const AVATARS = [
-  // Guerreros Ki
+  // Guerreros Ki (11 personajes originales)
   { id: 'kairo', name: 'Kairo', pack: 'ki', img: '/avatars/kairo.png', emoji: '⚡' },
   { id: 'vex', name: 'Vex', pack: 'ki', img: '/avatars/vex.png', emoji: '🔥' },
-  { id: 'cyborg', name: 'Cyborg-18', pack: 'ki', img: '/avatars/cyborg.png', emoji: '🤖' },
+  { id: 'ren', name: 'Ren', pack: 'ki', img: '/avatars/ren.png', emoji: '🥋' },
+  { id: 'mochi', name: 'Mochi', pack: 'ki', img: '/avatars/mochi.png', emoji: '🍬' },
+  { id: 'kryo', name: 'Kryo', pack: 'ki', img: '/avatars/kryo.png', emoji: '❄️' },
+  { id: 'biox', name: 'Bio-X', pack: 'ki', img: '/avatars/biox.png', emoji: '🪲' },
+  { id: 'titan', name: 'Titán', pack: 'ki', img: '/avatars/titan.png', emoji: '💥' },
   { id: 'neko', name: 'Neko-Sama', pack: 'ki', img: '/avatars/neko.png', emoji: '🐱' },
-  // Shinobis
+  { id: 'aether', name: 'Aether', pack: 'ki', img: '/avatars/aether.png', emoji: '✨' },
+  { id: 'mei', name: 'Mei', pack: 'ki', img: '/avatars/mei.png', emoji: '🪭' },
+  { id: 'cyborg', name: 'Cyborg-18', pack: 'ki', img: '/avatars/cyborg.png', emoji: '🤖' },
+  // Shinobis (4)
   { id: 'kaze', name: 'Kaze', pack: 'shinobi', img: '/avatars/kaze.png', emoji: '🌀' },
   { id: 'raiden', name: 'Raiden', pack: 'shinobi', img: '/avatars/raiden.png', emoji: '⚔️' },
   { id: 'hana', name: 'Hana', pack: 'shinobi', img: '/avatars/hana.png', emoji: '🌸' },
   { id: 'kuro', name: 'Kuro', pack: 'shinobi', img: '/avatars/kuro.png', emoji: '🥷' },
-  // Criaturas
+  // Criaturas (4)
   { id: 'chispi', name: 'Chispi', pack: 'criaturas', img: '/avatars/chispi.png', emoji: '⚡' },
   { id: 'pyro', name: 'Pyro', pack: 'criaturas', img: '/avatars/pyro.png', emoji: '🔥' },
   { id: 'aqua', name: 'Aqua', pack: 'criaturas', img: '/avatars/aqua.png', emoji: '💧' },
   { id: 'umbra', name: 'Umbra', pack: 'criaturas', img: '/avatars/umbra.png', emoji: '👻' },
-  // Estelares y Caballeros
+  // Estelares, Caballeros y Héroes (5)
   { id: 'luna', name: 'Luna', pack: 'cosmos', img: '/avatars/luna.png', emoji: '🌙' },
   { id: 'solaria', name: 'Solaria', pack: 'cosmos', img: '/avatars/solaria.png', emoji: '⭐' },
   { id: 'pegaso', name: 'Pegaso', pack: 'cosmos', img: '/avatars/pegaso.png', emoji: '🛡️' },
-  { id: 'aureo', name: 'Áureo', pack: 'cosmos', img: '/avatars/aureo.png', emoji: '👑' }
+  { id: 'aureo', name: 'Áureo', pack: 'cosmos', img: '/avatars/aureo.png', emoji: '👑' },
+  { id: 'ironx', name: 'Iron-X', pack: 'cosmos', img: '/avatars/ironx.png', emoji: '🦾' }
 ];
 
 const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');

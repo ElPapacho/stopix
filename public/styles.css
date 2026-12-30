@@ -1893,3 +1893,62 @@ table.score-table th {
   color: #38BDF8;
   box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
 }
+
+/* Compact Stacked Lobby Header (Visibility above Clickable Code) */
+.lobby-topbar {
+  align-items: center;
+}
+
+.lobby-center-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.vis-pill-top {
+  min-height: 28px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.vis-pill-top:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.vis-pill-top.is-public {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.vis-pill-top.is-private {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: #38BDF8;
+}
+
+button.lobby-code-header {
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+button.lobby-code-header:hover {
+  border-color: var(--amber);
+}
+
+button.lobby-code-header:active {
+  transform: scale(0.96);
+}
+
+.copy-hint-icon {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}

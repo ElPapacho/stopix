@@ -56,11 +56,11 @@ function generateRoomCode() {
 function defaultRules() {
   return {
     categories: [...DEFAULT_CATEGORIES],
-    minToStop: '0', // '0' = libre, 'half' = mitad, 'all' = todas
+    minToStop: 'all', // '0' = libre, 'half' = mitad, 'all' = todas
     roundTime: 60, // seconds, 0 = sin límite
     totalRounds: 5,
     scoringMode: 'arcade', // 'classic' | 'arcade' | 'strict'
-    validationMode: 'auto', // 'auto' | 'vote'
+    validationMode: 'vote', // 'auto' | 'vote'
     excludedLetters: [...DEFAULT_EXCLUDED_LETTERS]
   };
 }

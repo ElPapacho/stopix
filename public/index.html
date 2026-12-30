@@ -123,19 +123,17 @@
 
     <!-- VIEW 4: LOBBY (3 Animated Tabs: Sala / Temas / Reglas + Sticky Start) -->
     <main id="view-lobby" class="view">
-      <div class="sub-topbar">
+      <div class="sub-topbar lobby-topbar">
         <button id="btn-leave-lobby" class="hex-btn" type="button" aria-label="Salir de la sala">←</button>
-        <div class="lobby-code-header">
-          <span class="lobby-code-label">SALA</span>
-          <strong id="room-code-display" class="lobby-code-value" translate="no">-----</strong>
+        <div class="lobby-center-stack">
+          <button id="btn-toggle-public" class="vis-pill-top" type="button" title="Toca para cambiar entre Pública y Privada">🌐 Pública</button>
+          <button id="btn-copy-code" class="lobby-code-header" type="button" title="Toca para copiar el código">
+            <span class="lobby-code-label">SALA</span>
+            <strong id="room-code-display" class="lobby-code-value" translate="no">-----</strong>
+            <span class="copy-hint-icon" aria-hidden="true">📋</span>
+          </button>
         </div>
         <button id="btn-share-link" class="hex-btn hex-btn-accent" type="button" aria-label="Invitar amigos">📤</button>
-      </div>
-
-      <div class="lobby-quick-bar">
-        <button id="btn-copy-code" class="btn-mini" type="button">📋 Copiar</button>
-        <button id="btn-toggle-public" class="btn-mini" type="button">🌐 Pública</button>
-        <button id="btn-add-bot" class="btn-mini" type="button">＋ Bot</button>
       </div>
 
       <!-- 3 Animated Lobby Tabs -->
@@ -233,6 +231,7 @@
               <button type="button" class="seg-pill" data-rule-val="classic">Clásica (10/5)</button>
               <button type="button" class="seg-pill" data-rule-val="strict">Estricta (-2 vacía)</button>
             </div>
+            <p id="scoring-mode-desc" class="muted-text-sm" style="margin-top:6px;">Única: 15 pts · Repetida: 5 pts · Bono por gritar STOP: +5 pts</p>
           </div>
 
           <div class="rule-pill-group">

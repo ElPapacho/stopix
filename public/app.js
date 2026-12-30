@@ -232,11 +232,11 @@
   function createDefaultRules() {
     return {
       categories: state.defaultCategories.length ? [...state.defaultCategories] : ['Nombre', 'Animal', 'País', 'Color', 'Comida', 'Objeto / Cosa'],
-      minToStop: '0',
+      minToStop: 'all',
       roundTime: 60,
       totalRounds: 5,
       scoringMode: 'arcade',
-      validationMode: 'auto',
+      validationMode: 'vote',
       excludedLetters: [...state.defaultExcludedLetters]
     };
   }
@@ -523,10 +523,12 @@
     const pubBtn = $('btn-toggle-public');
     if (pubBtn) {
       pubBtn.textContent = room.isPublic ? '🌐 Pública' : '🔒 Privada';
+      pubBtn.classList.toggle('is-public', !!room.isPublic);
+      pubBtn.classList.toggle('is-private', !room.isPublic);
       pubBtn.disabled = !host;
     }
 
-    $('btn-add-bot').classList.toggle('hidden', !host);
+    $('btn-add-bot')?.classList.toggle('hidden', !host);
     $('btn-start-game').classList.toggle('hidden', !host);
     $('cat-add-controls').classList.toggle('hidden', !host);
     $('rules-lock-hint').textContent = host ? 'Toca para activar' : 'Solo el anfitrión edita';
@@ -601,6 +603,16 @@
         pill.disabled = !host;
       });
     });
+
+    const scoreDesc = $('scoring-mode-desc');
+    if (scoreDesc) {
+      const descMap = {
+        arcade: 'Única: 15 pts · Repetida: 5 pts · Quien grita STOP gana +5 pts extra.',
+        classic: 'Como el Stop tradicional: Única 10 pts · Repetida 5 pts · Sin bono STOP.',
+        strict: 'Modo difícil: Única 10 pts · Repetida 0 pts · Casilla vacía resta -2 pts.'
+      };
+      scoreDesc.textContent = descMap[room.rules.scoringMode] || descMap.arcade;
+    }
 
     // Letters
     const lettersGrid = $('letters-grid');
@@ -1151,13 +1163,22 @@
       }
     }, 5000);
 
-    // Direct invite link ?room=CODE
+    // Direct invite link ?room=CODE -> auto-join room immediately!
     const params = new URLSearchParams(location.search);
-    const inviteCode = params.get('room');
-    if (inviteCode && $('join-code-input')) {
-      $('join-code-input').value = inviteCode.toUpperCase().slice(0, 5);
-      showView('home');
-      $('join-code-input').focus();
+    const inviteCode = (params.get('room') || '').trim().toUpperCase().slice(0, 5);
+    if (inviteCode.length >= 4) {
+      if ($('join-code-input')) $('join-code-input').value = inviteCode;
+      history.replaceState({}, '', location.pathname);
+      readProfile();
+      connectWS(() => {
+        sendWS({
+          type: 'join_room',
+          code: inviteCode,
+          name: state.playerName,
+          avatarId: state.selectedAvatar,
+          avatarVariant: state.selectedVariant
+        });
+      }, `Entrando a sala ${inviteCode}…`);
     } else {
       // Auto-rejoin active room if page was reloaded accidentally
       try {

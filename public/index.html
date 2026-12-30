@@ -13,192 +13,138 @@
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Exclusive STOPIX Animated Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
+    <div class="loader-octagon">
+      <div class="loader-ring"></div>
+      <span class="loader-mark">STOP</span>
+    </div>
+    <p id="loading-text" class="loader-text">Conectando…</p>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="alert" aria-live="polite"></div>
+
   <div id="app" class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="brand" id="btn-home" role="button" tabindex="0" title="Volver al inicio">
-        <span class="brand-badge">STOP</span>
-        <span class="brand-title">STOPIX</span>
-      </div>
-      <div class="topbar-right">
-        <div class="topbar-meta" id="topbar-meta"></div>
-        <button id="btn-sound-toggle" class="btn-mini" title="Activar o silenciar sonidos">🔊</button>
-      </div>
-    </header>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="toast hidden" role="alert"></div>
-
-    <!-- VIEW 1: HOME / ENTRY -->
+    <!-- VIEW 1: HOME (Stopots-inspired Clean Centered Arcade Screen) -->
     <main id="view-home" class="view active">
-      <section class="hero-block">
-        <h1>Tu Stop, tus reglas.</h1>
-        <p class="hero-sub">
-          Elige categorías de tu país o créalas desde cero, juega sin mínimos absurdos y compite en modo local o en salas online.
-        </p>
-      </section>
-
-      <section class="home-grid">
-        <!-- Player Profile Card -->
-        <div class="panel profile-panel">
-          <div class="panel-header">
-            <h2>Tu Personaje</h2>
-            <span class="muted-tag">Pixel Art 16-bit</span>
-          </div>
-
-          <div class="profile-top-row">
-            <div class="avatar-preview-box" id="avatar-preview-box"></div>
-            <div class="field-group" style="flex:1; margin-bottom:0;">
-              <label for="player-name">Nombre o Apodo</label>
-              <input type="text" id="player-name" maxlength="18" placeholder="Ej. Jugador 1" value="Jugador 1" />
-              <div class="variant-row">
-                <span class="muted-text-sm">Color:</span>
-                <div id="avatar-variant-picker" class="variant-swatches"></div>
-              </div>
+      <div class="home-stage">
+        <header class="home-topbar">
+          <button id="btn-sound-toggle" class="hex-btn" type="button" aria-label="Activar o silenciar sonidos" title="Sonido">🔊</button>
+          <div class="stopix-logo-wrap" translate="no">
+            <div class="stopix-logo-rays">
+              <span class="stopix-wordmark">STOPIX</span>
             </div>
+            <p class="stopix-tagline">BASTA · STOP · TUTTI FRUTTI</p>
           </div>
+          <button id="btn-open-info" class="hex-btn" type="button" aria-label="Reglas e información" title="Cómo jugar">ℹ️</button>
+        </header>
 
-          <div class="field-group">
-            <div class="label-row">
-              <label>Categoría de Personaje</label>
-              <span class="muted-text-sm">Toca para cambiar</span>
-            </div>
-            <div id="avatar-pack-tabs" class="pack-tabs"></div>
-            <div id="avatar-picker" class="avatar-grid"></div>
-          </div>
+        <!-- Centered Avatar Showcase -->
+        <div class="avatar-hero-wrap">
+          <button type="button" id="btn-open-avatar-modal" class="avatar-showcase-btn" aria-label="Cambiar personaje y color">
+            <div class="avatar-showcase-ring" id="avatar-preview-box"></div>
+            <span class="avatar-edit-hex" aria-hidden="true">✏️</span>
+          </button>
+          <span id="avatar-selected-label" class="avatar-selected-label">Kairo</span>
         </div>
 
-        <!-- Mode Selection Card -->
-        <div class="panel modes-panel">
-          <div class="panel-header">
-            <h2>Modo de Juego</h2>
-            <span class="live-status-pill" id="live-rooms-badge">● En línea</span>
-          </div>
-
-          <!-- 3 Clear Mode Tabs -->
-          <div class="mode-tabs" role="tablist">
-            <button type="button" class="mode-tab active" data-mode-tab="public" role="tab" aria-selected="true">
-              <span class="mode-tab-icon">🌐</span>
-              <span>Pública</span>
-            </button>
-            <button type="button" class="mode-tab" data-mode-tab="private" role="tab" aria-selected="false">
-              <span class="mode-tab-icon">🔒</span>
-              <span>Privada</span>
-            </button>
-            <button type="button" class="mode-tab" data-mode-tab="offline" role="tab" aria-selected="false">
-              <span class="mode-tab-icon">📡</span>
-              <span>Sin Wi-Fi</span>
-            </button>
-          </div>
-
-          <!-- TAB 1: PUBLICA -->
-          <div class="mode-pane active" id="mode-pane-public">
-            <button id="btn-create-online" class="btn btn-primary btn-lg">
-              <span class="btn-icon">🌐</span>
-              <span class="btn-text">
-                <strong>Crear Sala Pública</strong>
-                <small>Aparece abierta para que cualquiera pueda entrar</small>
-              </span>
-            </button>
-
-            <div class="open-rooms-box" id="public-rooms-panel">
-              <div class="label-row" style="margin-top:18px;">
-                <label>Salas públicas abiertas ahora</label>
-                <button id="btn-refresh-rooms" class="btn-mini" type="button">↻ Actualizar</button>
-              </div>
-              <div id="public-rooms-list" class="public-rooms-grid">
-                <div class="empty-rooms-msg">No hay salas públicas abiertas. ¡Crea la primera arriba!</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- TAB 2: PRIVADA + CODIGO -->
-          <div class="mode-pane" id="mode-pane-private">
-            <button id="btn-create-private" class="btn btn-cyan btn-lg">
-              <span class="btn-icon">🔒</span>
-              <span class="btn-text">
-                <strong>Crear Sala Privada (Amigos)</strong>
-                <small>Solo entran quienes tengan tu código o enlace</small>
-              </span>
-            </button>
-
-            <div class="code-join-card">
-              <label for="join-code-input">¿Ya tienes un código de sala?</label>
-              <div class="join-row-prominent">
-                <input type="text" id="join-code-input" maxlength="5" placeholder="Ej. K7P2M" autocomplete="off" />
-                <button id="btn-join-online" class="btn btn-emerald" type="button">Entrar →</button>
-              </div>
-              <p class="muted-text-sm" style="margin-top:8px;">Funciona con salas privadas y públicas desde cualquier red.</p>
-            </div>
-          </div>
-
-          <!-- TAB 3: SIN WI-FI / LOCAL -->
-          <div class="mode-pane" id="mode-pane-offline">
-            <div class="offline-info-card">
-              <div class="offline-badge">📡 MODO RED LOCAL (SIN INTERNET)</div>
-              <h3>Juega compartiendo Zona Wi-Fi</h3>
-              <p class="muted-text">
-                El celular del anfitrión actúa como servidor local para todos los conectados al mismo Wi-Fi o Hotspot, sin gastar datos.
-              </p>
-              <div class="offline-note">
-                <strong>En navegador web:</strong> el navegador no permite abrir un servidor sin internet; esta función se activa automáticamente en la <strong>App Android (Play Store)</strong> o corriendo un servidor local en tu Wi-Fi.
-              </div>
-              <button id="btn-scan-local" class="btn btn-secondary btn-lg" type="button" style="margin-top:14px;">
-                <span class="btn-icon">🔍</span>
-                <span class="btn-text">
-                  <strong>Buscar salas en esta red</strong>
-                  <small>Detecta salas activas si estás en un servidor local</small>
-                </span>
-              </button>
-            </div>
-          </div>
+        <!-- Centered Name Input -->
+        <div class="home-name-box">
+          <label for="player-name" class="sr-only">Nombre o Apodo</label>
+          <input type="text" id="player-name" class="home-name-input" maxlength="18" placeholder="TU APODO..." value="Jugador 1" autocomplete="off" />
         </div>
-      </section>
+
+        <!-- Giant Tactile Arcade Action Buttons -->
+        <div class="home-arcade-actions">
+          <button id="btn-open-public" class="arcade-cta arcade-cta-amber" type="button">
+            <span class="cta-hex">🎮</span>
+            <span class="cta-label">JUGAR · SALAS PÚBLICAS</span>
+          </button>
+
+          <button id="btn-open-private" class="arcade-cta arcade-cta-cyan" type="button">
+            <span class="cta-hex">🔒</span>
+            <span class="cta-label">PRIVADA · CÓDIGO</span>
+          </button>
+
+          <button id="btn-open-offline" class="arcade-cta arcade-cta-dark" type="button">
+            <span class="cta-hex">📡</span>
+            <span class="cta-label">SIN WI-FI · RED LOCAL</span>
+          </button>
+        </div>
+      </div>
     </main>
 
-    <!-- VIEW 2: LOCAL PASS-AND-PLAY SETUP -->
-    <main id="view-local-setup" class="view">
-      <div class="view-header">
-        <div>
-          <h2>Multijugador Local</h2>
-          <p class="muted-text">Agrega a los jugadores que compartirán este dispositivo.</p>
-        </div>
-        <button id="btn-local-back" class="btn btn-ghost">Volver</button>
+    <!-- VIEW 2: PUBLIC ROOMS BROWSER -->
+    <main id="view-rooms" class="view">
+      <div class="sub-topbar">
+        <button id="btn-rooms-back" class="hex-btn" type="button" aria-label="Volver">←</button>
+        <h2 class="sub-title">Salas Públicas</h2>
+        <button id="btn-refresh-rooms" class="hex-btn" type="button" aria-label="Actualizar salas">↻</button>
+      </div>
+
+      <div class="panel rooms-hero-bar">
+        <button id="btn-create-online" class="arcade-cta arcade-cta-amber" type="button">
+          <span class="cta-hex">＋</span>
+          <span class="cta-label">CREAR SALA PÚBLICA</span>
+        </button>
       </div>
 
       <div class="panel">
-        <div class="local-add-row">
-          <input type="text" id="local-player-input" maxlength="18" placeholder="Nombre del jugador..." />
-          <button id="btn-add-local-player" class="btn btn-secondary">Agregar Jugador</button>
+        <div class="panel-header">
+          <h3>Salas abiertas ahora</h3>
+          <span class="live-status-pill" id="live-rooms-badge">● En vivo</span>
         </div>
-        <div id="local-players-list" class="players-chip-list"></div>
-        <div class="panel-footer">
-          <button id="btn-local-to-lobby" class="btn btn-primary">Configurar Reglas y Categorías →</button>
+        <div id="public-rooms-list" class="public-rooms-grid">
+          <div class="empty-rooms-msg">No hay salas públicas abiertas. ¡Crea la primera arriba!</div>
         </div>
       </div>
     </main>
 
-    <!-- VIEW 3: LOBBY & CUSTOM RULES -->
-    <main id="view-lobby" class="view">
-      <div class="view-header">
-        <div class="room-title-wrap">
-          <h2 id="lobby-title">Sala de Juego</h2>
-          <div id="room-code-box" class="room-code-box hidden">
-            <span>Código:</span>
-            <strong id="room-code-display">-----</strong>
-            <button id="btn-copy-code" class="btn-mini" title="Copiar código">Copiar</button>
-            <button id="btn-share-link" class="btn-mini btn-mini-accent" title="Compartir enlace">📤 Invitar</button>
-            <button id="btn-toggle-public" class="btn-mini" title="Cambiar visibilidad">🌐 Pública</button>
+    <!-- VIEW 3: PRIVATE ROOM & JOIN BY CODE -->
+    <main id="view-private" class="view">
+      <div class="sub-topbar">
+        <button id="btn-private-back" class="hex-btn" type="button" aria-label="Volver">←</button>
+        <h2 class="sub-title">Sala Privada</h2>
+        <span style="width:44px;"></span>
+      </div>
+
+      <div class="panel private-stack">
+        <button id="btn-create-private" class="arcade-cta arcade-cta-cyan" type="button">
+          <span class="cta-hex">🔒</span>
+          <span class="cta-label">CREAR SALA PRIVADA</span>
+        </button>
+
+        <div class="code-join-card">
+          <label for="join-code-input">¿Tienes un código de sala?</label>
+          <div class="join-row-prominent">
+            <input type="text" id="join-code-input" maxlength="5" placeholder="K7P2M" autocomplete="off" />
+            <button id="btn-join-online" class="btn btn-emerald" type="button">Entrar →</button>
           </div>
+          <p class="muted-text-sm" style="margin-top:8px;">Funciona con salas privadas y públicas desde cualquier red.</p>
         </div>
-        <div class="header-actions">
-          <button id="btn-leave-lobby" class="btn btn-ghost">Salir</button>
-          <button id="btn-start-game" class="btn btn-primary">¡Iniciar Partida!</button>
+      </div>
+    </main>
+
+    <!-- VIEW 4: LOBBY & TOPIC PICKER (No Country Presets!) -->
+    <main id="view-lobby" class="view">
+      <div class="sub-topbar">
+        <button id="btn-leave-lobby" class="hex-btn" type="button" aria-label="Salir de la sala">←</button>
+        <div class="lobby-code-header">
+          <span class="lobby-code-label">SALA</span>
+          <strong id="room-code-display" class="lobby-code-value" translate="no">-----</strong>
         </div>
+        <button id="btn-share-link" class="hex-btn hex-btn-accent" type="button" aria-label="Invitar amigos">📤</button>
+      </div>
+
+      <div class="lobby-quick-bar">
+        <button id="btn-copy-code" class="btn-mini" type="button">📋 Copiar código</button>
+        <button id="btn-toggle-public" class="btn-mini" type="button">🌐 Pública</button>
+        <button id="btn-add-bot" class="btn-mini" type="button">＋ Bot</button>
       </div>
 
       <div class="lobby-layout">
@@ -207,53 +153,42 @@
           <div class="panel players-sidebar">
             <div class="panel-header">
               <h3>Jugadores (<span id="player-count">1</span>)</h3>
-              <button id="btn-add-bot" class="btn-mini">+ Bot</button>
             </div>
             <ul id="lobby-players-list" class="player-list"></ul>
           </div>
 
-          <div class="panel chat-panel hidden" id="lobby-chat-panel">
+          <div class="panel chat-panel" id="lobby-chat-panel">
             <div class="panel-header">
-              <h3>Chat de Sala</h3>
+              <h3>💬 Chat de Sala</h3>
             </div>
             <div id="chat-messages" class="chat-messages"></div>
             <form id="chat-form" class="chat-form" autocomplete="off">
-              <input type="text" id="chat-input" maxlength="140" placeholder="Escribe un mensaje..." />
-              <button type="submit" class="btn-mini">Enviar</button>
+              <input type="text" id="chat-input" maxlength="140" placeholder="Escribe un mensaje…" />
+              <button type="submit" class="btn-mini btn-mini-accent">Enviar</button>
             </form>
           </div>
         </aside>
 
-        <!-- Custom Rules & Categories Column -->
+        <!-- Custom Topics & Rules Column -->
         <section class="panel rules-panel">
           <div class="panel-header">
-            <h3>Categorías y Reglas</h3>
-            <span class="muted-tag" id="rules-lock-hint">Personalizable</span>
+            <h3>Temas de la Ronda (<span id="cat-count">0</span>/15)</h3>
+            <span class="muted-tag" id="rules-lock-hint">Toca para activar</span>
           </div>
 
-          <!-- Topic Presets -->
-          <div class="field-group">
-            <label>Listas rápidas de temas (1 clic)</label>
-            <div id="preset-buttons" class="preset-grid"></div>
+          <!-- Custom Topic Input -->
+          <div class="cat-add-row" id="cat-add-controls">
+            <input type="text" id="new-category-input" maxlength="28" placeholder="Crear tema propio (ej. Anime, Marca…)" />
+            <button id="btn-add-category" class="btn btn-secondary" type="button">＋ Agregar</button>
           </div>
 
-          <!-- Category Editor -->
-          <div class="field-group">
-            <div class="label-row">
-              <label>Categorías Activas (<span id="cat-count">0</span>/15)</label>
-              <span class="muted-text-sm">Sin mínimo obligatorio</span>
-            </div>
-            <div class="cat-add-row" id="cat-add-controls">
-              <input type="text" id="new-category-input" maxlength="28" placeholder="Escribe una categoría nueva (ej. Serie, Marca, Comida)..." />
-              <button id="btn-add-category" class="btn btn-secondary">Agregar</button>
-            </div>
-            <div id="categories-list" class="categories-chips"></div>
-          </div>
+          <!-- Interactive Topic Grid (Tap to Toggle ON/OFF) -->
+          <div id="categories-list" class="topics-toggle-grid"></div>
 
-          <!-- Rule Controls Grid -->
+          <!-- Compact Rules -->
           <div class="rules-grid">
             <div class="field-group">
-              <label for="rule-min-stop">Mínimo para presionar STOP</label>
+              <label for="rule-min-stop">Mínimo para STOP</label>
               <select id="rule-min-stop">
                 <option value="0">Libre (cuando quieras)</option>
                 <option value="half">Al menos la mitad</option>
@@ -264,17 +199,17 @@
             <div class="field-group">
               <label for="rule-time">Tiempo por ronda</label>
               <select id="rule-time">
-                <option value="30">30 segundos (Turbo)</option>
-                <option value="45">45 segundos</option>
-                <option value="60" selected>60 segundos</option>
-                <option value="90">90 segundos</option>
-                <option value="120">120 segundos</option>
-                <option value="0">Sin límite de tiempo</option>
+                <option value="30">30s (Turbo)</option>
+                <option value="45">45s</option>
+                <option value="60" selected>60s</option>
+                <option value="90">90s</option>
+                <option value="120">120s</option>
+                <option value="0">Sin límite</option>
               </select>
             </div>
 
             <div class="field-group">
-              <label for="rule-rounds">Cantidad de rondas</label>
+              <label for="rule-rounds">Rondas</label>
               <select id="rule-rounds">
                 <option value="3">3 rondas</option>
                 <option value="5" selected>5 rondas</option>
@@ -284,19 +219,19 @@
             </div>
 
             <div class="field-group">
-              <label for="rule-scoring">Sistema de Puntuación</label>
+              <label for="rule-scoring">Puntuación</label>
               <select id="rule-scoring">
                 <option value="arcade">Arcade (15 / 5 / +5 STOP)</option>
-                <option value="classic">Clásica (10 única / 5 rep)</option>
-                <option value="strict">Estricta (10 / 0 / -2 vacía)</option>
+                <option value="classic">Clásica (10 / 5)</option>
+                <option value="strict">Estricta (10 / 0 / -2)</option>
               </select>
             </div>
 
             <div class="field-group">
-              <label for="rule-validation">Validación de palabras</label>
+              <label for="rule-validation">Validación</label>
               <select id="rule-validation">
-                <option value="auto">Automática (instantánea)</option>
-                <option value="vote">Votación entre jugadores</option>
+                <option value="auto">Automática</option>
+                <option value="vote">Votación</option>
               </select>
             </div>
           </div>
@@ -304,96 +239,102 @@
           <!-- Letters Toggle -->
           <div class="field-group">
             <div class="label-row">
-              <label>Letras permitidas</label>
-              <span class="muted-text-sm">Clic para activar o excluir</span>
+              <label>Letras activas</label>
+              <span class="muted-text-sm">Toca para excluir</span>
             </div>
             <div id="letters-grid" class="letters-grid"></div>
+          </div>
+
+          <div class="lobby-start-bar">
+            <button id="btn-start-game" class="arcade-cta arcade-cta-amber" type="button">
+              <span class="cta-hex">▶</span>
+              <span class="cta-label">¡INICIAR PARTIDA!</span>
+            </button>
           </div>
         </section>
       </div>
     </main>
 
-    <!-- VIEW 4: PASS-AND-PLAY CURTAIN -->
-    <main id="view-curtain" class="view">
-      <div class="panel curtain-card">
-        <div class="curtain-avatar" id="curtain-avatar"></div>
-        <h2 id="curtain-title">Turno de Jugador</h2>
-        <p id="curtain-subtitle" class="muted-text">Pásale el dispositivo a este jugador sin mostrar la pantalla anterior.</p>
-        <div class="curtain-letter-hint">
-          Letra de la ronda: <strong id="curtain-letter">A</strong>
-        </div>
-        <button id="btn-curtain-ready" class="btn btn-primary btn-lg">¡Estoy listo, mostrar categorías!</button>
-      </div>
-    </main>
-
-    <!-- VIEW 5: PLAYING ROUND -->
+    <!-- VIEW 5: PLAYING ROUND (Stopots 2-Column Mobile Arcade HUD!) -->
     <main id="view-play" class="view">
-      <div class="play-hud">
-        <div class="hud-letter-card">
-          <span class="hud-label">LETRA</span>
-          <span id="play-letter" class="hud-letter">A</span>
+      <header class="play-stopots-bar">
+        <div class="play-bar-side">
+          <button id="btn-play-players" class="hex-btn" type="button" aria-label="Ver jugadores">👥</button>
+          <span id="play-round-badge" class="round-chip">1/5</span>
         </div>
 
-        <div class="hud-center">
-          <div class="hud-round-info">
-            <span id="play-round-badge" class="round-pill">Ronda 1 / 5</span>
-            <span id="play-player-badge" class="player-turn-pill hidden">Turno</span>
-          </div>
+        <div class="letter-octagon-badge" id="letter-octagon-badge">
+          <span id="play-letter" class="play-letter-char">A</span>
+        </div>
+
+        <div class="play-bar-side">
+          <button id="btn-play-chat" class="hex-btn" type="button" aria-label="Abrir chat">💬</button>
+          <button id="btn-play-leave" class="hex-btn hex-btn-danger" type="button" aria-label="Salir">✕</button>
+        </div>
+      </header>
+
+      <form id="answers-form" class="answers-grid-2col" autocomplete="off"></form>
+
+      <div class="play-stop-footer">
+        <div id="stop-requirement-hint" class="stop-hint-compact"></div>
+        <button type="button" id="btn-stop" class="arcade-cta arcade-cta-stop">
+          <span class="cta-hex cta-hex-stop">!</span>
+          <span class="cta-label">¡STOP!</span>
+        </button>
+        <div class="bottom-timer-track">
+          <span class="timer-clock-badge" id="play-timer">60s</span>
           <div class="timer-bar-wrap">
             <div id="timer-bar-fill" class="timer-bar-fill"></div>
           </div>
-        </div>
-
-        <div class="hud-timer-card">
-          <span class="hud-label">TIEMPO</span>
-          <span id="play-timer" class="hud-timer">60s</span>
-        </div>
-      </div>
-
-      <div class="play-layout">
-        <form id="answers-form" class="answers-grid" autocomplete="off"></form>
-
-        <div class="play-actions-bar">
-          <div id="stop-requirement-hint" class="stop-hint">Puedes presionar STOP en cualquier momento</div>
-          <button type="button" id="btn-stop" class="btn-stop">¡STOP!</button>
         </div>
       </div>
     </main>
 
     <!-- VIEW 6: VOTING PHASE -->
     <main id="view-voting" class="view">
-      <div class="view-header">
-        <div>
-          <h2>Validación de Respuestas — Letra <span id="vote-letter">A</span></h2>
-          <p class="muted-text">Haz clic en cualquier palabra para marcarla como válida o inválida.</p>
-        </div>
-        <button id="btn-finish-voting" class="btn btn-primary">Confirmar Puntos →</button>
+      <div class="sub-topbar">
+        <span style="width:44px;"></span>
+        <h2 class="sub-title">Validar — Letra <span id="vote-letter">A</span></h2>
+        <span style="width:44px;"></span>
       </div>
-
+      <p class="muted-text" style="text-align:center; margin-bottom:14px;">Toca cualquier palabra para marcarla válida o inválida.</p>
       <div class="panel table-panel">
         <div id="voting-table-wrap" class="table-scroll"></div>
+      </div>
+      <div style="margin-top:16px;">
+        <button id="btn-finish-voting" class="arcade-cta arcade-cta-amber" type="button">
+          <span class="cta-hex">✓</span>
+          <span class="cta-label">CONFIRMAR PUNTOS</span>
+        </button>
       </div>
     </main>
 
     <!-- VIEW 7: ROUND RESULTS -->
     <main id="view-results" class="view">
-      <div class="view-header">
-        <div>
-          <h2 id="results-title">Resultados de la Ronda</h2>
-          <p id="results-subtitle" class="muted-text"></p>
+      <div class="sub-topbar">
+        <span style="width:44px;"></span>
+        <div style="text-align:center;">
+          <h2 id="results-title" class="sub-title">Resultados</h2>
+          <p id="results-subtitle" class="muted-text-sm"></p>
         </div>
-        <button id="btn-next-round" class="btn btn-primary">Siguiente Ronda →</button>
+        <span style="width:44px;"></span>
       </div>
 
       <div class="results-layout">
         <div class="panel table-panel">
           <div id="results-table-wrap" class="table-scroll"></div>
         </div>
-
         <aside class="panel standings-panel">
           <h3>Tabla General</h3>
           <ul id="standings-list" class="standings-list"></ul>
         </aside>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button id="btn-next-round" class="arcade-cta arcade-cta-amber" type="button">
+          <span class="cta-hex">→</span>
+          <span class="cta-label">SIGUIENTE RONDA</span>
+        </button>
       </div>
     </main>
 
@@ -405,11 +346,93 @@
         <p class="muted-text">Clasificación final</p>
         <div id="podium-list" class="podium-list"></div>
         <div class="gameover-actions">
-          <button id="btn-play-again" class="btn btn-primary btn-lg">Jugar de Nuevo (Misma Sala)</button>
-          <button id="btn-back-home" class="btn btn-ghost btn-lg">Volver al Menú</button>
+          <button id="btn-play-again" class="arcade-cta arcade-cta-amber" type="button">
+            <span class="cta-hex">↻</span>
+            <span class="cta-label">JUGAR DE NUEVO</span>
+          </button>
+          <button id="btn-back-home" class="btn btn-ghost btn-lg" type="button" style="justify-content:center;">Volver al Inicio</button>
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- MODAL: AVATAR & COLOR PICKER -->
+  <div id="modal-avatar" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Elegir personaje">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Elige tu Personaje</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-avatar" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-avatar-top">
+        <div class="avatar-preview-box" id="modal-avatar-preview"></div>
+        <div class="modal-variant-col">
+          <span class="muted-text-sm">Variante de color:</span>
+          <div id="avatar-variant-picker" class="variant-swatches"></div>
+        </div>
+      </div>
+
+      <div class="label-row" style="margin-bottom:8px;">
+        <label class="modal-sub-label">Categoría (desliza o toca)</label>
+      </div>
+      <div id="avatar-pack-tabs" class="pack-tabs-scroll"></div>
+      <div id="avatar-picker" class="avatar-grid-fluid"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="arcade-cta arcade-cta-amber" data-close-modal="modal-avatar">
+          <span class="cta-hex">✓</span>
+          <span class="cta-label">LISTO</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: OFFLINE / SIN WI-FI -->
+  <div id="modal-offline" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Modo sin Wi-Fi">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3>📡 Sin Wi-Fi · Red Local</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-offline" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted-text">
+        El celular del anfitrión actúa como servidor para todos los conectados a su Zona Wi-Fi (Hotspot) sin gastar internet.
+      </p>
+      <div class="offline-note">
+        <strong>En navegador web:</strong> requiere la <strong>App Android (Play Store)</strong> o un servidor local corriendo en tu Wi-Fi.
+      </div>
+      <div style="margin-top:16px;">
+        <button id="btn-scan-local" class="arcade-cta arcade-cta-cyan" type="button">
+          <span class="cta-hex">🔍</span>
+          <span class="cta-label">BUSCAR SALAS EN RED</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE PLAYERS / CHAT DRAWER DURING ROUND -->
+  <div id="modal-play-drawer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Jugadores y chat">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3 id="drawer-title">Jugadores en Ronda</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-play-drawer" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: INFO / RULES -->
+  <div id="modal-info" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Cómo jugar">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3>Cómo jugar STOPIX</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-info" aria-label="Cerrar">✕</button>
+      </div>
+      <ul class="info-list">
+        <li>Elige tu personaje 16-bit y su variante de color tocando el avatar.</li>
+        <li>Crea una sala <strong>Pública</strong> o <strong>Privada</strong> y elige los temas que quieras (sin mínimos obligatorios).</li>
+        <li>Al empezar la ronda, llena las casillas con palabras que inicien por la letra central y presiona <strong>¡STOP!</strong></li>
+      </ul>
+    </div>
   </div>
 
   <script src="app.js"></script>

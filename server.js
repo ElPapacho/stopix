@@ -4,7 +4,8 @@ const os = require('os');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const {
-  CATEGORY_PRESETS,
+  SUGGESTED_CATEGORIES,
+  DEFAULT_CATEGORIES,
   AVATARS,
   AVATAR_PACKS,
   AVATAR_VARIANTS,
@@ -54,8 +55,7 @@ function generateRoomCode() {
 
 function defaultRules() {
   return {
-    presetId: 'colombia',
-    categories: [...CATEGORY_PRESETS.colombia.categories],
+    categories: [...DEFAULT_CATEGORIES],
     minToStop: '0', // '0' = libre, 'half' = mitad, 'all' = todas
     roundTime: 60, // seconds, 0 = sin límite
     totalRounds: 5,
@@ -292,7 +292,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(
       JSON.stringify({
-        presets: CATEGORY_PRESETS,
+        suggestedCategories: SUGGESTED_CATEGORIES,
+        defaultCategories: DEFAULT_CATEGORIES,
         avatars: AVATARS,
         avatarPacks: AVATAR_PACKS,
         avatarVariants: AVATAR_VARIANTS,

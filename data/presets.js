@@ -1,101 +1,37 @@
-const CATEGORY_PRESETS = {
-  colombia: {
-    id: 'colombia',
-    name: 'Colombia',
-    flag: '🇨🇴',
-    description: 'Categorías clásicas de Stop colombiano',
-    categories: [
-      'Nombre',
-      'Apellido',
-      'Ciudad o Pueblo',
-      'País',
-      'Animal',
-      'Fruta o Verdura',
-      'Cosa u Objeto',
-      'Color',
-      'Comida Típica'
-    ]
-  },
-  mexico: {
-    id: 'mexico',
-    name: 'México',
-    flag: '🇲🇽',
-    description: 'Categorías tradicionales de ¡Basta! en México',
-    categories: [
-      'Nombre',
-      'Apellido',
-      'Ciudad o Estado',
-      'País',
-      'Animal',
-      'Fruta o Verdura',
-      'Flor o Planta',
-      'Cosa',
-      'Color',
-      'Comida o Antojito'
-    ]
-  },
-  argentina: {
-    id: 'argentina',
-    name: 'Argentina',
-    flag: '🇦🇷',
-    description: 'Tutti Frutti clásico rioplatense',
-    categories: [
-      'Nombre',
-      'Apellido',
-      'País o Ciudad',
-      'Animal',
-      'Fruta o Verdura',
-      'Color',
-      'Objeto',
-      'Comida',
-      'Profesión'
-    ]
-  },
-  espana: {
-    id: 'espana',
-    name: 'España',
-    flag: '🇪🇸',
-    description: 'Stop / Alto el lápiz versión España',
-    categories: [
-      'Nombre',
-      'Apellido',
-      'País',
-      'Ciudad',
-      'Animal',
-      'Fruta o Verdura',
-      'Cosa',
-      'Color',
-      'Famoso/a'
-    ]
-  },
-  clasico: {
-    id: 'clasico',
-    name: 'Rápido (5 cats)',
-    flag: '⚡',
-    description: 'Partida ágil con solo 5 categorías esenciales',
-    categories: [
-      'Nombre',
-      'Animal',
-      'País o Ciudad',
-      'Fruta o Comida',
-      'Cosa'
-    ]
-  },
-  geek: {
-    id: 'geek',
-    name: 'Arcade & Pop',
-    flag: '🕹️',
-    description: 'Videojuegos, series, música y cultura pop',
-    categories: [
-      'Videojuego',
-      'Personaje',
-      'Película o Serie',
-      'Cantante o Banda',
-      'Superhéroe o Villano',
-      'Marca o App'
-    ]
-  }
-};
+// Catálogo libre de temas sugeridos (sin países, sin mínimos obligatorios)
+const SUGGESTED_CATEGORIES = [
+  'Nombre',
+  'Apellido',
+  'Animal',
+  'País',
+  'Ciudad',
+  'Color',
+  'Fruta o Verdura',
+  'Comida',
+  'Objeto / Cosa',
+  'Profesión',
+  'Marca',
+  'Película o Serie',
+  'Videojuego',
+  'Cantante o Banda',
+  'Personaje',
+  'Parte del Cuerpo',
+  'Ropa',
+  'Deporte',
+  'Superpoder',
+  'Adjetivo'
+];
+
+const DEFAULT_CATEGORIES = [
+  'Nombre',
+  'Apellido',
+  'Animal',
+  'País',
+  'Color',
+  'Fruta o Verdura',
+  'Comida',
+  'Objeto / Cosa'
+];
 
 const AVATAR_PACKS = [
   { id: 'ki', name: '⚡ Guerreros Ki' },
@@ -133,50 +69,66 @@ const AVATARS = [
   { id: 'raiden', name: 'Raiden', pack: 'shinobi', img: '/avatars/raiden.png', emoji: '⚔️' },
   { id: 'hana', name: 'Hana', pack: 'shinobi', img: '/avatars/hana.png', emoji: '🌸' },
   { id: 'kuro', name: 'Kuro', pack: 'shinobi', img: '/avatars/kuro.png', emoji: '🥷' },
-  // Criaturas (4)
+  // Criaturas (8)
   { id: 'chispi', name: 'Chispi', pack: 'criaturas', img: '/avatars/chispi.png', emoji: '⚡' },
   { id: 'pyro', name: 'Pyro', pack: 'criaturas', img: '/avatars/pyro.png', emoji: '🔥' },
   { id: 'aqua', name: 'Aqua', pack: 'criaturas', img: '/avatars/aqua.png', emoji: '💧' },
   { id: 'umbra', name: 'Umbra', pack: 'criaturas', img: '/avatars/umbra.png', emoji: '👻' },
-  // Estelares (2)
+  { id: 'flora', name: 'Flora', pack: 'criaturas', img: '/avatars/flora.png', emoji: '🌿' },
+  { id: 'fenni', name: 'Fenni', pack: 'criaturas', img: '/avatars/fenni.png', emoji: '🦊' },
+  { id: 'psyk', name: 'Psyk', pack: 'criaturas', img: '/avatars/psyk.png', emoji: '🔮' },
+  { id: 'momo', name: 'Momo', pack: 'criaturas', img: '/avatars/momo.png', emoji: '🐻' },
+  // Estelares (6)
   { id: 'luna', name: 'Luna', pack: 'estelares', img: '/avatars/luna.png', emoji: '🌙' },
   { id: 'solaria', name: 'Solaria', pack: 'estelares', img: '/avatars/solaria.png', emoji: '⭐' },
-  // Caballeros (2)
+  { id: 'mercuria', name: 'Mercuria', pack: 'estelares', img: '/avatars/mercuria.png', emoji: '💧' },
+  { id: 'gaia', name: 'Gaia', pack: 'estelares', img: '/avatars/gaia.png', emoji: '⚡' },
+  { id: 'aurora', name: 'Aurora', pack: 'estelares', img: '/avatars/aurora.png', emoji: '✨' },
+  { id: 'cavalier', name: 'Cavalier', pack: 'estelares', img: '/avatars/cavalier.png', emoji: '🌹' },
+  // Caballeros (6)
   { id: 'pegaso', name: 'Pegaso', pack: 'caballeros', img: '/avatars/pegaso.png', emoji: '🛡️' },
   { id: 'aureo', name: 'Áureo', pack: 'caballeros', img: '/avatars/aureo.png', emoji: '👑' },
-  // Héroes (1 -> próxima expansión a 16)
-  { id: 'ironx', name: 'Iron-X', pack: 'heroes', img: '/avatars/ironx.png', emoji: '🦾' }
+  { id: 'draco', name: 'Draco', pack: 'caballeros', img: '/avatars/draco.png', emoji: '🐉' },
+  { id: 'cisne', name: 'Cisne', pack: 'caballeros', img: '/avatars/cisne.png', emoji: '❄️' },
+  { id: 'nebula', name: 'Nébula', pack: 'caballeros', img: '/avatars/nebula.png', emoji: '⛓️' },
+  { id: 'fenix', name: 'Fénix', pack: 'caballeros', img: '/avatars/fenix.png', emoji: '🔥' },
+  // Héroes (5 — listo para expandir)
+  { id: 'ironx', name: 'Iron-X', pack: 'heroes', img: '/avatars/ironx.png', emoji: '🦾' },
+  { id: 'escudo', name: 'Escudo', pack: 'heroes', img: '/avatars/escudo.png', emoji: '🛡️' },
+  { id: 'trueno', name: 'Trueno', pack: 'heroes', img: '/avatars/trueno.png', emoji: '🔨' },
+  { id: 'coloso', name: 'Coloso', pack: 'heroes', img: '/avatars/coloso.png', emoji: '💪' },
+  { id: 'sombrav', name: 'Sombra-V', pack: 'heroes', img: '/avatars/sombrav.png', emoji: '🕷️' }
 ];
 
 const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const DEFAULT_EXCLUDED_LETTERS = ['K', 'Ñ', 'Q', 'W', 'X', 'Y', 'Z'];
 
-// Diccionario ligero para que los bots respondan en español de forma natural
 const BOT_WORDS = {
-  A: ['Ana', 'Andrea', 'Alonso', 'Aguilar', 'Argentina', 'Alemania', 'Armenia', 'Águila', 'Ardilla', 'Abeja', 'Arándano', 'Aguacate', 'Amarillo', 'Azul', 'Arepa', 'Arroz', 'Anillo', 'Avión', 'Árbol', 'Abogado', 'Actor', 'Avatar', 'Among Us'],
-  B: ['Bruno', 'Beatriz', 'Benítez', 'Barranquilla', 'Bogotá', 'Brasil', 'Bélgica', 'Ballena', 'Búho', 'Burro', 'Banano', 'Brócoli', 'Blanco', 'Beige', 'Bandeja', 'Bolso', 'Bota', 'Bombero', 'Batman', 'Bad Bunny'],
-  C: ['Carlos', 'Camila', 'Castro', 'Cali', 'Cartagena', 'Colombia', 'Canadá', 'Chile', 'Caballo', 'Cocodrilo', 'Conejo', 'Cereza', 'Coco', 'Cebolla', 'Celeste', 'Café', 'Cama', 'Computador', 'Ceviche', 'Carpintero', 'Crash'],
-  D: ['Daniel', 'Diana', 'Díaz', 'Duitama', 'Dinamarca', 'Delfín', 'Dragón', 'Durazno', 'Dátil', 'Dorado', 'Dado', 'Disco', 'Dona', 'Doctor', 'Dentista', 'Deadpool', 'Dune'],
-  E: ['Elena', 'Esteban', 'Escobar', 'España', 'Ecuador', 'Egipto', 'Elefante', 'Erizo', 'Espinaca', 'Esmeralda', 'Empanada', 'Espejo', 'Escoba', 'Enfermero', 'Eminem'],
-  F: ['Felipe', 'Fernanda', 'Flores', 'Francia', 'Finlandia', 'Foca', 'Flamenco', 'Fresa', 'Frambuesa', 'Fucsia', 'Faro', 'Flauta', 'Frijoles', 'Fotógrafo', 'Fortnite', 'Flash'],
-  G: ['Gabriel', 'Gabriela', 'Gómez', 'Guatemala', 'Grecia', 'Gato', 'Gorila', 'Gaviota', 'Guanábana', 'Guayaba', 'Gris', 'Guitarra', 'Gafas', 'Guacamole', 'God of War', 'Goku'],
-  H: ['Héctor', 'Helena', 'Hernández', 'Honduras', 'Holanda', 'Hipopótamo', 'Halcón', 'Higo', 'Hongo', 'Habichuela', 'Hamburguesa', 'Helado', 'Hacha', 'Hilo', 'Harry Potter', 'Halo'],
-  I: ['Iván', 'Isabel', 'Ibarra', 'Italia', 'India', 'Irlanda', 'Iguana', 'Impala', 'Higo', 'Índigo', 'Imán', 'Iglesia', 'Isla', 'Ingeniero', 'Iron Man'],
-  J: ['Juan', 'Juliana', 'Jiménez', 'Japón', 'Jamaica', 'Jirafa', 'Jaguar', 'Jabalí', 'Jitomate', 'Jícama', 'Jade', 'Jarrón', 'Jaula', 'Jugo', 'Juez', 'Joker'],
-  L: ['Lucas', 'Laura', 'López', 'Lima', 'Londres', 'Líbano', 'León', 'Lobo', 'Loro', 'Limón', 'Lulo', 'Lechuga', 'Lila', 'Lámpara', 'Libro', 'Lasaña', 'Link', 'Luigi'],
-  M: ['Mateo', 'Mariana', 'Martínez', 'Medellín', 'Madrid', 'México', 'Marruecos', 'Mono', 'Mariposa', 'Murciélago', 'Mango', 'Manzana', 'Morado', 'Marrón', 'Mesa', 'Mochila', 'Milanesa', 'Médico', 'Mario', 'Minecraft'],
-  N: ['Nicolás', 'Natalia', 'Navarro', 'Nicaragua', 'Noruega', 'Nutria', 'Narval', 'Naranja', 'Níspero', 'Negro', 'Naranja', 'Nevera', 'Nave', 'Nachos', 'Naruto', 'Netflix'],
-  O: ['Óscar', 'Olivia', 'Ortega', 'Oaxaca', 'Omán', 'Oso', 'Oveja', 'Orca', 'Oliva', 'Ocre', 'Olla', 'Oreja', 'Omelette', 'Obrero', 'Overwatch'],
-  P: ['Pablo', 'Paula', 'Pérez', 'París', 'Panamá', 'Perú', 'Portugal', 'Perro', 'Pingüino', 'Pantera', 'Piña', 'Papaya', 'Pera', 'Plata', 'Púrpura', 'Puerta', 'Pelota', 'Pizza', 'Paella', 'Piloto', 'Pikachu', 'Pac-Man'],
-  R: ['Rafael', 'Rosa', 'Rodríguez', 'Roma', 'Rusia', 'Ratón', 'Rinoceronte', 'Rana', 'Rábano', 'Remolacha', 'Rojo', 'Rosado', 'Reloj', 'Rueda', 'Ramen', 'Ravioli', 'Roblox', 'Rihanna'],
-  S: ['Santiago', 'Sofía', 'Sánchez', 'Sevilla', 'Suiza', 'Suecia', 'Serpiente', 'Sapo', 'Salmón', 'Sandía', 'Salmón', 'Silla', 'Sombrero', 'Sopa', 'Sushi', 'Soldado', 'Sonic', 'Spider-Man'],
-  T: ['Tomás', 'Tatiana', 'Torres', 'Tunja', 'Turquía', 'Tailandia', 'Tigre', 'Tortuga', 'Tucán', 'Tomate', 'Toronja', 'Turquesa', 'Taza', 'Teclado', 'Tacos', 'Tamales', 'Tetris', 'Thor'],
-  U: ['Ulises', 'Úrsula', 'Uribe', 'Uruguay', 'Ucrania', 'Urraca', 'Unicornio', 'Uva', 'Ultramar', 'Urna', 'Uniforme', 'Udon', 'Universo', 'Uber'],
-  V: ['Valentina', 'Víctor', 'Vargas', 'Valencia', 'Venezuela', 'Vietnam', 'Vaca', 'Venado', 'Víbora', 'Vainilla', 'Verde', 'Violeta', 'Vaso', 'Ventana', 'Vino', 'Veterinario', 'Valorant', 'Venom']
+  A: ['Ana', 'Andrea', 'Argentina', 'Águila', 'Aguacate', 'Amarillo', 'Arepa', 'Anillo'],
+  B: ['Bruno', 'Beatriz', 'Brasil', 'Ballena', 'Banano', 'Blanco', 'Bolso'],
+  C: ['Carlos', 'Camila', 'Colombia', 'Caballo', 'Cereza', 'Celeste', 'Cama'],
+  D: ['Daniel', 'Diana', 'Dinamarca', 'Delfín', 'Durazno', 'Dorado', 'Dado'],
+  E: ['Elena', 'Esteban', 'España', 'Elefante', 'Espinaca', 'Esmeralda', 'Espejo'],
+  F: ['Felipe', 'Fernanda', 'Francia', 'Foca', 'Fresa', 'Fucsia', 'Faro'],
+  G: ['Gabriel', 'Gabriela', 'Guatemala', 'Gato', 'Guayaba', 'Gris', 'Guitarra'],
+  H: ['Héctor', 'Helena', 'Honduras', 'Hipopótamo', 'Higo', 'Hamburguesa', 'Hilo'],
+  I: ['Iván', 'Isabel', 'Italia', 'Iguana', 'Índigo', 'Imán', 'Isla'],
+  J: ['Juan', 'Juliana', 'Japón', 'Jirafa', 'Jitomate', 'Jade', 'Jugo'],
+  L: ['Lucas', 'Laura', 'Líbano', 'León', 'Limón', 'Lila', 'Lámpara'],
+  M: ['Mateo', 'Mariana', 'México', 'Mono', 'Mango', 'Morado', 'Mesa'],
+  N: ['Nicolás', 'Natalia', 'Nicaragua', 'Nutria', 'Naranja', 'Negro', 'Nevera'],
+  O: ['Óscar', 'Olivia', 'Omán', 'Oso', 'Oliva', 'Ocre', 'Olla'],
+  P: ['Pablo', 'Paula', 'Perú', 'Perro', 'Piña', 'Plata', 'Pizza'],
+  R: ['Rafael', 'Rosa', 'Rusia', 'Ratón', 'Rábano', 'Rojo', 'Reloj'],
+  S: ['Santiago', 'Sofía', 'Suiza', 'Serpiente', 'Sandía', 'Silla', 'Sopa'],
+  T: ['Tomás', 'Tatiana', 'Turquía', 'Tigre', 'Tomate', 'Turquesa', 'Taza'],
+  U: ['Ulises', 'Úrsula', 'Uruguay', 'Unicornio', 'Uva', 'Uniforme'],
+  V: ['Valentina', 'Víctor', 'Venezuela', 'Vaca', 'Vainilla', 'Verde', 'Vaso']
 };
 
 module.exports = {
-  CATEGORY_PRESETS,
+  SUGGESTED_CATEGORIES,
+  DEFAULT_CATEGORIES,
   AVATARS,
   AVATAR_PACKS,
   AVATAR_VARIANTS,

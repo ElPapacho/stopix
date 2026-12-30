@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const {
   SUGGESTED_CATEGORIES,
@@ -144,17 +145,32 @@ function broadcastRoom(room, type, extra = {}) {
   }
 }
 
+function cryptoShuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(0, i + 1);
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function pickLetter(room) {
   const excluded = new Set(room.rules.excludedLetters || []);
-  const available = ALL_LETTERS.filter(
-    (l) => !excluded.has(l) && !room.usedLetters.includes(l)
-  );
-  const pool =
-    available.length > 0
-      ? available
-      : ALL_LETTERS.filter((l) => !excluded.has(l));
-  const finalPool = pool.length > 0 ? pool : ALL_LETTERS;
-  const letter = finalPool[Math.floor(Math.random() * finalPool.length)];
+  const used = new Set(room.usedLetters || []);
+  const prevMatch = new Set(room.previousMatchLetters || []);
+
+  // 1st priority: letters not used in THIS match AND not used in the PREVIOUS match
+  let pool = ALL_LETTERS.filter((l) => !excluded.has(l) && !used.has(l) && !prevMatch.has(l));
+  // 2nd priority: any letter not yet used in THIS match
+  if (pool.length === 0) {
+    pool = ALL_LETTERS.filter((l) => !excluded.has(l) && !used.has(l));
+  }
+  // 3rd priority: all non-excluded letters (if >20 rounds played)
+  if (pool.length === 0) {
+    pool = ALL_LETTERS.filter((l) => !excluded.has(l));
+  }
+  const finalPool = cryptoShuffle(pool.length > 0 ? pool : ALL_LETTERS);
+  const letter = finalPool[0];
   room.usedLetters.push(letter);
   return letter;
 }
@@ -1043,6 +1059,9 @@ wss.on('connection', (ws) => {
       clearVotingTimers(room);
       room.phase = 'lobby';
       room.currentRound = 0;
+      if (room.usedLetters && room.usedLetters.length > 0) {
+        room.previousMatchLetters = [...room.usedLetters];
+      }
       room.usedLetters = [];
       for (const p of room.players) p.score = 0;
       broadcastRoom(room, 'room_updated');

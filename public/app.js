@@ -460,8 +460,39 @@
 
       case 'voting_started':
         closeModal('modal-play-drawer');
-        renderVoting();
+        playSound('tick');
+        renderVoting(true);
         showView('voting');
+        break;
+
+      case 'voting_step':
+        playSound('tick');
+        renderVoting(true);
+        break;
+
+      case 'voting_tick':
+        updateVotingTimer(state.room.votingTimeLeft, state.room.votingDuration || 15);
+        break;
+
+      case 'player_reported':
+        if (state.room.phase === 'voting') renderVoting(false);
+        showToast(`🚩 ${msg.targetName} recibió un reporte (${msg.count}/${msg.threshold})`);
+        break;
+
+      case 'player_kicked':
+        showToast(`🚫 ${msg.kickedName} fue expulsado de la sala por reportes.`);
+        if (state.room.phase === 'voting') renderVoting(false);
+        else if (state.room.phase === 'lobby') renderLobby();
+        break;
+
+      case 'kicked':
+        clearRoomSession();
+        if (state.ws) state.ws.close();
+        state.room = null;
+        state.playerId = null;
+        closeModal('modal-play-drawer');
+        showView('home');
+        showToast(msg.message || 'Fuiste expulsado de la sala por reportes.');
         break;
 
       case 'round_results':
@@ -946,47 +977,142 @@
   }
 
   // Voting, Results & Podium
-  function renderVoting() {
+  function updateVotingTimer(timeLeft, totalTime) {
+    const barEl = $('vote-timer-bar-fill');
+    const badgeEl = $('vote-timer-badge');
+    if (!barEl || !badgeEl) return;
+    const total = totalTime || 15;
+    const left = Math.max(0, Number(timeLeft || 0));
+    badgeEl.textContent = `${left}s`;
+    const pct = Math.max(0, Math.min(100, (left / total) * 100));
+    barEl.style.width = `${pct}%`;
+    const isUrgent = left <= 4;
+    const isWarn = !isUrgent && left <= 7;
+    badgeEl.classList.toggle('urgent', isUrgent);
+    barEl.classList.toggle('urgent', isUrgent);
+    barEl.classList.toggle('warn', isWarn);
+    if (left > 0 && left <= 3) playSound('tick');
+  }
+
+  function renderVoting(animateStep = false) {
     const room = state.room;
+    if (!room) return;
+    const cats = room.rules.categories || [];
+    const idx = Math.min(Math.max(0, room.votingIndex || 0), Math.max(0, cats.length - 1));
+    const currentCat = cats[idx] || '';
+
     $('vote-letter').textContent = room.currentLetter;
-    $('btn-finish-voting').classList.toggle('hidden', !isHost());
+    if ($('vote-round-chip')) {
+      $('vote-round-chip').textContent = `R${room.currentRound}/${room.rules.totalRounds}`;
+    }
+    if ($('vote-players-badge')) {
+      $('vote-players-badge').textContent = room.players.length;
+    }
+    $('vote-category-title').textContent = currentCat.toUpperCase();
+    $('vote-progress-sub').textContent = `VALIDA LAS RESPUESTAS ${idx + 1}/${cats.length}`;
 
-    const wrap = $('voting-table-wrap');
-    const table = document.createElement('table');
-    table.className = 'score-table';
+    if (animateStep && $('vote-stage')) {
+      const stage = $('vote-stage');
+      stage.classList.remove('step-animate');
+      void stage.offsetWidth;
+      stage.classList.add('step-animate');
+    }
 
-    let thead = '<thead><tr><th>Jugador</th>';
-    room.rules.categories.forEach((c) => (thead += `<th>${escapeHtml(c)}</th>`));
-    thead += '</tr></thead>';
+    const readyIds = room.votingReadyIds || [];
+    const iAmReady = readyIds.includes(state.playerId);
+    const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
+    const myBallot = (room.playerVotes && room.playerVotes[state.playerId]) || {};
+    const reports = room.reports || {};
+    const threshold = room.reportThreshold || 2;
 
-    const tbody = document.createElement('tbody');
-    room.players.forEach((p) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td><strong class="player-inline">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</strong></td>`;
-      room.rules.categories.forEach((cat) => {
-        const td = document.createElement('td');
-        const word = (room.roundAnswers[p.id] && room.roundAnswers[p.id][cat]) || '';
-        const key = `${p.id}::${cat}`;
-        const isValid = room.votes[key] !== false && word.trim().length > 0;
-        if (!word.trim()) {
-          td.innerHTML = '<span class="word-pill empty">—</span>';
-        } else {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `vote-btn ${isValid ? 'valid' : 'invalid'}`;
-          btn.textContent = `${isValid ? '✓' : '✕'} ${word}`;
-          btn.addEventListener('click', () => sendWS({ type: 'toggle_vote', targetId: p.id, category: cat }));
-          td.appendChild(btn);
+    const grid = $('vote-pills-grid');
+    grid.innerHTML = '';
+
+    const entries = room.players
+      .map((p) => ({
+        player: p,
+        word: ((room.roundAnswers && room.roundAnswers[p.id] && room.roundAnswers[p.id][currentCat]) || '').trim()
+      }))
+      .filter((e) => e.word.length > 0);
+
+    if (entries.length === 0) {
+      grid.innerHTML = '<p class="muted-text">Nadie escribió en este tema…</p>';
+    } else {
+      entries.forEach(({ player: p, word }, i) => {
+        const key = `${p.id}::${currentCat}`;
+        const isValid =
+          typeof myBallot[key] === 'boolean'
+            ? myBallot[key]
+            : room.votes && room.votes[key] !== false;
+
+        const card = document.createElement('div');
+        card.className = 'vote-pill-card';
+        card.style.animationDelay = `${i * 45}ms`;
+
+        const pillBtn = document.createElement('button');
+        pillBtn.type = 'button';
+        pillBtn.className = `vote-word-pill ${isValid ? 'valid' : 'invalid'}${iAmReady ? ' locked' : ''}`;
+        pillBtn.textContent = word;
+        pillBtn.disabled = iAmReady;
+        pillBtn.addEventListener('click', () => {
+          if (iAmReady) return;
+          playSound('tick');
+          sendWS({ type: 'toggle_vote', targetId: p.id, category: currentCat });
+        });
+
+        const statusTag = document.createElement('span');
+        statusTag.className = `vote-status-tag ${isValid ? 'valid' : 'invalid'}${iAmReady ? ' locked' : ''}`;
+        statusTag.textContent = isValid ? '¡VALIDADO!' : '¡INVÁLIDO!';
+
+        const authorRow = document.createElement('div');
+        authorRow.className = 'vote-author-row';
+        authorRow.innerHTML = `${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')}<span class="vote-author-name">${escapeHtml(p.name)}</span>`;
+
+        if (p.id !== state.playerId) {
+          const targetReports = reports[p.id] || [];
+          const alreadyReported = targetReports.includes(state.playerId);
+          const repBtn = document.createElement('button');
+          repBtn.type = 'button';
+          repBtn.className = `vote-report-btn${alreadyReported ? ' reported' : ''}`;
+          repBtn.disabled = alreadyReported;
+          repBtn.setAttribute('aria-label', `Reportar a ${p.name}`);
+          repBtn.title = alreadyReported
+            ? 'Ya reportaste a este jugador'
+            : `Reportar a ${p.name} (${targetReports.length}/${threshold} para expulsar)`;
+          repBtn.textContent = targetReports.length > 0 ? `🚩 ${targetReports.length}/${threshold}` : '🚩';
+          repBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (alreadyReported) return;
+            playSound('stop');
+            sendWS({ type: 'report_player', targetId: p.id });
+          });
+          authorRow.appendChild(repBtn);
         }
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
 
-    table.innerHTML = thead;
-    table.appendChild(tbody);
-    wrap.innerHTML = '';
-    wrap.appendChild(table);
+        card.appendChild(pillBtn);
+        card.appendChild(statusTag);
+        card.appendChild(authorRow);
+        grid.appendChild(card);
+      });
+    }
+
+    const confirmBtn = $('btn-confirm-vote');
+    const confirmLabel = $('vote-confirm-label');
+    const hintEl = $('vote-status-hint');
+    if (confirmBtn && confirmLabel) {
+      confirmBtn.disabled = iAmReady;
+      confirmBtn.classList.toggle('vote-locked', iAmReady);
+      confirmLabel.textContent = iAmReady
+        ? `ESPERANDO (${readyIds.length}/${Math.max(1, connectedHumans)})`
+        : 'VALIDAR';
+    }
+    if (hintEl) {
+      hintEl.textContent = iAmReady
+        ? 'Voto enviado. Esperando a los demás jugadores…'
+        : 'Toca una respuesta para invalidarla · 🚩 para reportar';
+    }
+
+    updateVotingTimer(room.votingTimeLeft, room.votingDuration || 15);
   }
 
   function renderResults() {
@@ -1315,7 +1441,13 @@
     $('btn-stop')?.addEventListener('click', () => sendWS({ type: 'trigger_stop', answers: state.answers }));
 
     // Voting, Results, Game Over
-    $('btn-finish-voting')?.addEventListener('click', () => sendWS({ type: 'finish_voting' }));
+    $('btn-vote-players')?.addEventListener('click', () => renderPlayDrawer('players'));
+    $('btn-vote-chat')?.addEventListener('click', () => renderPlayDrawer('chat'));
+    $('btn-vote-leave')?.addEventListener('click', leaveCurrentRoom);
+    $('btn-confirm-vote')?.addEventListener('click', () => {
+      playSound('tick');
+      sendWS({ type: 'confirm_category_vote' });
+    });
     $('btn-next-round')?.addEventListener('click', () => sendWS({ type: 'next_round' }));
     $('btn-play-again')?.addEventListener('click', () => sendWS({ type: 'play_again' }));
     $('btn-back-home')?.addEventListener('click', leaveCurrentRoom);

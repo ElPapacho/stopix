@@ -329,22 +329,50 @@
       </div>
     </main>
 
-    <!-- VIEW 6: VOTING PHASE -->
+    <!-- VIEW 6: VOTING PHASE (Stopots Category-by-Category) -->
     <main id="view-voting" class="view">
-      <div class="sub-topbar">
-        <span style="width:44px;"></span>
-        <h2 class="sub-title">Validar — Letra <span id="vote-letter">A</span></h2>
-        <span style="width:44px;"></span>
-      </div>
-      <p class="muted-text" style="text-align:center; margin-bottom:14px;">Toca cualquier palabra para marcarla válida o inválida.</p>
-      <div class="panel table-panel">
-        <div id="voting-table-wrap" class="table-scroll"></div>
-      </div>
-      <div style="margin-top:16px;">
-        <button id="btn-finish-voting" class="arcade-cta arcade-cta-amber" type="button">
+      <header class="play-hud play-stopots-bar">
+        <div class="hud-left">
+          <button id="btn-vote-players" class="hex-btn" type="button" aria-label="Jugadores">
+            👥 <span id="vote-players-badge" class="hex-badge">1</span>
+          </button>
+          <span class="round-chip" id="vote-round-chip">R1/5</span>
+        </div>
+
+        <div class="letter-hex-hero" aria-label="Letra actual">
+          <div class="letter-hex-inner">
+            <span class="play-letter-char" id="vote-letter">A</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-vote-chat" class="hex-btn" type="button" aria-label="Chat">💬</button>
+          <button id="btn-vote-leave" class="hex-btn hex-btn-danger" type="button" aria-label="Salir">✕</button>
+        </div>
+      </header>
+
+      <section class="vote-stage" id="vote-stage">
+        <div class="vote-cat-header">
+          <h2 id="vote-category-title" class="vote-category-title">CATEGORÍA</h2>
+          <p id="vote-progress-sub" class="vote-progress-sub">VALIDA LAS RESPUESTAS 1/8</p>
+        </div>
+
+        <div id="vote-pills-grid" class="vote-pills-grid"></div>
+      </section>
+
+      <div class="play-stop-footer vote-footer">
+        <div id="vote-status-hint" class="stop-hint-compact">Toca una respuesta para invalidarla · 🚩 para reportar</div>
+        <button id="btn-confirm-vote" class="arcade-cta arcade-cta-amber" type="button">
           <span class="cta-hex">✓</span>
-          <span class="cta-label">CONFIRMAR PUNTOS</span>
+          <span class="cta-label" id="vote-confirm-label">VALIDAR</span>
         </button>
+        <div class="bottom-timer-track">
+          <span class="timer-clock-circle" aria-hidden="true">⏱</span>
+          <div class="timer-bar-wrap">
+            <div id="vote-timer-bar-fill" class="timer-bar-fill striped-bar"></div>
+          </div>
+          <span class="timer-clock-badge" id="vote-timer-badge">15s</span>
+        </div>
       </div>
     </main>
 

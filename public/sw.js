@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stopix-v10';
+const CACHE_NAME = 'stopix-v11';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

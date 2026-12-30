@@ -125,6 +125,7 @@
     if (!el) return;
     el.textContent = msg;
     el.classList.remove('hidden');
+    playSound('alert');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
   }
@@ -267,53 +268,78 @@
     return `<img src="${cached || av.img}" data-recolor-key="${key}" alt="${escapeHtml(av.name)}" class="avatar-sprite ${sizeClass}" />`;
   }
 
-  // Arcade Web Audio SFX
+  // Arcade Web Audio SFX (mobile-unlocked on first touch!)
   let soundEnabled = true;
   let audioCtx = null;
+
+  function ensureAudioReady() {
+    const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCls) return null;
+    if (!audioCtx) audioCtx = new AudioContextCls();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  // Unlock Web Audio on first user interaction (required on Android Chrome & iOS Safari)
+  ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, () => {
+      if (soundEnabled) ensureAudioReady();
+    }, { passive: true, capture: true });
+  });
+
+  // Global tactile click sound on all buttons
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn || btn.disabled || btn.id === 'btn-sound-toggle') return;
+    playSound('click');
+  }, true);
+
+  function playTone(ctx, { type = 'triangle', freq = 440, endFreq = null, startOffset = 0, duration = 0.12, vol = 0.22 }) {
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq && endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
   function playSound(kind) {
     if (!soundEnabled) return;
     try {
-      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextCls) return;
-      if (!audioCtx) audioCtx = new AudioContextCls();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      const ctx = ensureAudioReady();
+      if (!ctx) return;
 
-      if (kind === 'start') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.start(now);
-        osc.stop(now + 0.23);
-      } else if (kind === 'stop') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.24);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        osc.start(now);
-        osc.stop(now + 0.27);
+      if (kind === 'click') {
+        playTone(ctx, { type: 'triangle', freq: 520, endFreq: 680, duration: 0.06, vol: 0.16 });
       } else if (kind === 'tick') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(760, now);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        osc.start(now);
-        osc.stop(now + 0.08);
+        playTone(ctx, { type: 'sine', freq: 880, endFreq: 720, duration: 0.08, vol: 0.22 });
+      } else if (kind === 'alert') {
+        playTone(ctx, { type: 'sine', freq: 660, duration: 0.09, vol: 0.22 });
+        playTone(ctx, { type: 'sine', freq: 880, startOffset: 0.1, duration: 0.12, vol: 0.22 });
+      } else if (kind === 'start') {
+        playTone(ctx, { type: 'triangle', freq: 440, duration: 0.12, vol: 0.26 });
+        playTone(ctx, { type: 'triangle', freq: 554, startOffset: 0.09, duration: 0.12, vol: 0.26 });
+        playTone(ctx, { type: 'triangle', freq: 880, startOffset: 0.18, duration: 0.24, vol: 0.3 });
+      } else if (kind === 'stop') {
+        // Punchy arcade STOP alarm!
+        playTone(ctx, { type: 'sawtooth', freq: 620, endFreq: 240, duration: 0.22, vol: 0.28 });
+        playTone(ctx, { type: 'square', freq: 440, endFreq: 180, startOffset: 0.16, duration: 0.28, vol: 0.24 });
       } else if (kind === 'win') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.1);
-        osc.frequency.setValueAtTime(784, now + 0.2);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.36);
+        playTone(ctx, { type: 'triangle', freq: 523, duration: 0.14, vol: 0.26 });
+        playTone(ctx, { type: 'triangle', freq: 659, startOffset: 0.11, duration: 0.14, vol: 0.26 });
+        playTone(ctx, { type: 'triangle', freq: 784, startOffset: 0.22, duration: 0.14, vol: 0.28 });
+        playTone(ctx, { type: 'triangle', freq: 1046, startOffset: 0.33, duration: 0.32, vol: 0.3 });
       }
     } catch {
       // ignore

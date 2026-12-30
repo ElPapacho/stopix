@@ -59,16 +59,18 @@
           <input type="text" id="player-name" class="home-name-input" maxlength="18" placeholder="TU APODO..." value="Jugador 1" autocomplete="off" />
         </div>
 
+        <!-- Direct Join-by-Code Bar (works for Public & Private rooms) -->
+        <div class="home-code-bar">
+          <label for="join-code-input" class="sr-only">Código de sala</label>
+          <input type="text" id="join-code-input" class="home-code-input" maxlength="5" placeholder="CÓDIGO DE SALA" autocomplete="off" />
+          <button id="btn-join-online" class="btn btn-emerald home-code-btn" type="button">Entrar →</button>
+        </div>
+
         <!-- Giant Tactile Arcade Action Buttons -->
         <div class="home-arcade-actions">
           <button id="btn-open-public" class="arcade-cta arcade-cta-amber" type="button">
             <span class="cta-hex">🎮</span>
-            <span class="cta-label">JUGAR · SALAS PÚBLICAS</span>
-          </button>
-
-          <button id="btn-open-private" class="arcade-cta arcade-cta-cyan" type="button">
-            <span class="cta-hex">🔒</span>
-            <span class="cta-label">PRIVADA · CÓDIGO</span>
+            <span class="cta-label">JUGAR</span>
           </button>
 
           <button id="btn-open-offline" class="arcade-cta arcade-cta-dark" type="button">
@@ -79,53 +81,42 @@
       </div>
     </main>
 
-    <!-- VIEW 2: PUBLIC ROOMS BROWSER -->
+    <!-- VIEW 2: PLAY / ROOMS (Prominent Public/Private Toggle + Create Room + Open Public Rooms) -->
     <main id="view-rooms" class="view">
       <div class="sub-topbar">
         <button id="btn-rooms-back" class="hex-btn" type="button" aria-label="Volver">←</button>
-        <h2 class="sub-title">Salas Públicas</h2>
+        <h2 class="sub-title">Jugar · Salas</h2>
         <button id="btn-refresh-rooms" class="hex-btn" type="button" aria-label="Actualizar salas">↻</button>
       </div>
 
       <div class="panel rooms-hero-bar">
+        <div class="create-visibility-wrap">
+          <span class="create-vis-label">Tipo de sala al crear:</span>
+          <div class="visibility-toggle-bar" role="radiogroup" aria-label="Tipo de sala">
+            <button type="button" class="vis-option active" id="vis-opt-public" data-vis="public" aria-checked="true">
+              <span>🌐 Pública</span>
+              <small>Visible para todos</small>
+            </button>
+            <button type="button" class="vis-option" id="vis-opt-private" data-vis="private" aria-checked="false">
+              <span>🔒 Privada</span>
+              <small>Solo con código</small>
+            </button>
+          </div>
+        </div>
+
         <button id="btn-create-online" class="arcade-cta arcade-cta-amber" type="button">
-          <span class="cta-hex">＋</span>
-          <span class="cta-label">CREAR SALA PÚBLICA</span>
+          <span class="cta-hex" id="create-cta-hex">🌐</span>
+          <span class="cta-label" id="create-cta-label">CREAR SALA PÚBLICA</span>
         </button>
       </div>
 
       <div class="panel">
         <div class="panel-header">
-          <h3>Salas abiertas ahora</h3>
+          <h3>Salas públicas abiertas</h3>
           <span class="live-status-pill" id="live-rooms-badge">● En vivo</span>
         </div>
         <div id="public-rooms-list" class="public-rooms-grid">
           <div class="empty-rooms-msg">No hay salas públicas abiertas. ¡Crea la primera arriba!</div>
-        </div>
-      </div>
-    </main>
-
-    <!-- VIEW 3: PRIVATE ROOM & JOIN BY CODE -->
-    <main id="view-private" class="view">
-      <div class="sub-topbar">
-        <button id="btn-private-back" class="hex-btn" type="button" aria-label="Volver">←</button>
-        <h2 class="sub-title">Sala Privada</h2>
-        <span style="width:44px;"></span>
-      </div>
-
-      <div class="panel private-stack">
-        <button id="btn-create-private" class="arcade-cta arcade-cta-cyan" type="button">
-          <span class="cta-hex">🔒</span>
-          <span class="cta-label">CREAR SALA PRIVADA</span>
-        </button>
-
-        <div class="code-join-card">
-          <label for="join-code-input">¿Tienes un código de sala?</label>
-          <div class="join-row-prominent">
-            <input type="text" id="join-code-input" maxlength="5" placeholder="K7P2M" autocomplete="off" />
-            <button id="btn-join-online" class="btn btn-emerald" type="button">Entrar →</button>
-          </div>
-          <p class="muted-text-sm" style="margin-top:8px;">Funciona con salas privadas y públicas desde cualquier red.</p>
         </div>
       </div>
     </main>

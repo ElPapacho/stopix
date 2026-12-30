@@ -939,7 +939,43 @@
     $('btn-private-back')?.addEventListener('click', () => showView('home'));
     $('btn-refresh-rooms')?.addEventListener('click', fetchPublicRooms);
 
-    $('btn-create-online')?.addEventListener('click', () => createOnlineRoom(true));
+    let createAsPublic = true;
+    const updateCreateVisUI = () => {
+      const pubOpt = $('vis-opt-public');
+      const privOpt = $('vis-opt-private');
+      const createBtn = $('btn-create-online');
+      const createHex = $('create-cta-hex');
+      const createLabel = $('create-cta-label');
+      if (pubOpt) {
+        pubOpt.classList.toggle('active', createAsPublic);
+        pubOpt.setAttribute('aria-checked', createAsPublic ? 'true' : 'false');
+      }
+      if (privOpt) {
+        privOpt.classList.toggle('active', !createAsPublic);
+        privOpt.setAttribute('aria-checked', !createAsPublic ? 'true' : 'false');
+      }
+      if (createBtn) {
+        createBtn.classList.toggle('arcade-cta-amber', createAsPublic);
+        createBtn.classList.toggle('arcade-cta-cyan', !createAsPublic);
+      }
+      if (createHex) createHex.textContent = createAsPublic ? '🌐' : '🔒';
+      if (createLabel) {
+        createLabel.textContent = createAsPublic ? 'CREAR SALA PÚBLICA' : 'CREAR SALA PRIVADA';
+      }
+    };
+
+    $('vis-opt-public')?.addEventListener('click', () => {
+      createAsPublic = true;
+      playSound('tick');
+      updateCreateVisUI();
+    });
+    $('vis-opt-private')?.addEventListener('click', () => {
+      createAsPublic = false;
+      playSound('tick');
+      updateCreateVisUI();
+    });
+
+    $('btn-create-online')?.addEventListener('click', () => createOnlineRoom(createAsPublic));
     $('btn-create-private')?.addEventListener('click', () => createOnlineRoom(false));
 
     $('btn-scan-local')?.addEventListener('click', () => {
@@ -1120,7 +1156,8 @@
     const inviteCode = params.get('room');
     if (inviteCode && $('join-code-input')) {
       $('join-code-input').value = inviteCode.toUpperCase().slice(0, 5);
-      showView('private');
+      showView('home');
+      $('join-code-input').focus();
     } else {
       // Auto-rejoin active room if page was reloaded accidentally
       try {

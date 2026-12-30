@@ -1791,3 +1791,105 @@ table.score-table th {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Home Direct Join-by-Code Bar */
+.home-code-bar {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.home-code-input {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: max(16px, 1rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  padding: 12px 12px;
+  min-height: 50px;
+}
+
+.home-code-input:focus {
+  border-color: var(--emerald);
+}
+
+.home-code-btn {
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+}
+
+/* Prominent Public/Private Quick Selector inside Jugar */
+.create-visibility-wrap {
+  margin-bottom: 14px;
+}
+
+.create-vis-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.visibility-toggle-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.vis-option {
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.vis-option span {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.vis-option small {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.vis-option:active {
+  transform: scale(0.96);
+}
+
+.vis-option.active[data-vis="public"] {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.18);
+}
+
+.vis-option.active[data-vis="private"] {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: #38BDF8;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
+}

@@ -655,19 +655,44 @@ wss.on('connection', (ws) => {
         );
         return;
       }
-      if (room.phase !== 'lobby') {
-        ws.send(
-          JSON.stringify({
-            type: 'error_msg',
-            message: 'La partida ya comenzó. Espera a que termine.'
-          })
-        );
-        return;
-      }
 
       if (room.cleanupTimeout) {
         clearTimeout(room.cleanupTimeout);
         room.cleanupTimeout = null;
+      }
+
+      // Check if this is a returning player reconnecting (by playerId or matching disconnected name)
+      const normReqName = normalizeText(msg.name || '');
+      const returningPlayer =
+        (msg.playerId && room.players.find((p) => !p.isBot && p.id === msg.playerId)) ||
+        (normReqName && room.players.find((p) => !p.isBot && !p.connected && normalizeText(p.name) === normReqName));
+
+      if (returningPlayer) {
+        returningPlayer.connected = true;
+        returningPlayer.ws = ws;
+        currentRoom = room;
+        currentPlayerId = returningPlayer.id;
+        ws.send(
+          JSON.stringify({
+            type: 'room_joined',
+            playerId: returningPlayer.id,
+            reconnected: true,
+            myAnswers: (room.roundAnswers && room.roundAnswers[returningPlayer.id]) || {},
+            room: sanitizeRoomState(room)
+          })
+        );
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (room.phase !== 'lobby') {
+        ws.send(
+          JSON.stringify({
+            type: 'error_msg',
+            message: 'La partida ya comenzó. Si estabas jugando, usa el mismo nombre o código para reconectarte.'
+          })
+        );
+        return;
       }
 
       const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
@@ -702,7 +727,10 @@ wss.on('connection', (ws) => {
         ws.send(JSON.stringify({ type: 'error_msg', message: 'La sala ya expiró.' }));
         return;
       }
-      const existing = room.players.find((p) => p.id === msg.playerId);
+      const normReqName = normalizeText(msg.name || '');
+      const existing =
+        room.players.find((p) => !p.isBot && p.id === msg.playerId) ||
+        (normReqName && room.players.find((p) => !p.isBot && !p.connected && normalizeText(p.name) === normReqName));
       if (!existing) {
         ws.send(JSON.stringify({ type: 'error_msg', message: 'No se pudo reconectar a la sala.' }));
         return;
@@ -719,6 +747,8 @@ wss.on('connection', (ws) => {
         JSON.stringify({
           type: 'room_joined',
           playerId: existing.id,
+          reconnected: true,
+          myAnswers: (room.roundAnswers && room.roundAnswers[existing.id]) || {},
           room: sanitizeRoomState(room)
         })
       );
@@ -965,7 +995,7 @@ wss.on('connection', (ws) => {
             clearVotingTimers(room);
             rooms.delete(room.code);
           }
-        }, 120000);
+        }, 300000);
       }
       return;
     }

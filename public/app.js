@@ -304,20 +304,52 @@
     }
   }
 
+  const SESSION_TTL_MS = 30 * 60 * 1000;
+  let userLeftExplicitly = false;
+  let reconnectTimer = null;
+  let reconnectAttempts = 0;
+
   function saveRoomSession(code, playerId) {
     try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ code, playerId }));
+      const payload = JSON.stringify({ code, playerId, name: state.playerName, savedAt: Date.now() });
+      localStorage.setItem(SESSION_KEY, payload);
+      sessionStorage.setItem(SESSION_KEY, payload);
     } catch {
       // ignore
     }
   }
 
+  function loadRoomSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const sess = JSON.parse(raw);
+      if (!sess?.code || !sess?.playerId) return null;
+      if (sess.savedAt && Date.now() - sess.savedAt > SESSION_TTL_MS) {
+        clearRoomSession();
+        return null;
+      }
+      return sess;
+    } catch {
+      return null;
+    }
+  }
+
   function clearRoomSession() {
     try {
+      localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
     } catch {
       // ignore
     }
+  }
+
+  function cancelPendingReconnect() {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    reconnectAttempts = 0;
   }
 
   function readProfile() {
@@ -346,8 +378,42 @@
     return state.room && state.playerId === state.room.hostId;
   }
 
+  function attemptAutoReconnect(reasonText = 'Reconectando partida…') {
+    if (userLeftExplicitly) return;
+    const sess = loadRoomSession();
+    const targetCode = state.room?.code || sess?.code;
+    const targetPlayerId = state.playerId || sess?.playerId;
+    if (!targetCode || !targetPlayerId) return;
+    if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+
+    if (reconnectAttempts >= 8) {
+      hideLoading();
+      showToast('No se pudo reconectar automáticamente. Ingresa el código para volver.');
+      return;
+    }
+
+    reconnectAttempts += 1;
+    const label =
+      reconnectAttempts > 1
+        ? `${reasonText} (intento ${reconnectAttempts})`
+        : reasonText;
+    showLoading(label);
+
+    connectWS(() => {
+      sendWS({
+        type: 'rejoin_room',
+        code: targetCode,
+        playerId: targetPlayerId,
+        name: state.playerName
+      });
+    }, label);
+  }
+
   // WebSocket
-  function connectWS(onOpen, loadingLabel = 'Conectando…') {
+  function connectWS(onOpen, loadingLabel = 'Conectando con STOPIX…') {
+    userLeftExplicitly = false;
     if (state.ws && state.ws.readyState === WebSocket.OPEN) {
       onOpen();
       return;
@@ -361,6 +427,7 @@
 
       ws.onopen = () => {
         opened = true;
+        cancelPendingReconnect();
         onOpen();
       };
       ws.onmessage = (ev) => {
@@ -368,13 +435,29 @@
         handleWSMessage(msg);
       };
       ws.onerror = () => {
-        hideLoading();
-        showToast('No se pudo conectar al servidor. Revisa tu conexión.');
+        // onclose handles retry if in an active room
       };
       ws.onclose = () => {
-        hideLoading();
-        if (!opened) {
-          showToast('Error al conectar con el servidor.');
+        if (state.ws === ws) state.ws = null;
+        if (userLeftExplicitly) {
+          hideLoading();
+          return;
+        }
+        const sess = loadRoomSession();
+        const hasActiveRoom = !!(state.room || sess);
+        if (hasActiveRoom && reconnectAttempts < 8) {
+          const delay = Math.min(5000, 900 + reconnectAttempts * 700);
+          showLoading('Pérdida de conexión · Reconectando partida…');
+          if (reconnectTimer) clearTimeout(reconnectTimer);
+          reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            attemptAutoReconnect('Pérdida de conexión · Reconectando partida…');
+          }, delay);
+        } else {
+          hideLoading();
+          if (!opened) {
+            showToast('Error al conectar con el servidor.');
+          }
         }
       };
     } catch {
@@ -392,7 +475,13 @@
   function handleWSMessage(msg) {
     if (msg.type === 'error_msg') {
       hideLoading();
-      if (msg.message && msg.message.includes('expiró')) clearRoomSession();
+      cancelPendingReconnect();
+      if (msg.message && (msg.message.includes('expiró') || msg.message.includes('reconectar'))) {
+        clearRoomSession();
+        state.room = null;
+        state.playerId = null;
+        showView('home');
+      }
       showToast(msg.message);
       return;
     }
@@ -404,8 +493,15 @@
     switch (msg.type) {
       case 'room_joined':
         hideLoading();
+        cancelPendingReconnect();
         state.playerId = msg.playerId;
         saveRoomSession(state.room.code, msg.playerId);
+        if (msg.myAnswers && typeof msg.myAnswers === 'object') {
+          state.answers = { ...state.answers, ...msg.myAnswers };
+        }
+        if (msg.reconnected) {
+          showToast(`✅ Reconectado a la sala ${state.room.code}`);
+        }
         if (state.room.phase === 'lobby') {
           renderLobby();
           showView('lobby');
@@ -413,11 +509,14 @@
           renderPlayScreen();
           showView('play');
         } else if (state.room.phase === 'voting') {
-          renderVoting();
+          renderVoting(false);
           showView('voting');
         } else if (state.room.phase === 'results') {
           renderResults();
           showView('results');
+        } else if (state.room.phase === 'gameover') {
+          renderGameOver();
+          showView('gameover');
         }
         break;
 
@@ -493,6 +592,8 @@
         break;
 
       case 'kicked':
+        userLeftExplicitly = true;
+        cancelPendingReconnect();
         clearRoomSession();
         if (state.ws) state.ws.close();
         state.room = null;
@@ -1352,6 +1453,8 @@
   }
 
   function leaveCurrentRoom() {
+    userLeftExplicitly = true;
+    cancelPendingReconnect();
     clearRoomSession();
     if (state.ws) state.ws.close();
     state.room = null;
@@ -1468,15 +1571,18 @@
         showToast('Ingresa un código de sala válido.');
         return;
       }
+      const sess = loadRoomSession();
+      const savedPid = sess && sess.code === code ? sess.playerId : undefined;
       connectWS(() => {
         sendWS({
           type: 'join_room',
           code,
+          playerId: savedPid,
           name: state.playerName,
           avatarId: state.selectedAvatar,
           avatarVariant: state.selectedVariant
         });
-      }, `Entrando a ${code}…`);
+      }, `Entrando a sala ${code}…`);
     });
 
     $('join-code-input')?.addEventListener('keydown', (e) => {
@@ -1681,35 +1787,42 @@
         });
       }, `Entrando a sala ${inviteCode}…`);
     } else {
-      // Auto-rejoin active room if page was reloaded accidentally
-      try {
-        const sessRaw = sessionStorage.getItem(SESSION_KEY);
-        if (sessRaw) {
-          const sess = JSON.parse(sessRaw);
-          if (sess?.code && sess?.playerId) {
-            connectWS(() => {
-              sendWS({ type: 'rejoin_room', code: sess.code, playerId: sess.playerId });
-            }, 'Volviendo a tu sala…');
-          }
-        }
-      } catch {
-        // ignore
+      // Auto-rejoin active room if page was suspended, reloaded, or returned from background
+      const sess = loadRoomSession();
+      if (sess?.code && sess?.playerId) {
+        connectWS(() => {
+          sendWS({
+            type: 'rejoin_room',
+            code: sess.code,
+            playerId: sess.playerId,
+            name: state.playerName
+          });
+        }, 'Reconectando partida…');
       }
     }
 
-    // Auto-reconnect on mobile return from WhatsApp / background
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.room && state.playerId) {
+    // Auto-reconnect on mobile return from home screen / WhatsApp / network drop
+    const triggerReconnectIfNeeded = (label) => {
+      if (userLeftExplicitly) return;
+      const sess = loadRoomSession();
+      if (state.room || sess) {
         if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
-          connectWS(() => {
-            sendWS({
-              type: 'rejoin_room',
-              code: state.room.code,
-              playerId: state.playerId
-            });
-          }, 'Reconectando…');
+          reconnectAttempts = 0;
+          attemptAutoReconnect(label);
         }
       }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        triggerReconnectIfNeeded('Reconectando partida…');
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      triggerReconnectIfNeeded('Reconectando partida…');
+    });
+    window.addEventListener('online', () => {
+      triggerReconnectIfNeeded('Conexión restaurada · Reconectando partida…');
     });
   }
 

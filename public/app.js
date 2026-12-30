@@ -1260,7 +1260,8 @@
         </div>
       `;
     } else if (mode === 'players') {
-      title.textContent = `👥 JUGADORES ${room.players.length}/10`;
+      const maxP = room.maxPlayers || (room.isPublic ? 10 : 20);
+      title.textContent = `👥 JUGADORES ${room.players.length}/${maxP}`;
       const sorted = [...room.players].sort((a, b) => b.score - a.score);
       const readySet = new Set(
         room.phase === 'voting'

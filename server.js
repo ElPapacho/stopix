@@ -90,10 +90,12 @@ function serializeReports(room) {
 }
 
 function sanitizeRoomState(room) {
+  const maxPlayers = room.isPublic ? 10 : 20;
   return {
     code: room.code,
     hostId: room.hostId,
     isPublic: !!room.isPublic,
+    maxPlayers,
     roomName: room.roomName || '',
     phase: room.phase, // 'lobby' | 'playing' | 'voting' | 'results' | 'gameover'
     rules: room.rules,
@@ -714,6 +716,17 @@ wss.on('connection', (ws) => {
           JSON.stringify({
             type: 'error_msg',
             message: 'La partida ya comenzó. Si estabas jugando, usa el mismo nombre o código para reconectarte.'
+          })
+        );
+        return;
+      }
+
+      const maxPlayers = room.isPublic ? 10 : 20;
+      if (room.players.length >= maxPlayers) {
+        ws.send(
+          JSON.stringify({
+            type: 'error_msg',
+            message: `La sala está llena (máximo ${maxPlayers} jugadores).`
           })
         );
         return;

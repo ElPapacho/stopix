@@ -96,6 +96,8 @@ function sanitizeRoomState(room) {
     code: room.code,
     hostId: room.hostId,
     isPublic: !!room.isPublic,
+    hasPin: !!room.pin,
+    pin: room.pin || '',
     maxPlayers,
     roomName: room.roomName || '',
     phase: room.phase, // 'lobby' | 'playing' | 'voting' | 'results' | 'gameover'
@@ -641,10 +643,15 @@ wss.on('connection', (ws) => {
 
       const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
       const playerName = (msg.name || 'Jugador 1').slice(0, 18);
+      const isPublic = msg.isPublic !== false;
+      const cleanPin = !isPublic && typeof msg.pin === 'string' && /^\d{4}$/.test(msg.pin.trim())
+        ? msg.pin.trim()
+        : '';
       const room = {
         code,
         hostId: playerId,
-        isPublic: msg.isPublic !== false,
+        isPublic,
+        pin: cleanPin,
         roomName: (msg.roomName || `Sala de ${playerName}`).slice(0, 32),
         phase: 'lobby',
         rules: msg.rules ? { ...defaultRules(), ...msg.rules } : defaultRules(),
@@ -748,6 +755,20 @@ wss.on('connection', (ws) => {
         return;
       }
 
+      if (!room.isPublic && room.pin) {
+        const providedPin = typeof msg.pin === 'string' ? msg.pin.trim() : '';
+        if (providedPin !== room.pin) {
+          ws.send(
+            JSON.stringify({
+              type: 'pin_required',
+              code: room.code,
+              wrongPin: providedPin.length > 0
+            })
+          );
+          return;
+        }
+      }
+
       const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
       room.players.push({
         id: playerId,
@@ -826,7 +847,18 @@ wss.on('connection', (ws) => {
     }
 
     if (type === 'update_room_meta' && currentPlayerId === room.hostId && room.phase === 'lobby') {
-      if (typeof msg.isPublic === 'boolean') room.isPublic = msg.isPublic;
+      if (typeof msg.isPublic === 'boolean') {
+        room.isPublic = msg.isPublic;
+        if (room.isPublic) room.pin = '';
+      }
+      if (typeof msg.pin === 'string' && !room.isPublic) {
+        const trimmed = msg.pin.trim();
+        if (trimmed === '') {
+          room.pin = '';
+        } else if (/^\d{4}$/.test(trimmed)) {
+          room.pin = trimmed;
+        }
+      }
       if (typeof msg.roomName === 'string' && msg.roomName.trim()) {
         room.roomName = msg.roomName.trim().slice(0, 32);
       }

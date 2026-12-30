@@ -159,7 +159,10 @@
       <div class="sub-topbar lobby-topbar">
         <button id="btn-leave-lobby" class="hex-btn" type="button" aria-label="Salir de la sala">←</button>
         <div class="lobby-center-stack">
-          <button id="btn-toggle-public" class="vis-pill-top" type="button" title="Toca para cambiar entre Pública y Privada">🌐 Pública</button>
+          <div class="lobby-meta-pills">
+            <button id="btn-toggle-public" class="vis-pill-top" type="button" title="Toca para cambiar entre Pública y Privada">🌐 Pública</button>
+            <button id="btn-lobby-pin" class="vis-pill-top pin-pill-top hidden" type="button" title="Configurar contraseña numérica de 4 dígitos">🔑 Sin clave</button>
+          </div>
           <button id="btn-copy-code" class="lobby-code-header" type="button" title="Toca para copiar el código">
             <span class="lobby-code-label">SALA</span>
             <strong id="room-code-display" class="lobby-code-value" translate="no">-----</strong>
@@ -331,8 +334,17 @@
           <button class="hex-btn hex-btn-danger" type="button" data-leave-room aria-label="Salir">✕</button>
         </div>
       </header>
-      <div class="play-round-subbar">
+      <div class="ingame-quick-bar">
         <span id="play-round-badge" class="round-chip">Ronda 1/5</span>
+        <div class="ingame-quick-controls">
+          <button class="quick-util-btn" type="button" data-open-sound aria-label="Volumen de sonido" title="Volumen">
+            <span class="sound-icon-sync">🔊</span>
+            <span class="sound-pct-sync">80%</span>
+          </button>
+          <button class="quick-util-btn" type="button" data-toggle-theme aria-label="Cambiar modo claro u oscuro" title="Modo claro / oscuro">
+            <span class="theme-icon-sync">☀️</span>
+          </button>
+        </div>
       </div>
 
       <form id="answers-form" class="answers-grid-2col" autocomplete="off"></form>
@@ -374,6 +386,17 @@
           <button class="hex-btn hex-btn-danger" type="button" data-leave-room aria-label="Salir">✕</button>
         </div>
       </header>
+      <div class="ingame-quick-bar">
+        <div class="ingame-quick-controls">
+          <button class="quick-util-btn" type="button" data-open-sound aria-label="Volumen de sonido" title="Volumen">
+            <span class="sound-icon-sync">🔊</span>
+            <span class="sound-pct-sync">80%</span>
+          </button>
+          <button class="quick-util-btn" type="button" data-toggle-theme aria-label="Cambiar modo claro u oscuro" title="Modo claro / oscuro">
+            <span class="theme-icon-sync">☀️</span>
+          </button>
+        </div>
+      </div>
 
       <section class="vote-stage" id="vote-stage">
         <div class="vote-cat-header">
@@ -419,6 +442,17 @@
           <button class="hex-btn hex-btn-danger" type="button" data-leave-room aria-label="Salir">✕</button>
         </div>
       </header>
+      <div class="ingame-quick-bar">
+        <div class="ingame-quick-controls">
+          <button class="quick-util-btn" type="button" data-open-sound aria-label="Volumen de sonido" title="Volumen">
+            <span class="sound-icon-sync">🔊</span>
+            <span class="sound-pct-sync">80%</span>
+          </button>
+          <button class="quick-util-btn" type="button" data-toggle-theme aria-label="Cambiar modo claro u oscuro" title="Modo claro / oscuro">
+            <span class="theme-icon-sync">☀️</span>
+          </button>
+        </div>
+      </div>
 
       <section class="round-ranking-stage">
         <div class="vote-cat-header">
@@ -579,6 +613,86 @@
         <li>Crea una sala <strong>Pública</strong> o <strong>Privada</strong> y elige los temas que quieras (sin mínimos obligatorios).</li>
         <li>Al empezar la ronda, llena las casillas con palabras que inicien por la letra central y presiona <strong>¡STOP!</strong></li>
       </ul>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM LEAVE ROOM -->
+  <div id="modal-confirm-leave" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Confirmar salida">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3>🚪 ¿Salir de la sala?</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-confirm-leave" aria-label="Cancelar">✕</button>
+      </div>
+      <p id="confirm-leave-msg" class="muted-text">¿Seguro que deseas salir de la sala actual?</p>
+      <div class="confirm-actions-row">
+        <button type="button" class="btn btn-ghost btn-lg" data-close-modal="modal-confirm-leave">Cancelar</button>
+        <button type="button" id="btn-confirm-leave-yes" class="btn btn-danger-solid btn-lg">Sí, salir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GRADUABLE VOLUME CONTROL -->
+  <div id="modal-sound" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Control de volumen">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3>🔊 Volumen de Sonido</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-sound" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="volume-control-box">
+        <div class="volume-readout-row">
+          <span id="volume-modal-icon" class="volume-big-icon">🔊</span>
+          <strong id="volume-modal-pct" class="volume-big-pct">80%</strong>
+        </div>
+        <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" step="5" value="80" aria-label="Nivel de volumen" />
+        <div class="volume-quick-row">
+          <button type="button" id="btn-volume-mute" class="btn btn-ghost">🔇 Silenciar</button>
+          <button type="button" id="btn-volume-test" class="btn btn-emerald">🎵 Probar sonido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRIVATE ROOM 4-DIGIT PIN (Create or Edit in Lobby) -->
+  <div id="modal-private-pin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Contraseña de sala privada">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3 id="pin-modal-title">🔒 Sala Privada</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-private-pin" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="pin-modal-desc" class="muted-text">¿Quieres proteger tu sala privada con una contraseña numérica de 4 dígitos?</p>
+      <div class="pin-input-wrap">
+        <label for="private-pin-input" class="sr-only">Contraseña de 4 dígitos</label>
+        <input type="tel" id="private-pin-input" class="pin-code-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" />
+      </div>
+      <div class="pin-actions-col">
+        <button type="button" id="btn-pin-with" class="arcade-cta arcade-cta-amber">
+          <span class="cta-hex">🔑</span>
+          <span class="cta-label" id="btn-pin-with-label">CREAR CON CONTRASEÑA</span>
+        </button>
+        <button type="button" id="btn-pin-without" class="btn btn-ghost btn-lg" style="width:100%; justify-content:center;">
+          Crear sin contraseña
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ENTER 4-DIGIT PIN TO JOIN PRIVATE ROOM -->
+  <div id="modal-enter-pin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ingresar contraseña">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3>🔑 Sala Protegida</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-enter-pin" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="enter-pin-desc" class="muted-text">Ingresa la contraseña de 4 dígitos para entrar a la sala.</p>
+      <p id="enter-pin-error" class="pin-error-text hidden">Contraseña incorrecta. Intenta de nuevo.</p>
+      <div class="pin-input-wrap">
+        <label for="enter-pin-input" class="sr-only">Contraseña de 4 dígitos</label>
+        <input type="tel" id="enter-pin-input" class="pin-code-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" />
+      </div>
+      <button type="button" id="btn-submit-enter-pin" class="arcade-cta arcade-cta-emerald">
+        <span class="cta-hex">→</span>
+        <span class="cta-label">ENTRAR A LA SALA</span>
+      </button>
     </div>
   </div>
 

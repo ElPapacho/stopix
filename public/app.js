@@ -296,7 +296,38 @@
     playSound('click');
   }, true);
 
+  let soundVolume = 80; // 0..100
+  let lastNonZeroVolume = 80;
+
+  function getSoundIcon(vol) {
+    if (vol <= 0) return '🔇';
+    if (vol < 50) return '🔉';
+    return '🔊';
+  }
+
+  function applySoundVolume(vol) {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(vol) || 0)));
+    soundVolume = clamped;
+    soundEnabled = clamped > 0;
+    if (clamped > 0) lastNonZeroVolume = clamped;
+
+    const icon = getSoundIcon(clamped);
+    if ($('btn-sound-toggle')) $('btn-sound-toggle').textContent = icon;
+    document.querySelectorAll('.sound-icon-sync').forEach((el) => (el.textContent = icon));
+    document.querySelectorAll('.sound-pct-sync').forEach((el) => (el.textContent = `${clamped}%`));
+
+    if ($('volume-slider')) $('volume-slider').value = String(clamped);
+    if ($('volume-modal-icon')) $('volume-modal-icon').textContent = icon;
+    if ($('volume-modal-pct')) $('volume-modal-pct').textContent = `${clamped}%`;
+    if ($('btn-volume-mute')) {
+      $('btn-volume-mute').textContent = clamped === 0 ? '🔊 Activar sonido' : '🔇 Silenciar';
+    }
+  }
+
   function playTone(ctx, { type = 'triangle', freq = 440, endFreq = null, startOffset = 0, duration = 0.12, vol = 0.22 }) {
+    const scale = soundVolume / 100;
+    if (scale <= 0) return;
+    const scaledVol = Math.max(0.002, vol * scale);
     const now = ctx.currentTime + startOffset;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -306,7 +337,7 @@
       osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
     }
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+    gain.gain.linearRampToValueAtTime(scaledVol, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -315,6 +346,9 @@
   }
 
   function playNoiseBurst(ctx, { startOffset = 0, duration = 0.09, vol = 0.14 }) {
+    const scale = soundVolume / 100;
+    if (scale <= 0) return;
+    const scaledVol = Math.max(0.002, vol * scale);
     const sampleRate = ctx.sampleRate;
     const length = Math.max(1, Math.floor(sampleRate * duration));
     const buffer = ctx.createBuffer(1, length, sampleRate);
@@ -326,7 +360,7 @@
     src.buffer = buffer;
     const gain = ctx.createGain();
     const now = ctx.currentTime + startOffset;
-    gain.gain.setValueAtTime(vol, now);
+    gain.gain.setValueAtTime(scaledVol, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     src.connect(gain);
     gain.connect(ctx.destination);
@@ -334,43 +368,43 @@
   }
 
   function playSound(kind) {
-    if (!soundEnabled) return;
+    if (!soundEnabled || soundVolume <= 0) return;
     try {
       const ctx = ensureAudioReady();
       if (!ctx) return;
 
       if (kind === 'click') {
         // Crisp 8-bit arcade button blip
-        playTone(ctx, { type: 'square', freq: 620, endFreq: 930, duration: 0.045, vol: 0.12 });
+        playTone(ctx, { type: 'square', freq: 620, endFreq: 930, duration: 0.045, vol: 0.14 });
       } else if (kind === 'tick') {
         // 8-bit roulette / countdown tick
-        playTone(ctx, { type: 'square', freq: 1046, endFreq: 784, duration: 0.055, vol: 0.15 });
+        playTone(ctx, { type: 'square', freq: 1046, endFreq: 784, duration: 0.055, vol: 0.18 });
       } else if (kind === 'vote') {
         // Classic 8-bit coin/confirm chime (B5 -> E6)
-        playTone(ctx, { type: 'square', freq: 988, duration: 0.06, vol: 0.15 });
-        playTone(ctx, { type: 'square', freq: 1319, startOffset: 0.06, duration: 0.14, vol: 0.16 });
+        playTone(ctx, { type: 'square', freq: 988, duration: 0.06, vol: 0.18 });
+        playTone(ctx, { type: 'square', freq: 1319, startOffset: 0.06, duration: 0.14, vol: 0.2 });
       } else if (kind === 'alert') {
         // Retro 2-tone pixel alert
-        playTone(ctx, { type: 'square', freq: 784, duration: 0.07, vol: 0.15 });
-        playTone(ctx, { type: 'square', freq: 1175, startOffset: 0.085, duration: 0.1, vol: 0.16 });
+        playTone(ctx, { type: 'square', freq: 784, duration: 0.07, vol: 0.18 });
+        playTone(ctx, { type: 'square', freq: 1175, startOffset: 0.085, duration: 0.1, vol: 0.2 });
       } else if (kind === 'start') {
         // 8-bit round start arpeggio (C5 - E5 - G5 - C6)
-        playTone(ctx, { type: 'square', freq: 523, duration: 0.08, vol: 0.18 });
-        playTone(ctx, { type: 'square', freq: 659, startOffset: 0.075, duration: 0.08, vol: 0.18 });
-        playTone(ctx, { type: 'square', freq: 784, startOffset: 0.15, duration: 0.08, vol: 0.18 });
-        playTone(ctx, { type: 'square', freq: 1046, startOffset: 0.225, duration: 0.22, vol: 0.2 });
+        playTone(ctx, { type: 'square', freq: 523, duration: 0.08, vol: 0.22 });
+        playTone(ctx, { type: 'square', freq: 659, startOffset: 0.075, duration: 0.08, vol: 0.22 });
+        playTone(ctx, { type: 'square', freq: 784, startOffset: 0.15, duration: 0.08, vol: 0.22 });
+        playTone(ctx, { type: 'square', freq: 1046, startOffset: 0.225, duration: 0.22, vol: 0.25 });
       } else if (kind === 'stop') {
         // Unmistakable 8-bit STOP! buzzer + brake drop + retro noise hit
-        playTone(ctx, { type: 'square', freq: 740, endFreq: 520, duration: 0.12, vol: 0.22 });
-        playTone(ctx, { type: 'sawtooth', freq: 520, endFreq: 165, startOffset: 0.12, duration: 0.28, vol: 0.24 });
-        playTone(ctx, { type: 'square', freq: 260, endFreq: 110, startOffset: 0.12, duration: 0.28, vol: 0.18 });
-        playNoiseBurst(ctx, { startOffset: 0.02, duration: 0.11, vol: 0.15 });
+        playTone(ctx, { type: 'square', freq: 740, endFreq: 520, duration: 0.12, vol: 0.26 });
+        playTone(ctx, { type: 'sawtooth', freq: 520, endFreq: 165, startOffset: 0.12, duration: 0.28, vol: 0.28 });
+        playTone(ctx, { type: 'square', freq: 260, endFreq: 110, startOffset: 0.12, duration: 0.28, vol: 0.22 });
+        playNoiseBurst(ctx, { startOffset: 0.02, duration: 0.11, vol: 0.18 });
       } else if (kind === 'win') {
         // Round results 8-bit jingle
-        playTone(ctx, { type: 'square', freq: 523, duration: 0.1, vol: 0.17 });
-        playTone(ctx, { type: 'square', freq: 659, startOffset: 0.09, duration: 0.1, vol: 0.17 });
-        playTone(ctx, { type: 'square', freq: 784, startOffset: 0.18, duration: 0.1, vol: 0.18 });
-        playTone(ctx, { type: 'square', freq: 1046, startOffset: 0.28, duration: 0.26, vol: 0.2 });
+        playTone(ctx, { type: 'square', freq: 523, duration: 0.1, vol: 0.2 });
+        playTone(ctx, { type: 'square', freq: 659, startOffset: 0.09, duration: 0.1, vol: 0.2 });
+        playTone(ctx, { type: 'square', freq: 784, startOffset: 0.18, duration: 0.1, vol: 0.22 });
+        playTone(ctx, { type: 'square', freq: 1046, startOffset: 0.28, duration: 0.26, vol: 0.24 });
       } else if (kind === 'gameover') {
         // Epic 8-bit Champion Podium Fanfare (melody + bass)
         const melody = [
@@ -382,11 +416,11 @@
           [1046, 0.68, 0.42]
         ];
         melody.forEach(([f, off, dur]) => {
-          playTone(ctx, { type: 'square', freq: f, startOffset: off, duration: dur, vol: 0.2 });
+          playTone(ctx, { type: 'square', freq: f, startOffset: off, duration: dur, vol: 0.24 });
         });
-        playTone(ctx, { type: 'triangle', freq: 262, startOffset: 0.0, duration: 0.32, vol: 0.22 });
-        playTone(ctx, { type: 'triangle', freq: 392, startOffset: 0.33, duration: 0.32, vol: 0.22 });
-        playTone(ctx, { type: 'triangle', freq: 523, startOffset: 0.68, duration: 0.45, vol: 0.24 });
+        playTone(ctx, { type: 'triangle', freq: 262, startOffset: 0.0, duration: 0.32, vol: 0.24 });
+        playTone(ctx, { type: 'triangle', freq: 392, startOffset: 0.33, duration: 0.32, vol: 0.24 });
+        playTone(ctx, { type: 'triangle', freq: 523, startOffset: 0.68, duration: 0.45, vol: 0.26 });
       }
     } catch {
       // ignore
@@ -403,13 +437,15 @@
     document.documentElement.dataset.theme = currentTheme;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', currentTheme === 'light' ? '#EEF2F8' : '#0B0F17');
+      metaTheme.setAttribute('content', currentTheme === 'light' ? '#EEF2F8' : '#0C1019');
     }
+    const icon = currentTheme === 'light' ? '🌙' : '☀️';
     const btn = $('btn-theme-toggle');
     if (btn) {
-      btn.textContent = currentTheme === 'light' ? '🌙' : '☀️';
+      btn.textContent = icon;
       btn.title = currentTheme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
     }
+    document.querySelectorAll('.theme-icon-sync').forEach((el) => (el.textContent = icon));
   }
 
   function saveProfile() {
@@ -422,6 +458,7 @@
           selectedVariant: state.selectedVariant,
           selectedPack: state.selectedPack,
           soundEnabled,
+          soundVolume,
           theme: currentTheme
         })
       );
@@ -435,6 +472,7 @@
       const raw = localStorage.getItem(PROFILE_KEY);
       if (!raw) {
         applyTheme('dark');
+        applySoundVolume(80);
         return;
       }
       const saved = JSON.parse(raw);
@@ -451,13 +489,17 @@
       if (saved.selectedPack && state.avatarPacks.some((p) => p.id === saved.selectedPack)) {
         state.selectedPack = saved.selectedPack;
       }
-      if (typeof saved.soundEnabled === 'boolean') {
-        soundEnabled = saved.soundEnabled;
-        if ($('btn-sound-toggle')) $('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      if (typeof saved.soundVolume === 'number') {
+        applySoundVolume(saved.soundVolume);
+      } else if (typeof saved.soundEnabled === 'boolean') {
+        applySoundVolume(saved.soundEnabled ? 80 : 0);
+      } else {
+        applySoundVolume(80);
       }
       applyTheme(saved.theme || 'dark');
     } catch {
       applyTheme('dark');
+      applySoundVolume(80);
     }
   }
 
@@ -629,7 +671,27 @@
     }
   }
 
+  let pendingPinJoinCode = null;
+  let pinModalMode = 'create'; // 'create' | 'edit'
+
   function handleWSMessage(msg) {
+    if (msg.type === 'pin_required') {
+      hideLoading();
+      cancelPendingReconnect();
+      pendingPinJoinCode = msg.code || '';
+      const errEl = $('enter-pin-error');
+      const descEl = $('enter-pin-desc');
+      const inp = $('enter-pin-input');
+      if (descEl) descEl.textContent = `Ingresa la contraseña de 4 dígitos para entrar a la sala ${pendingPinJoinCode}.`;
+      if (errEl) errEl.classList.toggle('hidden', !msg.wrongPin);
+      if (inp) {
+        inp.value = '';
+        setTimeout(() => inp.focus(), 60);
+      }
+      openModal('modal-enter-pin');
+      return;
+    }
+
     if (msg.type === 'error_msg') {
       hideLoading();
       cancelPendingReconnect();
@@ -1017,6 +1079,18 @@
       pubBtn.classList.toggle('is-public', !!room.isPublic);
       pubBtn.classList.toggle('is-private', !room.isPublic);
       pubBtn.disabled = !host;
+    }
+    const pinBtn = $('btn-lobby-pin');
+    if (pinBtn) {
+      const showPinBtn = !room.isPublic && (host || room.hasPin);
+      pinBtn.classList.toggle('hidden', !showPinBtn);
+      pinBtn.classList.toggle('has-pin', !!room.hasPin);
+      pinBtn.disabled = !host;
+      if (room.hasPin) {
+        pinBtn.textContent = host && room.pin ? `🔑 PIN: ${room.pin}` : '🔑 Protegida';
+      } else {
+        pinBtn.textContent = '🔑 Sin clave (+)';
+      }
     }
 
     $('btn-add-bot')?.classList.toggle('hidden', !host);
@@ -1765,18 +1839,31 @@
     $('btn-play-again').classList.toggle('hidden', !isHost());
   }
 
+  function requestLeaveRoom() {
+    const msgEl = $('confirm-leave-msg');
+    if (msgEl) {
+      const inMatch = state.room && ['playing', 'voting', 'results'].includes(state.room.phase);
+      msgEl.textContent = inMatch
+        ? 'Hay una partida en curso. ¿Seguro que deseas salir de la sala?'
+        : '¿Seguro que deseas salir de la sala actual?';
+    }
+    openModal('modal-confirm-leave');
+  }
+
   function leaveCurrentRoom() {
     userLeftExplicitly = true;
     cancelPendingReconnect();
+    hidePhaseBanner();
     clearRoomSession();
     if (state.ws) state.ws.close();
     state.room = null;
     state.playerId = null;
     closeModal('modal-play-drawer');
+    closeModal('modal-confirm-leave');
     showView('home');
   }
 
-  function createOnlineRoom(isPublic) {
+  function createOnlineRoom(isPublic, pin = '') {
     readProfile();
     connectWS(() => {
       sendWS({
@@ -1785,9 +1872,38 @@
         avatarId: state.selectedAvatar,
         avatarVariant: state.selectedVariant,
         isPublic,
+        pin: !isPublic ? pin : '',
         rules: createDefaultRules()
       });
     }, isPublic ? 'Creando sala pública…' : 'Creando sala privada…');
+  }
+
+  function openPrivatePinModal(mode = 'create') {
+    pinModalMode = mode;
+    const titleEl = $('pin-modal-title');
+    const descEl = $('pin-modal-desc');
+    const inp = $('private-pin-input');
+    const withLabel = $('btn-pin-with-label');
+    const withoutBtn = $('btn-pin-without');
+
+    if (mode === 'create') {
+      if (titleEl) titleEl.textContent = '🔒 Crear Sala Privada';
+      if (descEl) descEl.textContent = '¿Quieres proteger tu sala privada con una contraseña numérica de 4 dígitos?';
+      if (withLabel) withLabel.textContent = 'CREAR CON CONTRASEÑA';
+      if (withoutBtn) withoutBtn.textContent = 'Crear sin contraseña';
+      if (inp) inp.value = '';
+    } else {
+      const currentPin = (state.room && state.room.pin) || '';
+      if (titleEl) titleEl.textContent = '🔑 Contraseña de Sala Privada';
+      if (descEl) descEl.textContent = currentPin
+        ? `Contraseña actual: ${currentPin}. Ingresa 4 dígitos nuevos para cambiarla o quítala abajo.`
+        : 'Agrega una contraseña numérica de 4 dígitos para proteger esta sala privada.';
+      if (withLabel) withLabel.textContent = 'GUARDAR CONTRASEÑA';
+      if (withoutBtn) withoutBtn.textContent = currentPin ? 'Quitar contraseña' : 'Mantener sin contraseña';
+      if (inp) inp.value = currentPin;
+    }
+    openModal('modal-private-pin');
+    if (inp) setTimeout(() => inp.focus(), 60);
   }
 
   function bindEvents() {
@@ -1808,18 +1924,117 @@
       });
     });
 
-    // Home navigation
-    $('btn-sound-toggle')?.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      $('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
-      saveProfile();
-      if (soundEnabled) playSound('tick');
+    // Confirm Leave modal
+    $('btn-confirm-leave-yes')?.addEventListener('click', leaveCurrentRoom);
+
+    // Graduable Sound Volume modal (Home + In-Game)
+    $('btn-sound-toggle')?.addEventListener('click', () => openModal('modal-sound'));
+    document.querySelectorAll('[data-open-sound]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal('modal-sound'));
     });
-    $('btn-theme-toggle')?.addEventListener('click', () => {
+    $('volume-slider')?.addEventListener('input', (e) => {
+      applySoundVolume(e.target.value);
+      saveProfile();
+    });
+    $('volume-slider')?.addEventListener('change', () => {
+      if (soundVolume > 0) playSound('tick');
+    });
+    $('btn-volume-mute')?.addEventListener('click', () => {
+      if (soundVolume > 0) {
+        applySoundVolume(0);
+      } else {
+        applySoundVolume(lastNonZeroVolume > 0 ? lastNonZeroVolume : 80);
+        playSound('tick');
+      }
+      saveProfile();
+    });
+    $('btn-volume-test')?.addEventListener('click', () => {
+      if (soundVolume === 0) applySoundVolume(lastNonZeroVolume > 0 ? lastNonZeroVolume : 80);
+      saveProfile();
+      playSound('start');
+    });
+
+    // Theme toggle (Home + In-Game)
+    const toggleThemeHandler = () => {
       applyTheme(currentTheme === 'light' ? 'dark' : 'light');
       saveProfile();
       playSound('tick');
+    };
+    $('btn-theme-toggle')?.addEventListener('click', toggleThemeHandler);
+    document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
+      btn.addEventListener('click', toggleThemeHandler);
     });
+
+    // 4-Digit Numeric PIN inputs filter
+    ['private-pin-input', 'enter-pin-input'].forEach((id) => {
+      $(id)?.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+      });
+    });
+
+    $('btn-pin-with')?.addEventListener('click', () => {
+      const pinVal = ($('private-pin-input')?.value || '').trim();
+      if (!/^\d{4}$/.test(pinVal)) {
+        showToast('Ingresa una contraseña numérica de exactamente 4 dígitos.');
+        return;
+      }
+      closeModal('modal-private-pin');
+      if (pinModalMode === 'create') {
+        createOnlineRoom(false, pinVal);
+      } else if (isHost() && state.room) {
+        sendWS({ type: 'update_room_meta', pin: pinVal });
+        showToast(`🔑 Contraseña ${pinVal} guardada`);
+      }
+    });
+
+    $('btn-pin-without')?.addEventListener('click', () => {
+      closeModal('modal-private-pin');
+      if (pinModalMode === 'create') {
+        createOnlineRoom(false, '');
+      } else if (isHost() && state.room && state.room.hasPin) {
+        sendWS({ type: 'update_room_meta', pin: '' });
+        showToast('🔓 Contraseña eliminada de la sala');
+      }
+    });
+
+    $('btn-lobby-pin')?.addEventListener('click', () => {
+      if (isHost() && state.room && !state.room.isPublic) {
+        openPrivatePinModal('edit');
+      }
+    });
+
+    const submitEnterPin = () => {
+      const pinVal = ($('enter-pin-input')?.value || '').trim();
+      if (!/^\d{4}$/.test(pinVal)) {
+        showToast('Ingresa los 4 dígitos de la contraseña.');
+        return;
+      }
+      if (!pendingPinJoinCode) return;
+      closeModal('modal-enter-pin');
+      readProfile();
+      const sess = loadRoomSession();
+      const savedPid = sess && sess.code === pendingPinJoinCode ? sess.playerId : undefined;
+      connectWS(() => {
+        sendWS({
+          type: 'join_room',
+          code: pendingPinJoinCode,
+          pin: pinVal,
+          playerId: savedPid,
+          name: state.playerName,
+          avatarId: state.selectedAvatar,
+          avatarVariant: state.selectedVariant
+        });
+      }, `Verificando clave de ${pendingPinJoinCode}…`);
+    };
+    $('btn-submit-enter-pin')?.addEventListener('click', submitEnterPin);
+    $('enter-pin-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitEnterPin();
+      }
+    });
+
+    // Home navigation
     $('btn-open-info')?.addEventListener('click', () => openModal('modal-info'));
     $('btn-open-avatar-modal')?.addEventListener('click', () => {
       renderAvatarPicker();
@@ -1908,8 +2123,14 @@
       updateCreateVisUI();
     });
 
-    $('btn-create-online')?.addEventListener('click', () => createOnlineRoom(createAsPublic));
-    $('btn-create-private')?.addEventListener('click', () => createOnlineRoom(false));
+    $('btn-create-online')?.addEventListener('click', () => {
+      if (createAsPublic) {
+        createOnlineRoom(true);
+      } else {
+        openPrivatePinModal('create');
+      }
+    });
+    $('btn-create-private')?.addEventListener('click', () => openPrivatePinModal('create'));
 
     $('btn-scan-local')?.addEventListener('click', () => {
       closeModal('modal-offline');
@@ -1947,7 +2168,7 @@
     });
 
     // Lobby actions
-    $('btn-leave-lobby')?.addEventListener('click', leaveCurrentRoom);
+    $('btn-leave-lobby')?.addEventListener('click', requestLeaveRoom);
     $('btn-copy-code')?.addEventListener('click', () => {
       if (state.room?.code) {
         navigator.clipboard?.writeText(state.room.code);
@@ -1957,7 +2178,10 @@
     $('btn-share-link')?.addEventListener('click', async () => {
       if (!state.room?.code) return;
       const shareUrl = `${location.origin}/?room=${state.room.code}`;
-      const shareText = `¡Únete a mi sala de STOPIX! Código: ${state.room.code}`;
+      const pinNote = !state.room.isPublic && state.room.hasPin && state.room.pin
+        ? ` · Clave: ${state.room.pin}`
+        : '';
+      const shareText = `¡Únete a mi sala de STOPIX! Código: ${state.room.code}${pinNote}`;
       if (navigator.share) {
         try {
           await navigator.share({ title: 'STOPIX', text: shareText, url: shareUrl });
@@ -2069,7 +2293,7 @@
       sendWS({ type: 'start_game' });
     });
 
-    // Unified HUD drawers (info, players, chat) & leave across Play, Voting & Results
+    // Unified HUD drawers (info, players, chat) & confirm-leave across Play, Voting & Results
     document.querySelectorAll('[data-drawer]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playSound('tick');
@@ -2077,7 +2301,7 @@
       });
     });
     document.querySelectorAll('[data-leave-room]').forEach((btn) => {
-      btn.addEventListener('click', leaveCurrentRoom);
+      btn.addEventListener('click', requestLeaveRoom);
     });
     $('btn-stop')?.addEventListener('click', () => sendWS({ type: 'trigger_stop', answers: state.answers }));
 

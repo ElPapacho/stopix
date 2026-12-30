@@ -1,5 +1,5 @@
 app = 'stopix'
-primary_region = 'bog'
+primary_region = 'iad'
 
 [build]
 

@@ -1,27 +1,33 @@
 {
-  "name": "STOPIX — Stop Pixel Arcade",
-  "short_name": "Stopix",
-  "description": "Stopix: juego de Stop / Basta / Tutti Frutti multijugador con personajes 16-bit y temas 100% personalizables.",
+  "name": "STOPIX",
+  "short_name": "STOPIX",
+  "description": "STOPIX: juego de Stop / Basta / Tutti Frutti multijugador con personajes 16-bit y temas 100% personalizables.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0B0F17",
-  "theme_color": "#0B0F17",
+  "background_color": "#0C1019",
+  "theme_color": "#0C1019",
   "lang": "es",
   "categories": ["games", "entertainment"],
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

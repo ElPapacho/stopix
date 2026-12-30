@@ -48,6 +48,56 @@
     $('loading-overlay')?.classList.add('hidden');
   }
 
+  let phaseBannerTimer = null;
+  function showPhaseBanner({ theme = 'stop', badge = '¡STOP!', title = '', sub = '', avatarId = null, avatarVariant = 'base', durationMs = 2400 }) {
+    const overlay = $('phase-banner-overlay');
+    const card = $('phase-banner-card');
+    const badgeEl = $('phase-banner-badge');
+    const avatarEl = $('phase-banner-avatar');
+    const titleEl = $('phase-banner-title');
+    const subEl = $('phase-banner-sub');
+    if (!overlay || !card) return;
+
+    if (phaseBannerTimer) {
+      clearTimeout(phaseBannerTimer);
+      phaseBannerTimer = null;
+    }
+
+    card.className = `phase-banner-card banner-${theme}`;
+    // Restart slam animation
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+
+    if (badgeEl) badgeEl.textContent = badge;
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = sub;
+
+    if (avatarEl) {
+      if (avatarId) {
+        avatarEl.innerHTML = renderAvatarImg(avatarId, avatarVariant, 'avatar-sprite-card');
+        avatarEl.classList.remove('hidden');
+      } else {
+        avatarEl.innerHTML = '';
+        avatarEl.classList.add('hidden');
+      }
+    }
+
+    overlay.classList.remove('hidden');
+    phaseBannerTimer = setTimeout(() => {
+      overlay.classList.add('hidden');
+      phaseBannerTimer = null;
+    }, durationMs);
+  }
+
+  function hidePhaseBanner() {
+    if (phaseBannerTimer) {
+      clearTimeout(phaseBannerTimer);
+      phaseBannerTimer = null;
+    }
+    $('phase-banner-overlay')?.classList.add('hidden');
+  }
+
   function openModal(id) {
     $(id)?.classList.remove('hidden');
   }
@@ -542,6 +592,7 @@
 
       case 'round_started':
         hideLoading();
+        hidePhaseBanner();
         state.answers = {};
         renderPlayScreen();
         showView('play');
@@ -554,13 +605,54 @@
 
       case 'stop_called': {
         playSound('stop');
-        const stopper = state.room.players.find((p) => p.id === msg.stoppedBy);
-        showToast(`¡${stopper ? stopper.name : 'Alguien'} gritó STOP!`);
+        // Lock all inputs immediately and flush answers
+        document.querySelectorAll('#answers-form input').forEach((inp) => (inp.disabled = true));
+        if ($('btn-stop')) $('btn-stop').disabled = true;
         sendWS({ type: 'update_answers', answers: state.answers });
+
+        const stopper = state.room.players.find((p) => p.id === msg.stoppedBy);
+        const stopperName = msg.stoppedByName || (stopper ? stopper.name : 'Alguien');
+        showPhaseBanner({
+          theme: 'stop',
+          badge: '✋ ¡STOP!',
+          title: `${stopperName} gritó STOP`,
+          sub: 'Preparando validación de respuestas…',
+          avatarId: msg.avatarId || stopper?.avatarId || 'kairo',
+          avatarVariant: msg.avatarVariant || stopper?.avatarVariant || 'base',
+          durationMs: 2400
+        });
         break;
       }
 
+      case 'round_time_up':
+        playSound('stop');
+        document.querySelectorAll('#answers-form input').forEach((inp) => (inp.disabled = true));
+        if ($('btn-stop')) $('btn-stop').disabled = true;
+        sendWS({ type: 'update_answers', answers: state.answers });
+        showPhaseBanner({
+          theme: 'time',
+          badge: '⏱ ¡TIEMPO!',
+          title: 'Se acabó el tiempo',
+          sub: 'Pasando a validar las respuestas…',
+          durationMs: 2200
+        });
+        break;
+
+      case 'voting_cat_done':
+        playSound('tick');
+        showPhaseBanner({
+          theme: 'vote',
+          badge: '✓ TEMA VALIDADO',
+          title: (msg.completedCategory || '').toUpperCase(),
+          sub: msg.isLast
+            ? 'Calculando puntajes de la ronda…'
+            : `Siguiente tema: ${msg.nextCategory}`,
+          durationMs: 1800
+        });
+        break;
+
       case 'voting_started':
+        hidePhaseBanner();
         closeModal('modal-play-drawer');
         playSound('tick');
         renderVoting(true);
@@ -568,6 +660,7 @@
         break;
 
       case 'voting_step':
+        hidePhaseBanner();
         playSound('tick');
         renderVoting(true);
         break;
@@ -594,6 +687,7 @@
       case 'kicked':
         userLeftExplicitly = true;
         cancelPendingReconnect();
+        hidePhaseBanner();
         clearRoomSession();
         if (state.ws) state.ws.close();
         state.room = null;
@@ -604,6 +698,7 @@
         break;
 
       case 'round_results':
+        hidePhaseBanner();
         closeModal('modal-play-drawer');
         playSound('win');
         renderResults();
@@ -611,6 +706,7 @@
         break;
 
       case 'game_over':
+        hidePhaseBanner();
         closeModal('modal-play-drawer');
         playSound('win');
         renderGameOver();

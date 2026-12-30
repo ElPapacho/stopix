@@ -327,7 +327,8 @@ function finishVotingPhase(room) {
 }
 
 function resolveCurrentVotingCategory(room) {
-  if (room.phase !== 'voting') return;
+  if (room.phase !== 'voting' || room.resolvingVoteStep) return;
+  room.resolvingVoteStep = true;
   clearVotingTimers(room);
 
   const cat = room.rules.categories[room.votingIndex];
@@ -355,15 +356,28 @@ function resolveCurrentVotingCategory(room) {
   }
 
   const nextIdx = findNextVotableCategoryIndex(room, (room.votingIndex || 0) + 1);
-  if (nextIdx === -1) {
-    finishVotingPhase(room);
-  } else {
-    startVotingCategory(room, nextIdx, false);
-  }
+  const nextCategory = nextIdx !== -1 ? room.rules.categories[nextIdx] : null;
+
+  broadcastRoom(room, 'voting_cat_done', {
+    completedCategory: cat || '',
+    nextCategory,
+    isLast: nextIdx === -1
+  });
+
+  room.votingAdvanceTimeout = setTimeout(() => {
+    room.resolvingVoteStep = false;
+    if (room.phase !== 'voting') return;
+    if (nextIdx === -1) {
+      finishVotingPhase(room);
+    } else {
+      startVotingCategory(room, nextIdx, false);
+    }
+  }, 1600);
 }
 
 function startVotingCategory(room, catIdx, isFirst) {
   clearVotingTimers(room);
+  room.resolvingVoteStep = false;
   room.votingIndex = catIdx;
   room.votingTimeLeft = VOTING_SECONDS_PER_CAT;
   room.votingReady = new Set();
@@ -400,21 +414,18 @@ function startVotingCategory(room, catIdx, isFirst) {
 }
 
 function checkAllHumansValidated(room) {
-  if (room.phase !== 'voting') return;
+  if (room.phase !== 'voting' || room.resolvingVoteStep) return;
   const connectedHumans = room.players.filter((p) => !p.isBot && p.connected);
   if (connectedHumans.length === 0) return;
   const allReady = connectedHumans.every((p) => room.votingReady && room.votingReady.has(p.id));
   if (allReady) {
-    clearVotingTimers(room);
-    broadcastRoom(room, 'room_updated');
-    room.votingAdvanceTimeout = setTimeout(() => {
-      resolveCurrentVotingCategory(room);
-    }, 350);
+    resolveCurrentVotingCategory(room);
   }
 }
 
 function finalizeRound(room, stoppedById) {
   if (room.phase !== 'playing') return;
+  room.stoppingRound = false;
   if (room.timerInterval) {
     clearInterval(room.timerInterval);
     room.timerInterval = null;
@@ -461,6 +472,8 @@ function startRound(room) {
     room.timerInterval = null;
   }
   clearVotingTimers(room);
+  room.stoppingRound = false;
+  room.resolvingVoteStep = false;
   room.currentRound += 1;
   room.currentLetter = pickLetter(room);
   room.phase = 'playing';
@@ -481,12 +494,23 @@ function startRound(room) {
   if (room.rules.roundTime > 0) {
     if (room.startDelayTimeout) clearTimeout(room.startDelayTimeout);
     room.startDelayTimeout = setTimeout(() => {
-      if (room.phase !== 'playing') return;
+      if (room.phase !== 'playing' || room.stoppingRound) return;
       room.timerInterval = setInterval(() => {
+        if (room.phase !== 'playing' || room.stoppingRound) {
+          clearInterval(room.timerInterval);
+          room.timerInterval = null;
+          return;
+        }
         room.timeLeft -= 1;
         if (room.timeLeft <= 0) {
           room.timeLeft = 0;
-          finalizeRound(room, null);
+          room.stoppingRound = true;
+          clearInterval(room.timerInterval);
+          room.timerInterval = null;
+          broadcastRoom(room, 'round_time_up');
+          room.votingAdvanceTimeout = setTimeout(() => {
+            finalizeRound(room, null);
+          }, 2000);
         } else {
           broadcastRoom(room, 'timer_tick');
         }
@@ -853,6 +877,7 @@ wss.on('connection', (ws) => {
     }
 
     if (type === 'trigger_stop' && room.phase === 'playing') {
+      if (room.stoppingRound) return;
       room.roundAnswers[currentPlayerId] = msg.answers || {};
       const totalCats = room.rules.categories.length;
       const filled = Object.values(room.roundAnswers[currentPlayerId]).filter(
@@ -874,11 +899,22 @@ wss.on('connection', (ws) => {
         return;
       }
 
-      // Broadcast stop notice so other clients flush their inputs
-      broadcastRoom(room, 'stop_called', { stoppedBy: currentPlayerId });
-      setTimeout(() => {
+      room.stoppingRound = true;
+      if (room.timerInterval) {
+        clearInterval(room.timerInterval);
+        room.timerInterval = null;
+      }
+      const stopper = room.players.find((p) => p.id === currentPlayerId);
+      // Broadcast stop notice with player info so everyone sees the animated STOP banner & flushes inputs
+      broadcastRoom(room, 'stop_called', {
+        stoppedBy: currentPlayerId,
+        stoppedByName: stopper ? stopper.name : 'Alguien',
+        avatarId: stopper ? stopper.avatarId : 'kairo',
+        avatarVariant: stopper ? stopper.avatarVariant : 'base'
+      });
+      room.votingAdvanceTimeout = setTimeout(() => {
         finalizeRound(room, currentPlayerId);
-      }, 600);
+      }, 2200);
       return;
     }
 

@@ -2832,4 +2832,127 @@ button.lobby-code-header:active {
   text-align: center;
 }
 
+/* =========================================================
+   STOPIX v14 — Arcade Event Transition Banner (STOP / Time / Vote)
+   ========================================================= */
+.phase-banner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2300;
+  background: rgba(7, 11, 20, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeOverlayIn 0.18s ease-out;
+}
+
+@keyframes fadeOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.phase-banner-card {
+  width: min(100%, 380px);
+  padding: clamp(22px, 5vw, 32px) clamp(18px, 4vw, 28px);
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 25%, #1A243B, #0B1120 82%);
+  border: 2.5px solid var(--amber);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  animation: bannerSlam 0.32s cubic-bezier(0.18, 1.38, 0.36, 1);
+}
+
+@keyframes bannerSlam {
+  0% { opacity: 0; transform: scale(0.74) translateY(16px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.phase-banner-badge {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 5vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 22px;
+  border-radius: 999px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #EF4444, #B91C1C);
+  box-shadow: 0 6px 22px rgba(239, 68, 68, 0.45);
+}
+
+.phase-banner-avatar {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  margin-top: 2px;
+}
+
+.phase-banner-avatar img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.phase-banner-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 4.5vw, 1.55rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.phase-banner-sub {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Themes */
+.phase-banner-card.banner-stop {
+  border-color: #EF4444;
+  box-shadow: 0 22px 60px rgba(239, 68, 68, 0.28);
+}
+
+.phase-banner-card.banner-stop .phase-banner-avatar {
+  border-color: #EF4444;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
+}
+
+.phase-banner-card.banner-time {
+  border-color: #F59E0B;
+  box-shadow: 0 22px 60px rgba(245, 158, 11, 0.26);
+}
+
+.phase-banner-card.banner-time .phase-banner-badge {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #1F1300;
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.42);
+}
+
+.phase-banner-card.banner-vote {
+  border-color: #10B981;
+  box-shadow: 0 22px 60px rgba(16, 185, 129, 0.24);
+}
+
+.phase-banner-card.banner-vote .phase-banner-badge {
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #052E22;
+  box-shadow: 0 6px 22px rgba(16, 185, 129, 0.4);
+  font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+}
+
+
 

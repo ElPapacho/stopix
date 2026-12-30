@@ -26,6 +26,18 @@
     <p id="loading-text" class="loader-text">Conectando…</p>
   </div>
 
+  <!-- Fixed Hexagon Letter Reveal Animation Overlay -->
+  <div id="letter-reveal-overlay" class="letter-reveal-overlay hidden" aria-live="assertive">
+    <div class="reveal-rays"></div>
+    <p id="reveal-round-label" class="reveal-round-label">RONDA 1</p>
+    <div id="reveal-hex-frame" class="reveal-hex-frame">
+      <div class="reveal-hex-inner">
+        <span id="reveal-letter-char" class="reveal-letter-char">?</span>
+      </div>
+    </div>
+    <p id="reveal-sub-label" class="reveal-sub-label">Sorteando letra…</p>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="alert" aria-live="polite"></div>
 
@@ -287,8 +299,10 @@
           <span id="play-round-badge" class="round-chip">1/5</span>
         </div>
 
-        <div class="letter-octagon-badge" id="letter-octagon-badge">
-          <span id="play-letter" class="play-letter-char">A</span>
+        <div class="letter-hex-hero" id="letter-octagon-badge">
+          <div class="letter-hex-inner">
+            <span id="play-letter" class="play-letter-char">A</span>
+          </div>
         </div>
 
         <div class="play-bar-side">
@@ -306,10 +320,11 @@
           <span class="cta-label">¡STOP!</span>
         </button>
         <div class="bottom-timer-track">
-          <span class="timer-clock-badge" id="play-timer">60s</span>
+          <span class="timer-clock-circle" aria-hidden="true">⏱</span>
           <div class="timer-bar-wrap">
-            <div id="timer-bar-fill" class="timer-bar-fill"></div>
+            <div id="timer-bar-fill" class="timer-bar-fill striped-bar"></div>
           </div>
+          <span class="timer-clock-badge" id="play-timer">60s</span>
         </div>
       </div>
     </main>

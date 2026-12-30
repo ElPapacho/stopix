@@ -441,9 +441,9 @@
       case 'round_started':
         hideLoading();
         state.answers = {};
-        playSound('start');
         renderPlayScreen();
         showView('play');
+        runLetterReveal(state.room.currentLetter, state.room.currentRound);
         break;
 
       case 'timer_tick':
@@ -828,6 +828,56 @@
     }
   }
 
+  function runLetterReveal(targetLetter, roundNum) {
+    const overlay = $('letter-reveal-overlay');
+    const frame = $('reveal-hex-frame');
+    const charEl = $('reveal-letter-char');
+    const roundEl = $('reveal-round-label');
+    const subEl = $('reveal-sub-label');
+    if (!overlay || !frame || !charEl) {
+      playSound('start');
+      return;
+    }
+
+    const pool = (state.allLetters && state.allLetters.length ? state.allLetters : 'ABCDEFGHIJKLMNOPRSTUV'.split(''));
+    overlay.classList.remove('hidden', 'exiting');
+    frame.classList.remove('locked', 'fly-up');
+    charEl.classList.add('spinning');
+    if (roundEl) roundEl.textContent = `RONDA ${roundNum || 1}`;
+    if (subEl) subEl.textContent = 'Sorteando letra…';
+
+    let step = 0;
+    const delays = [55, 55, 55, 60, 65, 70, 80, 90, 105, 125, 150, 185, 230];
+    const tick = () => {
+      if (step < delays.length) {
+        charEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+        if (step % 2 === 0) playSound('tick');
+        const wait = delays[step++];
+        setTimeout(tick, wait);
+      } else {
+        // Land on the real letter!
+        charEl.classList.remove('spinning');
+        charEl.textContent = targetLetter;
+        frame.classList.add('locked');
+        if (subEl) subEl.textContent = `¡Letra ${targetLetter}!`;
+        playSound('start');
+
+        setTimeout(() => {
+          frame.classList.add('fly-up');
+          overlay.classList.add('exiting');
+          setTimeout(() => {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('exiting');
+            frame.classList.remove('locked', 'fly-up');
+            const firstInput = $('answers-form')?.querySelector('input');
+            if (firstInput) firstInput.focus();
+          }, 380);
+        }, 720);
+      }
+    };
+    tick();
+  }
+
   function updateTimerDisplay(timeLeft, totalTime) {
     const timerEl = $('play-timer');
     const barEl = $('timer-bar-fill');
@@ -835,15 +885,17 @@
       timerEl.textContent = '∞';
       timerEl.classList.remove('urgent');
       barEl.style.width = '100%';
-      barEl.classList.remove('urgent');
+      barEl.classList.remove('urgent', 'warn');
       return;
     }
     timerEl.textContent = `${timeLeft}s`;
     const pct = Math.max(0, Math.min(100, (timeLeft / totalTime) * 100));
     barEl.style.width = `${pct}%`;
     const isUrgent = timeLeft <= 10;
+    const isWarn = !isUrgent && pct <= 40;
     timerEl.classList.toggle('urgent', isUrgent);
     barEl.classList.toggle('urgent', isUrgent);
+    barEl.classList.toggle('warn', isWarn);
     if (timeLeft > 0 && timeLeft <= 5) playSound('tick');
   }
 

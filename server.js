@@ -277,15 +277,19 @@ function startRound(room) {
   broadcastRoom(room, 'round_started');
 
   if (room.rules.roundTime > 0) {
-    room.timerInterval = setInterval(() => {
-      room.timeLeft -= 1;
-      if (room.timeLeft <= 0) {
-        room.timeLeft = 0;
-        finalizeRound(room, null);
-      } else {
-        broadcastRoom(room, 'timer_tick');
-      }
-    }, 1000);
+    if (room.startDelayTimeout) clearTimeout(room.startDelayTimeout);
+    room.startDelayTimeout = setTimeout(() => {
+      if (room.phase !== 'playing') return;
+      room.timerInterval = setInterval(() => {
+        room.timeLeft -= 1;
+        if (room.timeLeft <= 0) {
+          room.timeLeft = 0;
+          finalizeRound(room, null);
+        } else {
+          broadcastRoom(room, 'timer_tick');
+        }
+      }, 1000);
+    }, 2600);
   }
 }
 

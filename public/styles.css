@@ -1992,3 +1992,218 @@ button.lobby-code-header:active {
   border: 1px solid var(--border-strong);
   border-radius: 7px;
 }
+
+/* =========================================================
+   STOPIX v10 — Fixed Hexagon Letter Reveal & Striped Timer HUD
+   ========================================================= */
+.letter-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: radial-gradient(circle at 50% 50%, #162238 0%, #070B12 72%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+}
+
+.letter-reveal-overlay.exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reveal-rays {
+  position: absolute;
+  width: 140vmax;
+  height: 140vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(16, 185, 129, 0.08) 0deg 10deg,
+    transparent 10deg 22deg
+  );
+  animation: spinRays 16s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spinRays {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.reveal-round-label {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--amber);
+}
+
+.reveal-hex-frame {
+  position: relative;
+  z-index: 2;
+  width: clamp(150px, 44vw, 195px);
+  height: clamp(166px, 48vw, 215px);
+  background: linear-gradient(145deg, #94A3B8, #334155);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.35));
+  transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.reveal-hex-frame.locked {
+  background: linear-gradient(145deg, #34D399, #059669);
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 40px rgba(16, 185, 129, 0.65));
+}
+
+.reveal-hex-frame.fly-up {
+  transform: translateY(-38vh) scale(0.38);
+  opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.38s ease;
+}
+
+.reveal-hex-inner {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 45%, #13223D, #080E1B 80%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.reveal-letter-char {
+  font-family: var(--font-display);
+  font-size: clamp(4.2rem, 15vw, 6.2rem);
+  font-weight: 800;
+  color: #34D399;
+  text-shadow: 0 4px 18px rgba(52, 211, 153, 0.5);
+  line-height: 1;
+}
+
+.reveal-letter-char.spinning {
+  animation: slotBlur 0.08s linear infinite;
+}
+
+@keyframes slotBlur {
+  0% { transform: translateY(-10px); opacity: 0.7; }
+  50% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(10px); opacity: 0.7; }
+}
+
+.reveal-sub-label {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Prominent Top Hexagon Letter Badge in Play HUD */
+.play-stopots-bar {
+  padding: 8px 12px;
+  position: relative;
+  overflow: visible;
+}
+
+.letter-hex-hero {
+  width: clamp(72px, 19vw, 86px);
+  height: clamp(78px, 21vw, 94px);
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #94A3B8, #475569);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  padding: 5px;
+  margin: -10px 0;
+  filter: drop-shadow(0 6px 16px rgba(16, 185, 129, 0.35));
+  animation: letterPop 0.35s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+.letter-hex-inner {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 45%, #111C33, #070B14 85%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.letter-hex-hero .play-letter-char {
+  font-size: clamp(2.2rem, 7vw, 2.9rem);
+  color: #34D399;
+  text-shadow: 0 2px 12px rgba(52, 211, 153, 0.45);
+}
+
+/* Centered Stopots Answer Card Labels */
+.answer-card label {
+  justify-content: center;
+  text-align: center;
+}
+
+/* Striped Animated Bottom Timer Bar (Stopots-inspired) */
+.timer-clock-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.timer-bar-wrap {
+  height: 14px;
+  border: 1.5px solid var(--border-strong);
+}
+
+.timer-bar-fill.striped-bar {
+  background: repeating-linear-gradient(
+    -45deg,
+    #10B981,
+    #10B981 10px,
+    #059669 10px,
+    #059669 20px
+  );
+  background-size: 28px 28px;
+  animation: moveStripes 0.8s linear infinite;
+}
+
+.timer-bar-fill.striped-bar.warn {
+  background: repeating-linear-gradient(
+    -45deg,
+    #F59E0B,
+    #F59E0B 10px,
+    #D97706 10px,
+    #D97706 20px
+  );
+  background-size: 28px 28px;
+}
+
+.timer-bar-fill.striped-bar.urgent {
+  background: repeating-linear-gradient(
+    -45deg,
+    #EF4444,
+    #EF4444 10px,
+    #B91C1C 10px,
+    #B91C1C 20px
+  );
+  background-size: 28px 28px;
+}
+
+@keyframes moveStripes {
+  from { background-position: 0 0; }
+  to { background-position: 28px 0; }
+}

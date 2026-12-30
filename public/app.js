@@ -160,9 +160,73 @@
     }
   }
 
+  const PROFILE_KEY = 'stopix_profile_v1';
+  const SESSION_KEY = 'stopix_session_v1';
+
+  function saveProfile() {
+    try {
+      localStorage.setItem(
+        PROFILE_KEY,
+        JSON.stringify({
+          playerName: state.playerName,
+          selectedAvatar: state.selectedAvatar,
+          selectedVariant: state.selectedVariant,
+          selectedPack: state.selectedPack,
+          soundEnabled
+        })
+      );
+    } catch {
+      // ignore storage quota/private mode errors
+    }
+  }
+
+  function loadProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.playerName) {
+        state.playerName = String(saved.playerName).slice(0, 18);
+        if ($('player-name')) $('player-name').value = state.playerName;
+      }
+      if (saved.selectedAvatar && state.avatars.some((a) => a.id === saved.selectedAvatar)) {
+        state.selectedAvatar = saved.selectedAvatar;
+      }
+      if (saved.selectedVariant && state.avatarVariants.some((v) => v.id === saved.selectedVariant)) {
+        state.selectedVariant = saved.selectedVariant;
+      }
+      if (saved.selectedPack && state.avatarPacks.some((p) => p.id === saved.selectedPack)) {
+        state.selectedPack = saved.selectedPack;
+      }
+      if (typeof saved.soundEnabled === 'boolean') {
+        soundEnabled = saved.soundEnabled;
+        if ($('btn-sound-toggle')) $('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      }
+    } catch {
+      // ignore corrupt storage
+    }
+  }
+
+  function saveRoomSession(code, playerId) {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ code, playerId }));
+    } catch {
+      // ignore
+    }
+  }
+
+  function clearRoomSession() {
+    try {
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }
+
   function readProfile() {
     const name = ($('player-name')?.value || '').trim();
     state.playerName = name || 'Jugador 1';
+    saveProfile();
   }
 
   function createDefaultRules() {
@@ -227,6 +291,7 @@
   function handleWSMessage(msg) {
     if (msg.type === 'error_msg') {
       hideLoading();
+      if (msg.message && msg.message.includes('expiró')) clearRoomSession();
       showToast(msg.message);
       return;
     }
@@ -239,6 +304,7 @@
       case 'room_joined':
         hideLoading();
         state.playerId = msg.playerId;
+        saveRoomSession(state.room.code, msg.playerId);
         if (state.room.phase === 'lobby') {
           renderLobby();
           showView('lobby');
@@ -396,6 +462,7 @@
         btn.setAttribute('aria-label', v.name);
         btn.addEventListener('click', () => {
           state.selectedVariant = v.id;
+          saveProfile();
           renderAvatarPicker();
         });
         varContainer.appendChild(btn);
@@ -413,6 +480,7 @@
         tab.textContent = `${pack.name} (${count})`;
         tab.addEventListener('click', () => {
           state.selectedPack = pack.id;
+          saveProfile();
           renderAvatarPicker();
         });
         tabsEl.appendChild(tab);
@@ -430,6 +498,7 @@
         btn.innerHTML = `${renderAvatarImg(item.id, state.selectedVariant, 'avatar-sprite-card')}<span class="avatar-name">${escapeHtml(item.name)}</span>`;
         btn.addEventListener('click', () => {
           state.selectedAvatar = item.id;
+          saveProfile();
           renderAvatarPicker();
         });
         container.appendChild(btn);
@@ -807,6 +876,7 @@
   }
 
   function leaveCurrentRoom() {
+    clearRoomSession();
     if (state.ws) state.ws.close();
     state.room = null;
     state.playerId = null;
@@ -829,6 +899,13 @@
   }
 
   function bindEvents() {
+    // Save name automatically as user types
+    $('player-name')?.addEventListener('input', () => {
+      const val = ($('player-name').value || '').trim();
+      state.playerName = val || 'Jugador 1';
+      saveProfile();
+    });
+
     // Modal close buttons & backdrop click
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
@@ -843,6 +920,7 @@
     $('btn-sound-toggle')?.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       $('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      saveProfile();
       if (soundEnabled) playSound('tick');
     });
     $('btn-open-info')?.addEventListener('click', () => openModal('modal-info'));
@@ -1026,6 +1104,7 @@
       showToast('Error al cargar datos del servidor.');
     }
 
+    loadProfile();
     renderAvatarPicker();
     bindEvents();
 
@@ -1042,6 +1121,21 @@
     if (inviteCode && $('join-code-input')) {
       $('join-code-input').value = inviteCode.toUpperCase().slice(0, 5);
       showView('private');
+    } else {
+      // Auto-rejoin active room if page was reloaded accidentally
+      try {
+        const sessRaw = sessionStorage.getItem(SESSION_KEY);
+        if (sessRaw) {
+          const sess = JSON.parse(sessRaw);
+          if (sess?.code && sess?.playerId) {
+            connectWS(() => {
+              sendWS({ type: 'rejoin_room', code: sess.code, playerId: sess.playerId });
+            }, 'Volviendo a tu sala…');
+          }
+        }
+      } catch {
+        // ignore
+      }
     }
 
     // Auto-reconnect on mobile return from WhatsApp / background

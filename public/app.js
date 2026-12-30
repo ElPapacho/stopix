@@ -314,6 +314,25 @@
     osc.stop(now + duration + 0.02);
   }
 
+  function playNoiseBurst(ctx, { startOffset = 0, duration = 0.09, vol = 0.14 }) {
+    const sampleRate = ctx.sampleRate;
+    const length = Math.max(1, Math.floor(sampleRate * duration));
+    const buffer = ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = ctx.createGain();
+    const now = ctx.currentTime + startOffset;
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+  }
+
   function playSound(kind) {
     if (!soundEnabled) return;
     try {
@@ -321,25 +340,53 @@
       if (!ctx) return;
 
       if (kind === 'click') {
-        playTone(ctx, { type: 'triangle', freq: 520, endFreq: 680, duration: 0.06, vol: 0.16 });
+        // Crisp 8-bit arcade button blip
+        playTone(ctx, { type: 'square', freq: 620, endFreq: 930, duration: 0.045, vol: 0.12 });
       } else if (kind === 'tick') {
-        playTone(ctx, { type: 'sine', freq: 880, endFreq: 720, duration: 0.08, vol: 0.22 });
+        // 8-bit roulette / countdown tick
+        playTone(ctx, { type: 'square', freq: 1046, endFreq: 784, duration: 0.055, vol: 0.15 });
+      } else if (kind === 'vote') {
+        // Classic 8-bit coin/confirm chime (B5 -> E6)
+        playTone(ctx, { type: 'square', freq: 988, duration: 0.06, vol: 0.15 });
+        playTone(ctx, { type: 'square', freq: 1319, startOffset: 0.06, duration: 0.14, vol: 0.16 });
       } else if (kind === 'alert') {
-        playTone(ctx, { type: 'sine', freq: 660, duration: 0.09, vol: 0.22 });
-        playTone(ctx, { type: 'sine', freq: 880, startOffset: 0.1, duration: 0.12, vol: 0.22 });
+        // Retro 2-tone pixel alert
+        playTone(ctx, { type: 'square', freq: 784, duration: 0.07, vol: 0.15 });
+        playTone(ctx, { type: 'square', freq: 1175, startOffset: 0.085, duration: 0.1, vol: 0.16 });
       } else if (kind === 'start') {
-        playTone(ctx, { type: 'triangle', freq: 440, duration: 0.12, vol: 0.26 });
-        playTone(ctx, { type: 'triangle', freq: 554, startOffset: 0.09, duration: 0.12, vol: 0.26 });
-        playTone(ctx, { type: 'triangle', freq: 880, startOffset: 0.18, duration: 0.24, vol: 0.3 });
+        // 8-bit round start arpeggio (C5 - E5 - G5 - C6)
+        playTone(ctx, { type: 'square', freq: 523, duration: 0.08, vol: 0.18 });
+        playTone(ctx, { type: 'square', freq: 659, startOffset: 0.075, duration: 0.08, vol: 0.18 });
+        playTone(ctx, { type: 'square', freq: 784, startOffset: 0.15, duration: 0.08, vol: 0.18 });
+        playTone(ctx, { type: 'square', freq: 1046, startOffset: 0.225, duration: 0.22, vol: 0.2 });
       } else if (kind === 'stop') {
-        // Punchy arcade STOP alarm!
-        playTone(ctx, { type: 'sawtooth', freq: 620, endFreq: 240, duration: 0.22, vol: 0.28 });
-        playTone(ctx, { type: 'square', freq: 440, endFreq: 180, startOffset: 0.16, duration: 0.28, vol: 0.24 });
+        // Unmistakable 8-bit STOP! buzzer + brake drop + retro noise hit
+        playTone(ctx, { type: 'square', freq: 740, endFreq: 520, duration: 0.12, vol: 0.22 });
+        playTone(ctx, { type: 'sawtooth', freq: 520, endFreq: 165, startOffset: 0.12, duration: 0.28, vol: 0.24 });
+        playTone(ctx, { type: 'square', freq: 260, endFreq: 110, startOffset: 0.12, duration: 0.28, vol: 0.18 });
+        playNoiseBurst(ctx, { startOffset: 0.02, duration: 0.11, vol: 0.15 });
       } else if (kind === 'win') {
-        playTone(ctx, { type: 'triangle', freq: 523, duration: 0.14, vol: 0.26 });
-        playTone(ctx, { type: 'triangle', freq: 659, startOffset: 0.11, duration: 0.14, vol: 0.26 });
-        playTone(ctx, { type: 'triangle', freq: 784, startOffset: 0.22, duration: 0.14, vol: 0.28 });
-        playTone(ctx, { type: 'triangle', freq: 1046, startOffset: 0.33, duration: 0.32, vol: 0.3 });
+        // Round results 8-bit jingle
+        playTone(ctx, { type: 'square', freq: 523, duration: 0.1, vol: 0.17 });
+        playTone(ctx, { type: 'square', freq: 659, startOffset: 0.09, duration: 0.1, vol: 0.17 });
+        playTone(ctx, { type: 'square', freq: 784, startOffset: 0.18, duration: 0.1, vol: 0.18 });
+        playTone(ctx, { type: 'square', freq: 1046, startOffset: 0.28, duration: 0.26, vol: 0.2 });
+      } else if (kind === 'gameover') {
+        // Epic 8-bit Champion Podium Fanfare (melody + bass)
+        const melody = [
+          [523, 0.0, 0.11],
+          [659, 0.11, 0.11],
+          [784, 0.22, 0.11],
+          [1046, 0.33, 0.22],
+          [784, 0.56, 0.11],
+          [1046, 0.68, 0.42]
+        ];
+        melody.forEach(([f, off, dur]) => {
+          playTone(ctx, { type: 'square', freq: f, startOffset: off, duration: dur, vol: 0.2 });
+        });
+        playTone(ctx, { type: 'triangle', freq: 262, startOffset: 0.0, duration: 0.32, vol: 0.22 });
+        playTone(ctx, { type: 'triangle', freq: 392, startOffset: 0.33, duration: 0.32, vol: 0.22 });
+        playTone(ctx, { type: 'triangle', freq: 523, startOffset: 0.68, duration: 0.45, vol: 0.24 });
       }
     } catch {
       // ignore
@@ -704,7 +751,7 @@
         break;
 
       case 'voting_cat_done':
-        playSound('tick');
+        playSound('vote');
         showPhaseBanner({
           theme: 'vote',
           badge: msg.isLast ? '✓ FIN DE VOTACIÓN' : 'SIGUIENTE TEMA',
@@ -720,7 +767,7 @@
       case 'voting_started':
         hidePhaseBanner();
         closeModal('modal-play-drawer');
-        playSound('tick');
+        playSound('vote');
         renderVoting(true);
         showView('voting');
         break;
@@ -777,7 +824,7 @@
       case 'game_over':
         hidePhaseBanner();
         closeModal('modal-play-drawer');
-        playSound('win');
+        playSound('gameover');
         renderGameOver();
         showView('gameover');
         break;

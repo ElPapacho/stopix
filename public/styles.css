@@ -3224,20 +3224,34 @@ html[data-theme="light"] .pts-input {
   border-color: rgba(15, 23, 42, 0.2);
 }
 
-/* Pure white circular avatar stage + multiply blend eliminates any square white PNG box in Light Mode */
-html[data-theme="light"] .avatar-showcase-ring,
+/* Keep inner showcase wrapper transparent & round; style the outer circular button instead */
+html[data-theme="light"] .avatar-showcase-btn {
+  background: radial-gradient(circle at 50% 60%, #FEF3C7 0%, #FFFFFF 75%);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .avatar-showcase-ring {
+  background: transparent;
+  border-radius: 50%;
+}
+
 html[data-theme="light"] .character-pedestal,
 html[data-theme="light"] .player-card-sprite-wrap,
 html[data-theme="light"] .podium-avatar-ring,
 html[data-theme="light"] .phase-banner-avatar,
-html[data-theme="light"] .player-avatar-dot,
-html[data-theme="light"] .avatar-option {
+html[data-theme="light"] .player-avatar-dot {
   background: #FFFFFF;
-  border-color: rgba(217, 119, 6, 0.65);
+  border-color: rgba(217, 119, 6, 0.55);
 }
 
-html[data-theme="light"] .avatar-sprite {
-  mix-blend-mode: multiply;
+html[data-theme="light"] .avatar-option {
+  background: #F8FAFC;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .avatar-option.selected {
+  background: #FFFBEB;
+  border-color: #D97706;
 }
 
 html[data-theme="light"] .avatar-edit-hex {

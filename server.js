@@ -515,7 +515,7 @@ function startRound(room) {
           broadcastRoom(room, 'timer_tick');
         }
       }, 1000);
-    }, 2600);
+    }, 3800);
   }
 }
 

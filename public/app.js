@@ -423,7 +423,7 @@
 
   function createDefaultRules() {
     return {
-      categories: state.defaultCategories.length ? [...state.defaultCategories] : ['Nombre', 'Animal', 'País', 'Color', 'Comida', 'Objeto / Cosa'],
+      categories: state.defaultCategories.length ? [...state.defaultCategories] : ['Nombre', 'Apellido', 'Animal', 'País', 'Color', 'Fruta o Verdura', 'Objeto / Cosa'],
       minToStop: 'all',
       roundTime: 60,
       totalRounds: 5,
@@ -1141,11 +1141,23 @@
     if (subEl) subEl.textContent = 'Sorteando letra…';
 
     let step = 0;
-    const delays = [55, 55, 55, 60, 65, 70, 80, 90, 105, 125, 150, 185, 230];
+    let lastRand = '';
+    const delays = [60, 65, 70, 80, 95, 115, 145, 185, 240, 320, 420, 540];
     const tick = () => {
       if (step < delays.length) {
-        charEl.textContent = pool[Math.floor(Math.random() * pool.length)];
-        if (step % 2 === 0) playSound('tick');
+        let nextChar = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && nextChar === lastRand) {
+          nextChar = pool[(pool.indexOf(nextChar) + 1) % pool.length];
+        }
+        lastRand = nextChar;
+        charEl.textContent = nextChar;
+        // Stop motion blur on the last 4 slow suspenseful ticks so each letter is readable
+        if (step >= delays.length - 4) {
+          charEl.classList.remove('spinning');
+          playSound('tick');
+        } else if (step % 2 === 0) {
+          playSound('tick');
+        }
         const wait = delays[step++];
         setTimeout(tick, wait);
       } else {
@@ -1166,7 +1178,7 @@
             const firstInput = $('answers-form')?.querySelector('input');
             if (firstInput) firstInput.focus();
           }, 380);
-        }, 720);
+        }, 950);
       }
     };
     tick();

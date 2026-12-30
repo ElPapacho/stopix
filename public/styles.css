@@ -3001,6 +3001,22 @@ button.lobby-code-header:active {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 158, 11, 0.25);
 }
 
+.brand-watermark {
+  margin-top: auto;
+  padding: 18px 12px calc(14px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: rgba(148, 163, 184, 0.52);
+  user-select: none;
+}
+
+.brand-watermark strong {
+  color: rgba(226, 232, 240, 0.72);
+  font-weight: 700;
+}
+
+
 
 
 

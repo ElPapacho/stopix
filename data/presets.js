@@ -29,7 +29,6 @@ const DEFAULT_CATEGORIES = [
   'País',
   'Color',
   'Fruta o Verdura',
-  'Comida',
   'Objeto / Cosa'
 ];
 

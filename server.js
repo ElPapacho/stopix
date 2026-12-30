@@ -59,7 +59,11 @@ function defaultRules() {
     minToStop: 'all', // '0' = libre, 'half' = mitad, 'all' = todas
     roundTime: 60, // seconds, 0 = sin límite
     totalRounds: 5,
-    scoringMode: 'arcade', // 'classic' | 'arcade' | 'strict'
+    scoringMode: 'classic', // 'classic' | 'arcade' | 'strict' | 'custom'
+    ptsUnique: 10,
+    ptsDuplicate: 5,
+    ptsStopBonus: 0,
+    ptsEmpty: 0,
     validationMode: 'vote', // 'auto' | 'vote'
     excludedLetters: [...DEFAULT_EXCLUDED_LETTERS]
   };
@@ -143,7 +147,10 @@ function generateBotAnswers(letter, categories) {
 function computeScores(room) {
   const categories = room.rules.categories;
   const letter = room.currentLetter;
-  const mode = room.rules.scoringMode;
+  const ptsUnique = Number.isFinite(Number(room.rules.ptsUnique)) ? Number(room.rules.ptsUnique) : 10;
+  const ptsDuplicate = Number.isFinite(Number(room.rules.ptsDuplicate)) ? Number(room.rules.ptsDuplicate) : 5;
+  const ptsStopBonus = Number.isFinite(Number(room.rules.ptsStopBonus)) ? Number(room.rules.ptsStopBonus) : 0;
+  const ptsEmpty = Number.isFinite(Number(room.rules.ptsEmpty)) ? Number(room.rules.ptsEmpty) : 0;
   const roundScores = {};
 
   for (const p of room.players) {
@@ -151,7 +158,6 @@ function computeScores(room) {
   }
 
   for (const cat of categories) {
-    // Count valid normalized words for duplicate detection
     const wordCounts = {};
     const validByPlayer = {};
 
@@ -179,7 +185,7 @@ function computeScores(room) {
 
       if (!entry.raw) {
         status = 'empty';
-        if (mode === 'strict') pts = -2;
+        pts = ptsEmpty;
       } else if (!entry.isValid) {
         status = 'invalid';
         pts = 0;
@@ -188,10 +194,10 @@ function computeScores(room) {
         const count = wordCounts[norm] || 1;
         if (count > 1) {
           status = 'duplicate';
-          pts = mode === 'strict' ? 0 : 5;
+          pts = ptsDuplicate;
         } else {
           status = 'unique';
-          pts = mode === 'arcade' ? 15 : 10;
+          pts = ptsUnique;
         }
       }
 
@@ -200,10 +206,9 @@ function computeScores(room) {
     }
   }
 
-  // Arcade STOP bonus
-  if (mode === 'arcade' && room.stoppedBy && roundScores[room.stoppedBy]) {
-    roundScores[room.stoppedBy].stopBonus = 5;
-    roundScores[room.stoppedBy].total += 5;
+  if (ptsStopBonus !== 0 && room.stoppedBy && roundScores[room.stoppedBy]) {
+    roundScores[room.stoppedBy].stopBonus = ptsStopBonus;
+    roundScores[room.stoppedBy].total += ptsStopBonus;
   }
 
   for (const p of room.players) {

@@ -1952,3 +1952,43 @@ button.lobby-code-header:active {
   font-size: 0.85rem;
   opacity: 0.7;
 }
+
+/* Editable Custom Points Grid */
+.custom-pts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.custom-pts-item {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.custom-pts-item label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.custom-pts-item input[type="number"] {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 6px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: max(16px, 0.95rem);
+  font-weight: 800;
+  color: var(--amber);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+}

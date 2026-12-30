@@ -332,7 +332,11 @@
       minToStop: 'all',
       roundTime: 60,
       totalRounds: 5,
-      scoringMode: 'arcade',
+      scoringMode: 'classic',
+      ptsUnique: 10,
+      ptsDuplicate: 5,
+      ptsStopBonus: 0,
+      ptsEmpty: 0,
       validationMode: 'vote',
       excludedLetters: [...state.defaultExcludedLetters]
     };
@@ -701,14 +705,24 @@
       });
     });
 
+    const ptsU = $('pts-unique');
+    const ptsD = $('pts-duplicate');
+    const ptsS = $('pts-stop');
+    const ptsE = $('pts-empty');
+    if (ptsU) { ptsU.value = room.rules.ptsUnique ?? 10; ptsU.disabled = !host; }
+    if (ptsD) { ptsD.value = room.rules.ptsDuplicate ?? 5; ptsD.disabled = !host; }
+    if (ptsS) { ptsS.value = room.rules.ptsStopBonus ?? 0; ptsS.disabled = !host; }
+    if (ptsE) { ptsE.value = room.rules.ptsEmpty ?? 0; ptsE.disabled = !host; }
+
     const scoreDesc = $('scoring-mode-desc');
     if (scoreDesc) {
       const descMap = {
-        arcade: 'Única: 15 pts · Repetida: 5 pts · Quien grita STOP gana +5 pts extra.',
         classic: 'Como el Stop tradicional: Única 10 pts · Repetida 5 pts · Sin bono STOP.',
-        strict: 'Modo difícil: Única 10 pts · Repetida 0 pts · Casilla vacía resta -2 pts.'
+        arcade: 'Única: 15 pts · Repetida: 5 pts · Quien grita STOP gana +5 pts extra.',
+        strict: 'Modo difícil: Única 10 pts · Repetida 0 pts · Casilla vacía resta -2 pts.',
+        custom: `Personalizada: Única ${room.rules.ptsUnique ?? 10} · Repetida ${room.rules.ptsDuplicate ?? 5} · STOP +${room.rules.ptsStopBonus ?? 0} · Vacía ${room.rules.ptsEmpty ?? 0}.`
       };
-      scoreDesc.textContent = descMap[room.rules.scoringMode] || descMap.arcade;
+      scoreDesc.textContent = descMap[room.rules.scoringMode] || descMap.classic;
     }
 
     // Letters
@@ -1195,6 +1209,12 @@
     });
 
     // Tactile Rule Pills click handlers
+    const SCORING_PRESETS = {
+      classic: { ptsUnique: 10, ptsDuplicate: 5, ptsStopBonus: 0, ptsEmpty: 0 },
+      arcade: { ptsUnique: 15, ptsDuplicate: 5, ptsStopBonus: 5, ptsEmpty: 0 },
+      strict: { ptsUnique: 10, ptsDuplicate: 0, ptsStopBonus: 0, ptsEmpty: -2 }
+    };
+
     document.querySelectorAll('.segmented-pills').forEach((group) => {
       const key = group.dataset.ruleKey;
       group.querySelectorAll('.seg-pill').forEach((pill) => {
@@ -1203,8 +1223,27 @@
           const raw = pill.dataset.ruleVal;
           const val = key === 'roundTime' || key === 'totalRounds' ? parseInt(raw, 10) : raw;
           playSound('tick');
-          updateRules({ [key]: val });
+          if (key === 'scoringMode' && SCORING_PRESETS[val]) {
+            updateRules({ scoringMode: val, ...SCORING_PRESETS[val] });
+          } else {
+            updateRules({ [key]: val });
+          }
         });
+      });
+    });
+
+    // Editable custom point inputs
+    [
+      ['pts-unique', 'ptsUnique'],
+      ['pts-duplicate', 'ptsDuplicate'],
+      ['pts-stop', 'ptsStopBonus'],
+      ['pts-empty', 'ptsEmpty']
+    ].forEach(([elId, ruleKey]) => {
+      $(elId)?.addEventListener('change', (e) => {
+        if (!isHost()) return;
+        const num = parseInt(e.target.value, 10);
+        if (!Number.isFinite(num)) return;
+        updateRules({ scoringMode: 'custom', [ruleKey]: num });
       });
     });
 

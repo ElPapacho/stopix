@@ -225,13 +225,31 @@
           </div>
 
           <div class="rule-pill-group">
-            <label>Puntuación</label>
+            <label>Puntuación (elige un modo o edita los puntos)</label>
             <div class="segmented-pills" data-rule-key="scoringMode">
-              <button type="button" class="seg-pill" data-rule-val="arcade">⚡ Arcade (+5 STOP)</button>
               <button type="button" class="seg-pill" data-rule-val="classic">Clásica (10/5)</button>
+              <button type="button" class="seg-pill" data-rule-val="arcade">⚡ Arcade (+5 STOP)</button>
               <button type="button" class="seg-pill" data-rule-val="strict">Estricta (-2 vacía)</button>
             </div>
-            <p id="scoring-mode-desc" class="muted-text-sm" style="margin-top:6px;">Única: 15 pts · Repetida: 5 pts · Bono por gritar STOP: +5 pts</p>
+            <div class="custom-pts-grid">
+              <div class="custom-pts-item">
+                <label for="pts-unique">Única</label>
+                <input type="number" id="pts-unique" min="0" max="500" step="1" value="10" />
+              </div>
+              <div class="custom-pts-item">
+                <label for="pts-duplicate">Repetida</label>
+                <input type="number" id="pts-duplicate" min="0" max="500" step="1" value="5" />
+              </div>
+              <div class="custom-pts-item">
+                <label for="pts-stop">Bono STOP</label>
+                <input type="number" id="pts-stop" min="0" max="500" step="1" value="0" />
+              </div>
+              <div class="custom-pts-item">
+                <label for="pts-empty">Vacía</label>
+                <input type="number" id="pts-empty" min="-100" max="100" step="1" value="0" />
+              </div>
+            </div>
+            <p id="scoring-mode-desc" class="muted-text-sm" style="margin-top:6px;">Como el Stop tradicional: Única 10 pts · Repetida 5 pts · Sin bono STOP.</p>
           </div>
 
           <div class="rule-pill-group">

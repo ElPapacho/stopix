@@ -660,10 +660,12 @@
         playSound('tick');
         showPhaseBanner({
           theme: 'vote',
-          badge: '✓ TEMA VALIDADO',
-          highlight: (msg.completedCategory || '').toUpperCase(),
-          title: msg.isLast ? 'Calculando puntajes…' : `Siguiente: ${msg.nextCategory}`,
-          sub: msg.isLast ? 'Preparando ranking de la ronda' : 'Prepárate para validar',
+          badge: msg.isLast ? '✓ FIN DE VOTACIÓN' : 'SIGUIENTE TEMA',
+          highlight: msg.isLast
+            ? 'CALCULANDO PUNTAJES'
+            : (msg.nextCategory || '').toUpperCase(),
+          title: `✓ ${msg.completedCategory || ''} validado`,
+          sub: msg.isLast ? 'Preparando ranking de la ronda…' : 'Prepárate para validar',
           durationMs: 1150
         });
         break;
@@ -1401,6 +1403,9 @@
         card.className = 'vote-pill-card';
         card.style.animationDelay = `${i * 45}ms`;
 
+        const pillWrap = document.createElement('div');
+        pillWrap.className = 'vote-pill-wrap';
+
         const pillBtn = document.createElement('button');
         pillBtn.type = 'button';
         pillBtn.className = `vote-word-pill ${isValid ? 'valid' : 'invalid'}${iAmReady ? ' locked' : ''}`;
@@ -1411,6 +1416,15 @@
           playSound('tick');
           sendWS({ type: 'toggle_vote', targetIds: grp.playerIds, category: currentCat });
         });
+        pillWrap.appendChild(pillBtn);
+
+        if (grp.playerIds.length > 1) {
+          const dupBadge = document.createElement('span');
+          dupBadge.className = 'vote-dup-badge';
+          dupBadge.textContent = `×${grp.playerIds.length}`;
+          dupBadge.title = `${grp.playerIds.length} jugadores escribieron esta respuesta`;
+          pillWrap.appendChild(dupBadge);
+        }
 
         const statusRow = document.createElement('div');
         statusRow.className = 'vote-status-row';
@@ -1443,7 +1457,7 @@
           statusRow.appendChild(repBtn);
         }
 
-        card.appendChild(pillBtn);
+        card.appendChild(pillWrap);
         card.appendChild(statusRow);
         grid.appendChild(card);
       });
@@ -1508,6 +1522,8 @@
       roundRanked.forEach((p, idx) => {
         const rs = (room.roundScores && room.roundScores[p.id]) || { total: 0 };
         const pos = idx + 1;
+        const gainVal = Number(rs.total || 0);
+        const gainText = gainVal > 0 ? `+${gainVal} ronda` : `${gainVal} ronda`;
         const li = document.createElement('li');
         li.className = `ranking-row${pos <= 3 ? ` rank-${pos}` : ''}`;
         li.style.animationDelay = `${idx * 45}ms`;
@@ -1517,10 +1533,13 @@
             <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
             <div class="ranking-player-info">
               <span class="ranking-player-name">${escapeHtml(p.name)}</span>
-              <span class="ranking-player-sub">Total partida: ${p.score} pts</span>
+              <span class="ranking-player-sub">Ronda ${room.currentRound}</span>
             </div>
           </div>
-          <span class="score-star-pill">⭐ ${rs.total}</span>
+          <div class="ranking-scores-col">
+            <span class="round-gain-pill${gainVal <= 0 ? ' zero' : ''}" style="animation-delay:${180 + idx * 90}ms">${gainText}</span>
+            <span class="ranking-total-pill" title="Total acumulado en la partida">⭐ ${p.score}</span>
+          </div>
         `;
         rankList.appendChild(li);
       });

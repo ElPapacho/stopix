@@ -339,8 +339,7 @@ select:focus-visible {
   font-family: var(--font-display);
   font-size: max(16px, 1.1rem);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   background: var(--bg-surface);
   color: var(--text-primary);
   border: 2px solid var(--border-strong);
@@ -2967,8 +2966,7 @@ button.lobby-code-header:active {
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 4.4vw, 1.4rem);
   font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.03em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2982,11 +2980,88 @@ button.lobby-code-header:active {
   box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
 }
 
+.vote-pill-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.vote-dup-badge {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #1F1300;
+  border: 2px solid #0B0F17;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+  pointer-events: none;
+  z-index: 2;
+}
+
 .vote-status-row {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+/* Round Ranking: Highlight Total Match Score + Animated Round Points Pill */
+.ranking-scores-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.round-gain-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #34D399;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  animation: gainPop 0.55s cubic-bezier(0.18, 1.5, 0.35, 1) both;
+}
+
+.round-gain-pill.zero {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: var(--text-muted);
+}
+
+@keyframes gainPop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.7); }
+  65% { opacity: 1; transform: translateY(-3px) scale(1.12); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ranking-total-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.14));
+  border: 1.5px solid var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #FCD34D;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
 }
 
 .toast {
@@ -3015,6 +3090,7 @@ button.lobby-code-header:active {
   color: rgba(226, 232, 240, 0.72);
   font-weight: 700;
 }
+
 
 
 

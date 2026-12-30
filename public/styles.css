@@ -2954,5 +2954,53 @@ button.lobby-code-header:active {
   font-size: clamp(0.95rem, 3.6vw, 1.15rem);
 }
 
+.phase-banner-highlight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid var(--amber);
+  color: #FCD34D;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 4.4vw, 1.4rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
+}
+
+.phase-banner-card.banner-vote .phase-banner-highlight {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #34D399;
+  color: #6EE7B7;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+}
+
+.vote-status-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.toast {
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+  border: 1.5px solid var(--amber);
+  color: #F8FAFC;
+  padding: 12px 20px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 158, 11, 0.25);
+}
+
+
 
 

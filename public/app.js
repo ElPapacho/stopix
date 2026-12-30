@@ -49,11 +49,12 @@
   }
 
   let phaseBannerTimer = null;
-  function showPhaseBanner({ theme = 'stop', badge = '¡STOP!', title = '', sub = '', avatarId = null, avatarVariant = 'base', durationMs = 2400 }) {
+  function showPhaseBanner({ theme = 'stop', badge = '¡STOP!', highlight = '', title = '', sub = '', avatarId = null, avatarVariant = 'base', durationMs = 2400 }) {
     const overlay = $('phase-banner-overlay');
     const card = $('phase-banner-card');
     const badgeEl = $('phase-banner-badge');
     const avatarEl = $('phase-banner-avatar');
+    const highlightEl = $('phase-banner-highlight');
     const titleEl = $('phase-banner-title');
     const subEl = $('phase-banner-sub');
     if (!overlay || !card) return;
@@ -70,7 +71,19 @@
     card.style.animation = '';
 
     if (badgeEl) badgeEl.textContent = badge;
-    if (titleEl) titleEl.textContent = title;
+    if (highlightEl) {
+      if (highlight) {
+        highlightEl.textContent = highlight;
+        highlightEl.classList.remove('hidden');
+      } else {
+        highlightEl.textContent = '';
+        highlightEl.classList.add('hidden');
+      }
+    }
+    if (titleEl) {
+      titleEl.textContent = title;
+      titleEl.classList.toggle('hidden', !title);
+    }
     if (subEl) subEl.textContent = sub;
 
     if (avatarEl) {
@@ -571,6 +584,7 @@
         break;
 
       case 'room_updated':
+        syncViewWithRoomPhase();
         if (state.room.phase === 'lobby') {
           renderLobby();
         } else if (state.room.phase === 'voting') {
@@ -594,12 +608,14 @@
         hideLoading();
         hidePhaseBanner();
         state.answers = {};
+        state.lastRenderedRound = state.room.currentRound;
         renderPlayScreen();
         showView('play');
         runLetterReveal(state.room.currentLetter, state.room.currentRound);
         break;
 
       case 'timer_tick':
+        syncViewWithRoomPhase();
         updateTimerDisplay(state.room.timeLeft, state.room.rules.roundTime);
         break;
 
@@ -615,7 +631,8 @@
         showPhaseBanner({
           theme: 'stop',
           badge: '✋ ¡STOP!',
-          title: `${stopperName} gritó STOP`,
+          highlight: stopperName,
+          title: '¡DETUVO LA RONDA!',
           sub: 'Preparando validación de respuestas…',
           avatarId: msg.avatarId || stopper?.avatarId || 'kairo',
           avatarVariant: msg.avatarVariant || stopper?.avatarVariant || 'base',
@@ -632,6 +649,7 @@
         showPhaseBanner({
           theme: 'time',
           badge: '⏱ ¡TIEMPO!',
+          highlight: 'RONDA FINALIZADA',
           title: 'Se acabó el tiempo',
           sub: 'Pasando a validar las respuestas…',
           durationMs: 2200
@@ -643,11 +661,10 @@
         showPhaseBanner({
           theme: 'vote',
           badge: '✓ TEMA VALIDADO',
-          title: (msg.completedCategory || '').toUpperCase(),
-          sub: msg.isLast
-            ? 'Calculando puntajes de la ronda…'
-            : `Siguiente tema: ${msg.nextCategory}`,
-          durationMs: 1800
+          highlight: (msg.completedCategory || '').toUpperCase(),
+          title: msg.isLast ? 'Calculando puntajes…' : `Siguiente: ${msg.nextCategory}`,
+          sub: msg.isLast ? 'Preparando ranking de la ronda' : 'Prepárate para validar',
+          durationMs: 1150
         });
         break;
 
@@ -663,19 +680,22 @@
         hidePhaseBanner();
         playSound('tick');
         renderVoting(true);
+        showView('voting');
         break;
 
       case 'voting_tick':
+        syncViewWithRoomPhase();
         updateVotingTimer(state.room.votingTimeLeft, state.room.votingDuration || 15);
         break;
 
       case 'results_tick':
+        syncViewWithRoomPhase();
         updateResultsTimer(state.room.resultsTimeLeft, state.room.resultsDuration || 12);
         break;
 
       case 'player_reported':
         if (state.room.phase === 'voting') renderVoting(false);
-        showToast(`🚩 ${msg.targetName} recibió un reporte (${msg.count}/${msg.threshold})`);
+        showToast(`🚩 Reporte registrado (${msg.count}/${msg.threshold})`);
         break;
 
       case 'player_kicked':
@@ -712,6 +732,45 @@
         renderGameOver();
         showView('gameover');
         break;
+    }
+  }
+
+  function syncViewWithRoomPhase() {
+    const room = state.room;
+    if (!room) return;
+    const phase = room.phase;
+    if (phase === 'playing') {
+      const notOnPlay = !views.play?.classList.contains('active');
+      const roundChanged = state.lastRenderedRound !== room.currentRound;
+      if (notOnPlay || roundChanged) {
+        hidePhaseBanner();
+        closeModal('modal-play-drawer');
+        if (roundChanged) {
+          state.answers = {};
+          state.lastRenderedRound = room.currentRound;
+        }
+        renderPlayScreen();
+        showView('play');
+      }
+    } else if (phase === 'voting' && !views.voting?.classList.contains('active')) {
+      hidePhaseBanner();
+      closeModal('modal-play-drawer');
+      renderVoting(false);
+      showView('voting');
+    } else if (phase === 'results' && !views.results?.classList.contains('active')) {
+      hidePhaseBanner();
+      closeModal('modal-play-drawer');
+      renderResults();
+      showView('results');
+    } else if (phase === 'gameover' && !views.gameover?.classList.contains('active')) {
+      hidePhaseBanner();
+      closeModal('modal-play-drawer');
+      renderGameOver();
+      showView('gameover');
+    } else if (phase === 'lobby' && !views.lobby?.classList.contains('active')) {
+      hidePhaseBanner();
+      renderLobby();
+      showView('lobby');
     }
   }
 
@@ -1294,6 +1353,7 @@
     const readyIds = room.votingReadyIds || [];
     const iAmReady = readyIds.includes(state.playerId);
     const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
+    const reportsEnabled = connectedHumans >= 4;
     const myBallot = (room.playerVotes && room.playerVotes[state.playerId]) || {};
     const reports = room.reports || {};
     const threshold = room.reportThreshold || 2;
@@ -1301,18 +1361,25 @@
     const grid = $('vote-pills-grid');
     grid.innerHTML = '';
 
-    const entries = room.players
-      .map((p) => ({
-        player: p,
-        word: ((room.roundAnswers && room.roundAnswers[p.id] && room.roundAnswers[p.id][currentCat]) || '').trim()
-      }))
-      .filter((e) => e.word.length > 0);
+    // Group identical answers (case/accent insensitive) so repeated words only appear ONCE and stay 100% anonymous
+    const groupMap = new Map();
+    room.players.forEach((p) => {
+      const word = ((room.roundAnswers && room.roundAnswers[p.id] && room.roundAnswers[p.id][currentCat]) || '').trim();
+      if (!word) return;
+      const norm = normalizeText(word);
+      if (!groupMap.has(norm)) {
+        groupMap.set(norm, { displayWord: word, playerIds: [] });
+      }
+      groupMap.get(norm).playerIds.push(p.id);
+    });
+    const groups = Array.from(groupMap.values());
 
-    if (entries.length === 0) {
+    if (groups.length === 0) {
       grid.innerHTML = '<p class="muted-text">Nadie escribió en este tema…</p>';
     } else {
-      entries.forEach(({ player: p, word }, i) => {
-        const key = `${p.id}::${currentCat}`;
+      groups.forEach((grp, i) => {
+        const firstId = grp.playerIds[0];
+        const key = `${firstId}::${currentCat}`;
         const isValid =
           typeof myBallot[key] === 'boolean'
             ? myBallot[key]
@@ -1325,46 +1392,47 @@
         const pillBtn = document.createElement('button');
         pillBtn.type = 'button';
         pillBtn.className = `vote-word-pill ${isValid ? 'valid' : 'invalid'}${iAmReady ? ' locked' : ''}`;
-        pillBtn.textContent = word;
+        pillBtn.textContent = grp.displayWord;
         pillBtn.disabled = iAmReady;
         pillBtn.addEventListener('click', () => {
           if (iAmReady) return;
           playSound('tick');
-          sendWS({ type: 'toggle_vote', targetId: p.id, category: currentCat });
+          sendWS({ type: 'toggle_vote', targetIds: grp.playerIds, category: currentCat });
         });
+
+        const statusRow = document.createElement('div');
+        statusRow.className = 'vote-status-row';
 
         const statusTag = document.createElement('span');
         statusTag.className = `vote-status-tag ${isValid ? 'valid' : 'invalid'}${iAmReady ? ' locked' : ''}`;
         statusTag.textContent = isValid ? '¡VALIDADO!' : '¡INVÁLIDO!';
+        statusRow.appendChild(statusTag);
 
-        const authorRow = document.createElement('div');
-        authorRow.className = 'vote-author-row';
-        authorRow.innerHTML = `${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')}<span class="vote-author-name">${escapeHtml(p.name)}</span>`;
-
-        if (p.id !== state.playerId) {
-          const targetReports = reports[p.id] || [];
-          const alreadyReported = targetReports.includes(state.playerId);
+        // Anonymous report button ONLY when 4+ human players are in the room
+        const otherAuthorIds = grp.playerIds.filter((id) => id !== state.playerId);
+        if (reportsEnabled && otherAuthorIds.length > 0) {
+          const alreadyReported = otherAuthorIds.every((id) => (reports[id] || []).includes(state.playerId));
+          const maxCount = Math.max(0, ...otherAuthorIds.map((id) => (reports[id] || []).length));
           const repBtn = document.createElement('button');
           repBtn.type = 'button';
           repBtn.className = `vote-report-btn${alreadyReported ? ' reported' : ''}`;
           repBtn.disabled = alreadyReported;
-          repBtn.setAttribute('aria-label', `Reportar a ${p.name}`);
+          repBtn.setAttribute('aria-label', 'Reportar respuesta inapropiada');
           repBtn.title = alreadyReported
-            ? 'Ya reportaste a este jugador'
-            : `Reportar a ${p.name} (${targetReports.length}/${threshold} para expulsar)`;
-          repBtn.textContent = targetReports.length > 0 ? `🚩 ${targetReports.length}/${threshold}` : '🚩';
+            ? 'Ya reportaste esta respuesta'
+            : `Reportar respuesta inapropiada (${maxCount}/${threshold})`;
+          repBtn.textContent = maxCount > 0 ? `🚩 ${maxCount}/${threshold}` : '🚩';
           repBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             if (alreadyReported) return;
             playSound('stop');
-            sendWS({ type: 'report_player', targetId: p.id });
+            sendWS({ type: 'report_player', targetIds: otherAuthorIds });
           });
-          authorRow.appendChild(repBtn);
+          statusRow.appendChild(repBtn);
         }
 
         card.appendChild(pillBtn);
-        card.appendChild(statusTag);
-        card.appendChild(authorRow);
+        card.appendChild(statusRow);
         grid.appendChild(card);
       });
     }
@@ -1382,7 +1450,9 @@
     if (hintEl) {
       hintEl.textContent = iAmReady
         ? 'Voto enviado. Esperando a los demás jugadores…'
-        : 'Toca una respuesta para invalidarla · 🚩 para reportar';
+        : reportsEnabled
+          ? 'Toca una respuesta para invalidarla · 🚩 para reportar'
+          : 'Toca una respuesta para marcarla válida o inválida';
     }
 
     updateVotingTimer(room.votingTimeLeft, room.votingDuration || 15);

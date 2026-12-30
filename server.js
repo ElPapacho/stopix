@@ -76,8 +76,8 @@ const RESULTS_SECONDS = 12;
 
 function getReportThreshold(room) {
   const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
-  if (connectedHumans <= 1) return 99;
-  return Math.max(1, Math.ceil((connectedHumans - 1) * 0.66));
+  if (connectedHumans < 4) return 99;
+  return Math.max(2, Math.ceil((connectedHumans - 1) * 0.66));
 }
 
 function serializeReports(room) {
@@ -372,7 +372,7 @@ function resolveCurrentVotingCategory(room) {
     } else {
       startVotingCategory(room, nextIdx, false);
     }
-  }, 1600);
+  }, 1000);
 }
 
 function startVotingCategory(room, catIdx, isFirst) {
@@ -922,15 +922,27 @@ wss.on('connection', (ws) => {
       if (room.votingReady && room.votingReady.has(currentPlayerId)) return;
       const currentCat = room.rules.categories[room.votingIndex];
       if (!currentCat || msg.category !== currentCat) return;
-      const key = `${msg.targetId}::${currentCat}`;
+      const targetIds = Array.isArray(msg.targetIds) && msg.targetIds.length
+        ? msg.targetIds
+        : msg.targetId
+          ? [msg.targetId]
+          : [];
+      if (!targetIds.length) return;
+
       room.playerVotes = room.playerVotes || {};
       if (!room.playerVotes[currentPlayerId]) room.playerVotes[currentPlayerId] = {};
-      const raw = (room.roundAnswers[msg.targetId] && room.roundAnswers[msg.targetId][currentCat]) || '';
+
+      const firstKey = `${targetIds[0]}::${currentCat}`;
+      const firstRaw = (room.roundAnswers[targetIds[0]] && room.roundAnswers[targetIds[0]][currentCat]) || '';
       const prev =
-        typeof room.playerVotes[currentPlayerId][key] === 'boolean'
-          ? room.playerVotes[currentPlayerId][key]
-          : startsWithLetter(raw, room.currentLetter);
-      room.playerVotes[currentPlayerId][key] = !prev;
+        typeof room.playerVotes[currentPlayerId][firstKey] === 'boolean'
+          ? room.playerVotes[currentPlayerId][firstKey]
+          : startsWithLetter(firstRaw, room.currentLetter);
+      const nextVal = !prev;
+
+      for (const tid of targetIds) {
+        room.playerVotes[currentPlayerId][`${tid}::${currentCat}`] = nextVal;
+      }
       broadcastRoom(room, 'room_updated');
       return;
     }
@@ -943,43 +955,55 @@ wss.on('connection', (ws) => {
       return;
     }
 
-    if (type === 'report_player' && msg.targetId && msg.targetId !== currentPlayerId) {
-      const target = room.players.find((p) => p.id === msg.targetId);
-      if (!target) return;
-      room.reports = room.reports || {};
-      if (!room.reports[target.id]) room.reports[target.id] = new Set();
-      room.reports[target.id].add(currentPlayerId);
+    if (type === 'report_player') {
+      const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
+      if (connectedHumans < 4) return;
+      const rawTargets = Array.isArray(msg.targetIds) && msg.targetIds.length
+        ? msg.targetIds
+        : msg.targetId
+          ? [msg.targetId]
+          : [];
+      const validTargets = rawTargets.filter((tid) => tid && tid !== currentPlayerId);
+      if (!validTargets.length) return;
 
+      room.reports = room.reports || {};
       const threshold = getReportThreshold(room);
-      if (room.reports[target.id].size >= threshold) {
-        const kickedName = target.name;
-        if (!target.isBot && target.ws && target.ws.readyState === 1) {
-          target.ws.send(
-            JSON.stringify({
-              type: 'kicked',
-              message: 'Fuiste expulsado de la sala por reportes de los jugadores.'
-            })
-          );
-          target.ws.close();
+
+      for (const tid of validTargets) {
+        const target = room.players.find((p) => p.id === tid);
+        if (!target) continue;
+        if (!room.reports[target.id]) room.reports[target.id] = new Set();
+        room.reports[target.id].add(currentPlayerId);
+
+        if (room.reports[target.id].size >= threshold) {
+          const kickedName = target.name;
+          if (!target.isBot && target.ws && target.ws.readyState === 1) {
+            target.ws.send(
+              JSON.stringify({
+                type: 'kicked',
+                message: 'Fuiste expulsado de la sala por reportes de los jugadores.'
+              })
+            );
+            target.ws.close();
+          }
+          room.players = room.players.filter((p) => p.id !== target.id);
+          delete room.reports[target.id];
+          if (room.votingReady) room.votingReady.delete(target.id);
+          if (room.hostId === target.id) {
+            const nextHost = room.players.find((p) => !p.isBot && p.connected);
+            if (nextHost) room.hostId = nextHost.id;
+          }
+          broadcastRoom(room, 'player_kicked', { kickedName, targetId: target.id });
+          if (room.phase === 'voting') {
+            checkAllHumansValidated(room);
+          }
+        } else {
+          broadcastRoom(room, 'player_reported', {
+            targetId: target.id,
+            count: room.reports[target.id].size,
+            threshold
+          });
         }
-        room.players = room.players.filter((p) => p.id !== target.id);
-        delete room.reports[target.id];
-        if (room.votingReady) room.votingReady.delete(target.id);
-        if (room.hostId === target.id) {
-          const nextHost = room.players.find((p) => !p.isBot && p.connected);
-          if (nextHost) room.hostId = nextHost.id;
-        }
-        broadcastRoom(room, 'player_kicked', { kickedName, targetId: target.id });
-        if (room.phase === 'voting') {
-          checkAllHumansValidated(room);
-        }
-      } else {
-        broadcastRoom(room, 'player_reported', {
-          targetId: target.id,
-          targetName: target.name,
-          count: room.reports[target.id].size,
-          threshold
-        });
       }
       return;
     }

@@ -430,7 +430,88 @@
   const PROFILE_KEY = 'stopix_profile_v1';
   const SESSION_KEY = 'stopix_session_v1';
   let currentTheme = 'dark';
+  let currentLang = 'es';
   let deferredInstallPrompt = null;
+
+  function getI18nPack() {
+    return window.STOPIX_I18N || { LANGUAGES: [{ code: 'es', flag: '🇪🇸', name: 'Español', dir: 'ltr' }], UI: { es: {} }, CATS: {} };
+  }
+
+  function detectDefaultLang() {
+    const pack = getI18nPack();
+    const nav = (navigator.language || 'es').toLowerCase().split('-')[0];
+    return pack.LANGUAGES.some((l) => l.code === nav) ? nav : 'es';
+  }
+
+  function t(key, fallback = '') {
+    const pack = getI18nPack();
+    return (pack.UI[currentLang] && pack.UI[currentLang][key])
+      || (pack.UI.es && pack.UI.es[key])
+      || fallback
+      || key;
+  }
+
+  function tCat(catName) {
+    if (!catName || currentLang === 'es') return catName;
+    const pack = getI18nPack();
+    const map = pack.CATS && pack.CATS[currentLang];
+    return (map && map[catName]) || catName;
+  }
+
+  function renderLanguageGrid() {
+    const grid = $('language-grid');
+    if (!grid) return;
+    const pack = getI18nPack();
+    grid.innerHTML = '';
+    pack.LANGUAGES.forEach((lang) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `lang-option-btn ${lang.code === currentLang ? 'active' : ''}`;
+      btn.innerHTML = `<span class="lang-option-flag">${lang.flag}</span><span class="lang-option-name">${escapeHtml(lang.name)}</span>`;
+      btn.addEventListener('click', () => {
+        playSound('tick');
+        applyLanguage(lang.code);
+        saveProfile();
+        closeModal('modal-language');
+        showToast(`${lang.flag} ${lang.name}`);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function applyLanguage(langCode) {
+    const pack = getI18nPack();
+    const meta = pack.LANGUAGES.find((l) => l.code === langCode) || pack.LANGUAGES[0];
+    currentLang = meta.code;
+    document.documentElement.lang = meta.code;
+    document.documentElement.dir = meta.dir || 'ltr';
+
+    const langBtn = $('btn-lang-toggle');
+    if (langBtn) {
+      langBtn.textContent = meta.flag;
+      langBtn.title = `${meta.name} — Idioma / Language`;
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.dataset.i18n;
+      const val = t(key, el.textContent);
+      if (val) el.textContent = val;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.dataset.i18nPlaceholder;
+      const val = t(key, el.getAttribute('placeholder') || '');
+      if (val) el.setAttribute('placeholder', val);
+    });
+
+    // Re-render dynamic views so translated categories and rules reflect immediately
+    if (state.room) {
+      if (state.room.phase === 'lobby') renderLobby();
+      else if (state.room.phase === 'playing') renderPlayScreen();
+      else if (state.room.phase === 'voting') renderVoting(false);
+      else if (state.room.phase === 'results') renderResults();
+    }
+    renderLanguageGrid();
+  }
 
   function applyTheme(theme) {
     currentTheme = theme === 'light' ? 'light' : 'dark';
@@ -459,7 +540,8 @@
           selectedPack: state.selectedPack,
           soundEnabled,
           soundVolume,
-          theme: currentTheme
+          theme: currentTheme,
+          lang: currentLang
         })
       );
     } catch {
@@ -473,6 +555,7 @@
       if (!raw) {
         applyTheme('dark');
         applySoundVolume(80);
+        applyLanguage(detectDefaultLang());
         return;
       }
       const saved = JSON.parse(raw);
@@ -497,9 +580,11 @@
         applySoundVolume(80);
       }
       applyTheme(saved.theme || 'dark');
+      applyLanguage(saved.lang || detectDefaultLang());
     } catch {
       applyTheme('dark');
       applySoundVolume(80);
+      applyLanguage('es');
     }
   }
 
@@ -559,7 +644,7 @@
 
   function createDefaultRules() {
     return {
-      categories: state.defaultCategories.length ? [...state.defaultCategories] : ['Nombre', 'Apellido', 'Animal', 'País', 'Color', 'Fruta o Verdura', 'Objeto / Cosa'],
+      categories: state.defaultCategories.length ? [...state.defaultCategories] : ['Nombre', 'Apellido', 'Animal', 'Ciudad o País', 'Color', 'Fruta o Verdura', 'Objeto / Cosa'],
       minToStop: 'all',
       roundTime: 60,
       totalRounds: 5,
@@ -819,8 +904,8 @@
           badge: msg.isLast ? '✓ FIN DE VOTACIÓN' : 'SIGUIENTE TEMA',
           highlight: msg.isLast
             ? 'CALCULANDO PUNTAJES'
-            : (msg.nextCategory || '').toUpperCase(),
-          title: `✓ ${msg.completedCategory || ''} validado`,
+            : tCat(msg.nextCategory || '').toUpperCase(),
+          title: `✓ ${tCat(msg.completedCategory || '')} validado`,
           sub: msg.isLast ? 'Preparando ranking de la ronda…' : 'Prepárate para validar',
           durationMs: 1150
         });
@@ -1096,7 +1181,7 @@
     $('btn-add-bot')?.classList.toggle('hidden', !host);
     $('btn-start-game').classList.toggle('hidden', !host);
     $('cat-add-controls').classList.toggle('hidden', !host);
-    $('rules-lock-hint').textContent = host ? 'Toca para activar' : 'Solo el anfitrión edita';
+    $('rules-lock-hint').textContent = host ? t('tap_to_toggle', 'Toca para activar') : t('host_only_edits', 'Solo el anfitrión edita');
 
     // Players (Arcade Cards)
     $('player-count').textContent = room.players.length;
@@ -1140,7 +1225,7 @@
       btn.type = 'button';
       btn.disabled = !host;
       btn.className = `topic-pill ${isActive ? 'active' : ''}`;
-      btn.innerHTML = `<span>${escapeHtml(topic)}</span><span class="topic-pill-check">${isActive ? '✓' : '+'}</span>`;
+      btn.innerHTML = `<span>${escapeHtml(tCat(topic))}</span><span class="topic-pill-check">${isActive ? '✓' : '+'}</span>`;
       btn.addEventListener('click', () => {
         if (!host) return;
         let next;
@@ -1246,7 +1331,7 @@
       card.className = 'answer-card';
       const inputId = `ans-input-${idx}`;
       card.innerHTML = `
-        <label for="${inputId}">${escapeHtml(cat)}</label>
+        <label for="${inputId}">${escapeHtml(tCat(cat))}</label>
         <input type="text" id="${inputId}" placeholder="${room.currentLetter}…" value="${escapeHtml(state.answers[cat] || '')}" />
       `;
       const input = card.querySelector('input');
@@ -1523,7 +1608,7 @@
     if ($('vote-players-badge')) {
       $('vote-players-badge').textContent = room.players.length;
     }
-    $('vote-category-title').textContent = currentCat.toUpperCase();
+    $('vote-category-title').textContent = tCat(currentCat).toUpperCase();
     $('vote-progress-sub').textContent = `VALIDA LAS RESPUESTAS ${idx + 1}/${cats.length}`;
 
     if (animateStep && $('vote-stage')) {
@@ -1722,7 +1807,7 @@
     const wrap = $('results-table-wrap');
     if (wrap) {
       let html = '<table class="score-table"><thead><tr><th>Jugador</th>';
-      room.rules.categories.forEach((c) => (html += `<th>${escapeHtml(c)}</th>`));
+      room.rules.categories.forEach((c) => (html += `<th>${escapeHtml(tCat(c))}</th>`));
       html += '<th>Ronda</th></tr></thead><tbody>';
 
       roundRanked.forEach((p) => {
@@ -2035,6 +2120,11 @@
     });
 
     // Home navigation
+    $('btn-lang-toggle')?.addEventListener('click', () => {
+      playSound('tick');
+      renderLanguageGrid();
+      openModal('modal-language');
+    });
     $('btn-open-info')?.addEventListener('click', () => openModal('modal-info'));
     $('btn-open-avatar-modal')?.addEventListener('click', () => {
       renderAvatarPicker();
@@ -2108,7 +2198,9 @@
       }
       if (createHex) createHex.textContent = createAsPublic ? '🌐' : '🔒';
       if (createLabel) {
-        createLabel.textContent = createAsPublic ? 'CREAR SALA PÚBLICA' : 'CREAR SALA PRIVADA';
+        createLabel.textContent = createAsPublic
+          ? t('btn_create_public', 'CREAR SALA PÚBLICA')
+          : t('btn_create_private', 'CREAR SALA PRIVADA');
       }
     };
 

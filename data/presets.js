@@ -3,6 +3,7 @@ const SUGGESTED_CATEGORIES = [
   'Nombre',
   'Apellido',
   'Animal',
+  'Ciudad o País',
   'País',
   'Ciudad',
   'Color',
@@ -26,7 +27,7 @@ const DEFAULT_CATEGORIES = [
   'Nombre',
   'Apellido',
   'Animal',
-  'País',
+  'Ciudad o País',
   'Color',
   'Fruta o Verdura',
   'Objeto / Cosa'

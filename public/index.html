@@ -68,6 +68,7 @@
             <p class="stopix-tagline">BASTA · STOP · TUTTI FRUTTI</p>
           </div>
           <div class="home-topbar-side home-topbar-side-right">
+            <button id="btn-lang-toggle" class="hex-btn" type="button" aria-label="Cambiar idioma" title="Idioma / Language">🌐</button>
             <button id="btn-open-info" class="hex-btn" type="button" aria-label="Reglas e información" title="Cómo jugar">ℹ️</button>
           </div>
         </header>
@@ -84,31 +85,31 @@
         <!-- Centered Name Input -->
         <div class="home-name-box">
           <label for="player-name" class="sr-only">Nombre o Apodo</label>
-          <input type="text" id="player-name" class="home-name-input" maxlength="18" placeholder="Tu apodo..." value="Jugador 1" autocomplete="off" />
+          <input type="text" id="player-name" class="home-name-input" maxlength="18" placeholder="Tu apodo..." data-i18n-placeholder="nickname_placeholder" value="Jugador 1" autocomplete="off" />
         </div>
 
         <!-- Direct Join-by-Code Bar (works for Public & Private rooms) -->
         <div class="home-code-bar">
           <label for="join-code-input" class="sr-only">Código de sala</label>
-          <input type="text" id="join-code-input" class="home-code-input" maxlength="5" placeholder="CÓDIGO DE SALA" autocomplete="off" />
-          <button id="btn-join-online" class="btn btn-emerald home-code-btn" type="button">Entrar →</button>
+          <input type="text" id="join-code-input" class="home-code-input" maxlength="5" placeholder="CÓDIGO DE SALA" data-i18n-placeholder="room_code_placeholder" autocomplete="off" />
+          <button id="btn-join-online" class="btn btn-emerald home-code-btn" type="button" data-i18n="btn_enter">Entrar →</button>
         </div>
 
         <!-- Giant Tactile Arcade Action Buttons -->
         <div class="home-arcade-actions">
           <button id="btn-open-public" class="arcade-cta arcade-cta-amber" type="button">
             <span class="cta-hex">🎮</span>
-            <span class="cta-label">JUGAR</span>
+            <span class="cta-label" data-i18n="btn_play">JUGAR</span>
           </button>
 
           <button id="btn-open-offline" class="arcade-cta arcade-cta-dark" type="button">
             <span class="cta-hex">📡</span>
-            <span class="cta-label">JUGAR OFFLINE · SIN WI-FI</span>
+            <span class="cta-label" data-i18n="btn_offline">JUGAR OFFLINE · SIN WI-FI</span>
           </button>
 
           <button id="btn-install-app" class="arcade-cta arcade-cta-cyan" type="button">
             <span class="cta-hex">📲</span>
-            <span class="cta-label" id="install-app-label">DESCARGAR APP (WEB)</span>
+            <span class="cta-label" id="install-app-label" data-i18n="btn_install">DESCARGAR APP (WEB)</span>
           </button>
         </div>
       </div>
@@ -118,38 +119,38 @@
     <main id="view-rooms" class="view">
       <div class="sub-topbar">
         <button id="btn-rooms-back" class="hex-btn" type="button" aria-label="Volver">←</button>
-        <h2 class="sub-title">Jugar · Salas</h2>
+        <h2 class="sub-title" data-i18n="rooms_title">Jugar · Salas</h2>
         <button id="btn-refresh-rooms" class="hex-btn" type="button" aria-label="Actualizar salas">↻</button>
       </div>
 
       <div class="panel rooms-hero-bar">
         <div class="create-visibility-wrap">
-          <span class="create-vis-label">Tipo de sala al crear:</span>
+          <span class="create-vis-label" data-i18n="room_type_label">Tipo de sala al crear:</span>
           <div class="visibility-toggle-bar" role="radiogroup" aria-label="Tipo de sala">
             <button type="button" class="vis-option active" id="vis-opt-public" data-vis="public" aria-checked="true">
-              <span>🌐 Pública</span>
-              <small>Visible para todos</small>
+              <span data-i18n="vis_public">🌐 Pública</span>
+              <small data-i18n="vis_public_sub">Visible para todos</small>
             </button>
             <button type="button" class="vis-option" id="vis-opt-private" data-vis="private" aria-checked="false">
-              <span>🔒 Privada</span>
-              <small>Solo con código</small>
+              <span data-i18n="vis_private">🔒 Privada</span>
+              <small data-i18n="vis_private_sub">Solo con código</small>
             </button>
           </div>
         </div>
 
         <button id="btn-create-online" class="arcade-cta arcade-cta-amber" type="button">
           <span class="cta-hex" id="create-cta-hex">🌐</span>
-          <span class="cta-label" id="create-cta-label">CREAR SALA PÚBLICA</span>
+          <span class="cta-label" id="create-cta-label" data-i18n="btn_create_public">CREAR SALA PÚBLICA</span>
         </button>
       </div>
 
       <div class="panel">
         <div class="panel-header">
-          <h3>Salas públicas abiertas</h3>
-          <span class="live-status-pill" id="live-rooms-badge">● En vivo</span>
+          <h3 data-i18n="open_rooms_title">Salas públicas abiertas</h3>
+          <span class="live-status-pill" id="live-rooms-badge" data-i18n="live_badge">● En vivo</span>
         </div>
         <div id="public-rooms-list" class="public-rooms-grid">
-          <div class="empty-rooms-msg">No hay salas públicas abiertas. ¡Crea la primera arriba!</div>
+          <div class="empty-rooms-msg" data-i18n="empty_rooms">No hay salas públicas abiertas. ¡Crea la primera arriba!</div>
         </div>
       </div>
     </main>
@@ -164,7 +165,7 @@
             <button id="btn-lobby-pin" class="vis-pill-top pin-pill-top hidden" type="button" title="Configurar contraseña numérica de 4 dígitos">🔑 Sin clave</button>
           </div>
           <button id="btn-copy-code" class="lobby-code-header" type="button" title="Toca para copiar el código">
-            <span class="lobby-code-label">SALA</span>
+            <span class="lobby-code-label" data-i18n="room_label">SALA</span>
             <strong id="room-code-display" class="lobby-code-value" translate="no">-----</strong>
             <span class="copy-hint-icon" aria-hidden="true">📋</span>
           </button>
@@ -175,15 +176,15 @@
       <!-- 3 Animated Lobby Tabs -->
       <div class="lobby-tabs" role="tablist">
         <button type="button" class="lobby-tab active" data-lobby-tab="sala" role="tab" aria-selected="true">
-          <span>👥 Sala</span>
+          <span data-i18n="tab_room">👥 Sala</span>
           <span class="tab-badge" id="tab-player-count">1</span>
         </button>
         <button type="button" class="lobby-tab" data-lobby-tab="temas" role="tab" aria-selected="false">
-          <span>🎯 Temas</span>
-          <span class="tab-badge" id="tab-cat-count">8</span>
+          <span data-i18n="tab_topics">🎯 Temas</span>
+          <span class="tab-badge" id="tab-cat-count">7</span>
         </button>
         <button type="button" class="lobby-tab" data-lobby-tab="reglas" role="tab" aria-selected="false">
-          <span>⚙️ Reglas</span>
+          <span data-i18n="tab_rules">⚙️ Reglas</span>
         </button>
       </div>
 
@@ -192,35 +193,38 @@
         <div class="lobby-sala-grid">
           <div class="panel players-sidebar">
             <div class="panel-header">
-              <h3>Jugadores (<span id="player-count">1</span>)</h3>
+              <h3><span data-i18n="players_title">Jugadores</span> (<span id="player-count">1</span>)</h3>
             </div>
             <ul id="lobby-players-list" class="player-cards-grid"></ul>
           </div>
 
           <div class="panel chat-panel" id="lobby-chat-panel">
             <div class="panel-header">
-              <h3>💬 Chat de Sala</h3>
+              <h3 data-i18n="chat_title">💬 Chat de Sala</h3>
             </div>
             <div id="chat-messages" class="chat-messages"></div>
             <form id="chat-form" class="chat-form" autocomplete="off">
-              <input type="text" id="chat-input" maxlength="140" placeholder="Escribe un mensaje…" />
-              <button type="submit" class="btn-mini btn-mini-accent">Enviar</button>
+              <input type="text" id="chat-input" maxlength="140" placeholder="Escribe un mensaje…" data-i18n-placeholder="chat_placeholder" />
+              <button type="submit" class="btn-mini btn-mini-accent" data-i18n="btn_send">Enviar</button>
             </form>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: TEMAS (Categorías Interactivas) -->
+      <!-- TAB 2: TEMAS (Categorías Interactivas + Caja destacada para escribir temas propios) -->
       <div class="lobby-pane" id="lobby-pane-temas">
         <section class="panel rules-panel">
           <div class="panel-header">
-            <h3>Temas Activos (<span id="cat-count">0</span>/15)</h3>
-            <span class="muted-tag" id="rules-lock-hint">Toca para activar</span>
+            <h3><span data-i18n="active_topics_title">Temas Activos</span> (<span id="cat-count">0</span>/15)</h3>
+            <span class="muted-tag" id="rules-lock-hint" data-i18n="tap_to_toggle">Toca para activar</span>
           </div>
 
-          <div class="cat-add-row" id="cat-add-controls">
-            <input type="text" id="new-category-input" maxlength="28" placeholder="Crear tema propio (ej. Anime, Marca…)" />
-            <button id="btn-add-category" class="btn btn-secondary" type="button">＋ Agregar</button>
+          <div class="custom-topic-box" id="cat-add-controls">
+            <label for="new-category-input" class="custom-topic-label" data-i18n="custom_topic_label">✏️ Escribe tu propio tema personalizado:</label>
+            <div class="cat-add-row">
+              <input type="text" id="new-category-input" maxlength="28" placeholder="Ej: Anime, Marca, Serie, País…" data-i18n-placeholder="custom_topic_placeholder" />
+              <button id="btn-add-category" class="btn btn-emerald custom-topic-btn" type="button" data-i18n="btn_add_topic">＋ Agregar</button>
+            </div>
           </div>
 
           <div id="categories-list" class="topics-toggle-grid"></div>
@@ -231,57 +235,57 @@
       <div class="lobby-pane" id="lobby-pane-reglas">
         <section class="panel rules-panel">
           <div class="rule-pill-group">
-            <label>Mínimo para gritar ¡STOP!</label>
+            <label data-i18n="rule_min_stop">Mínimo para gritar ¡STOP!</label>
             <div class="segmented-pills" data-rule-key="minToStop">
-              <button type="button" class="seg-pill" data-rule-val="0">Libre</button>
-              <button type="button" class="seg-pill" data-rule-val="half">La mitad</button>
-              <button type="button" class="seg-pill" data-rule-val="all">Todas (100%)</button>
+              <button type="button" class="seg-pill" data-rule-val="0" data-i18n="rule_free">Libre</button>
+              <button type="button" class="seg-pill" data-rule-val="half" data-i18n="rule_half">La mitad</button>
+              <button type="button" class="seg-pill" data-rule-val="all" data-i18n="rule_all">Todas (100%)</button>
             </div>
           </div>
 
           <div class="rule-pill-group">
-            <label>Tiempo por ronda</label>
+            <label data-i18n="rule_round_time">Tiempo por ronda</label>
             <div class="segmented-pills" data-rule-key="roundTime">
               <button type="button" class="seg-pill" data-rule-val="30">30s</button>
               <button type="button" class="seg-pill" data-rule-val="45">45s</button>
               <button type="button" class="seg-pill" data-rule-val="60">60s</button>
               <button type="button" class="seg-pill" data-rule-val="90">90s</button>
-              <button type="button" class="seg-pill" data-rule-val="0">∞ Libre</button>
+              <button type="button" class="seg-pill" data-rule-val="0" data-i18n="rule_unlimited">∞ Libre</button>
             </div>
           </div>
 
           <div class="rule-pill-group">
-            <label>Cantidad de rondas</label>
+            <label data-i18n="rule_total_rounds">Cantidad de rondas</label>
             <div class="segmented-pills" data-rule-key="totalRounds">
-              <button type="button" class="seg-pill" data-rule-val="3">3 rondas</button>
-              <button type="button" class="seg-pill" data-rule-val="5">5 rondas</button>
-              <button type="button" class="seg-pill" data-rule-val="7">7 rondas</button>
-              <button type="button" class="seg-pill" data-rule-val="10">10 rondas</button>
+              <button type="button" class="seg-pill" data-rule-val="3">3</button>
+              <button type="button" class="seg-pill" data-rule-val="5">5</button>
+              <button type="button" class="seg-pill" data-rule-val="7">7</button>
+              <button type="button" class="seg-pill" data-rule-val="10">10</button>
             </div>
           </div>
 
           <div class="rule-pill-group">
-            <label>Puntuación (elige un modo o edita los puntos)</label>
+            <label data-i18n="rule_scoring">Puntuación (elige un modo o edita los puntos)</label>
             <div class="segmented-pills" data-rule-key="scoringMode">
-              <button type="button" class="seg-pill" data-rule-val="classic">Clásica (10/5)</button>
-              <button type="button" class="seg-pill" data-rule-val="arcade">⚡ Arcade (+5 STOP)</button>
-              <button type="button" class="seg-pill" data-rule-val="strict">Estricta (-2 vacía)</button>
+              <button type="button" class="seg-pill" data-rule-val="classic" data-i18n="score_classic">Clásica (10/5)</button>
+              <button type="button" class="seg-pill" data-rule-val="arcade" data-i18n="score_arcade">⚡ Arcade (+5 STOP)</button>
+              <button type="button" class="seg-pill" data-rule-val="strict" data-i18n="score_strict">Estricta (-2 vacía)</button>
             </div>
             <div class="custom-pts-grid">
               <div class="custom-pts-item">
-                <label for="pts-unique">Única</label>
+                <label for="pts-unique" data-i18n="pts_unique">Única</label>
                 <input type="number" id="pts-unique" min="0" max="500" step="1" value="10" />
               </div>
               <div class="custom-pts-item">
-                <label for="pts-duplicate">Repetida</label>
+                <label for="pts-duplicate" data-i18n="pts_duplicate">Repetida</label>
                 <input type="number" id="pts-duplicate" min="0" max="500" step="1" value="5" />
               </div>
               <div class="custom-pts-item">
-                <label for="pts-stop">Bono STOP</label>
+                <label for="pts-stop" data-i18n="pts_stop">Bono STOP</label>
                 <input type="number" id="pts-stop" min="0" max="500" step="1" value="0" />
               </div>
               <div class="custom-pts-item">
-                <label for="pts-empty">Vacía</label>
+                <label for="pts-empty" data-i18n="pts_empty">Vacía</label>
                 <input type="number" id="pts-empty" min="-100" max="100" step="1" value="0" />
               </div>
             </div>
@@ -289,17 +293,17 @@
           </div>
 
           <div class="rule-pill-group">
-            <label>Validación de palabras</label>
+            <label data-i18n="rule_validation">Validación de palabras</label>
             <div class="segmented-pills" data-rule-key="validationMode">
-              <button type="button" class="seg-pill" data-rule-val="auto">🤖 Automática</button>
-              <button type="button" class="seg-pill" data-rule-val="vote">🗳️ Votación</button>
+              <button type="button" class="seg-pill" data-rule-val="auto" data-i18n="val_auto">🤖 Automática</button>
+              <button type="button" class="seg-pill" data-rule-val="vote" data-i18n="val_vote">🗳️ Votación</button>
             </div>
           </div>
 
           <div class="field-group" style="margin-top:16px;">
             <div class="label-row">
-              <label>Letras activas</label>
-              <span class="muted-text-sm">Toca para excluir</span>
+              <label data-i18n="rule_letters">Letras activas</label>
+              <span class="muted-text-sm" data-i18n="tap_to_exclude">Toca para excluir</span>
             </div>
             <div id="letters-grid" class="letters-grid"></div>
           </div>
@@ -310,7 +314,7 @@
       <div class="lobby-sticky-footer">
         <button id="btn-start-game" class="arcade-cta arcade-cta-amber" type="button">
           <span class="cta-hex">▶</span>
-          <span class="cta-label">¡INICIAR PARTIDA!</span>
+          <span class="cta-label" data-i18n="btn_start_game">¡INICIAR PARTIDA!</span>
         </button>
       </div>
     </main>
@@ -408,10 +412,10 @@
       </section>
 
       <div class="play-stop-footer vote-footer">
-        <div id="vote-status-hint" class="stop-hint-compact">Toca una respuesta para invalidarla · 🚩 para reportar</div>
+        <div id="vote-status-hint" class="stop-hint-compact" data-i18n="vote_hint">Toca una respuesta para invalidarla · 🚩 para reportar</div>
         <button id="btn-confirm-vote" class="arcade-cta arcade-cta-amber" type="button">
           <span class="cta-hex">✓</span>
-          <span class="cta-label" id="vote-confirm-label">VALIDAR</span>
+          <span class="cta-label" id="vote-confirm-label" data-i18n="btn_validate">VALIDAR</span>
         </button>
         <div class="bottom-timer-track">
           <span class="timer-clock-circle" aria-hidden="true">⏱</span>
@@ -463,7 +467,7 @@
         <ul id="round-ranking-list" class="round-ranking-list"></ul>
 
         <details class="round-details-toggle">
-          <summary>📋 Ver detalle de respuestas de esta ronda</summary>
+          <summary data-i18n="results_details">📋 Ver detalle de respuestas de esta ronda</summary>
           <div class="panel table-panel" style="margin-top:10px;">
             <div id="results-table-wrap" class="table-scroll"></div>
           </div>
@@ -471,10 +475,10 @@
       </section>
 
       <div class="play-stop-footer">
-        <div id="results-ready-hint" class="stop-hint-compact">La siguiente ronda inicia automáticamente</div>
+        <div id="results-ready-hint" class="stop-hint-compact" data-i18n="results_auto_hint">La siguiente ronda inicia automáticamente</div>
         <button id="btn-ready-next" class="arcade-cta arcade-cta-amber" type="button">
           <span class="cta-hex">▶</span>
-          <span class="cta-label" id="results-ready-label">TODO LISTO</span>
+          <span class="cta-label" id="results-ready-label" data-i18n="btn_ready_next">TODO LISTO</span>
         </button>
         <div class="bottom-timer-track">
           <span class="timer-clock-circle" aria-hidden="true">⏱</span>
@@ -489,22 +493,22 @@
     <!-- VIEW 8: GAME OVER PODIUM (1-2-3 Podium + 4th+ Table) -->
     <main id="view-gameover" class="view">
       <div class="panel gameover-card gameover-podium-card">
-        <h2 class="vote-category-title">🏆 PODIO FINAL</h2>
-        <p class="muted-text" style="margin-top:4px;">Ranking total de la partida</p>
+        <h2 class="vote-category-title" data-i18n="podium_title">🏆 PODIO FINAL</h2>
+        <p class="muted-text" style="margin-top:4px;" data-i18n="podium_sub">Ranking total de la partida</p>
 
         <div id="podium-stage" class="podium-stage"></div>
 
         <div id="podium-rest-wrap" class="podium-rest-wrap hidden">
-          <h3 class="podium-rest-title">Clasificación (4° en adelante)</h3>
+          <h3 class="podium-rest-title" data-i18n="podium_rest">Clasificación (4° en adelante)</h3>
           <ul id="podium-rest-list" class="round-ranking-list"></ul>
         </div>
 
         <div class="gameover-actions">
           <button id="btn-play-again" class="arcade-cta arcade-cta-amber" type="button">
             <span class="cta-hex">↻</span>
-            <span class="cta-label">JUGAR DE NUEVO</span>
+            <span class="cta-label" data-i18n="btn_play_again">JUGAR DE NUEVO</span>
           </button>
-          <button id="btn-back-home" class="btn btn-ghost btn-lg" type="button" style="justify-content:center;">Volver al Inicio</button>
+          <button id="btn-back-home" class="btn btn-ghost btn-lg" type="button" style="justify-content:center;" data-i18n="btn_back_home">Volver al Inicio</button>
         </div>
       </div>
     </main>
@@ -518,7 +522,7 @@
   <div id="modal-avatar" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Elegir personaje">
     <div class="modal-sheet modal-sheet-character">
       <div class="modal-header">
-        <h3>🕹️ Selección de Personaje</h3>
+        <h3 data-i18n="char_select_title">🕹️ Selección de Personaje</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-avatar" aria-label="Cerrar">✕</button>
       </div>
 
@@ -541,7 +545,7 @@
       <div class="modal-footer">
         <button type="button" class="arcade-cta arcade-cta-amber" data-close-modal="modal-avatar">
           <span class="cta-hex">✓</span>
-          <span class="cta-label">ELEGIR PERSONAJE</span>
+          <span class="cta-label" data-i18n="btn_choose_char">ELEGIR PERSONAJE</span>
         </button>
       </div>
     </div>
@@ -551,7 +555,7 @@
   <div id="modal-offline" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Modo Offline en Play Store">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3>📡 Jugar Offline · Sin Wi-Fi</h3>
+        <h3 data-i18n="offline_title">📡 Jugar Offline · Sin Wi-Fi</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-offline" aria-label="Cerrar">✕</button>
       </div>
       <p class="muted-text">
@@ -563,7 +567,7 @@
       <div style="margin-top:16px;">
         <button id="btn-playstore-soon" class="arcade-cta arcade-cta-emerald" type="button">
           <span class="cta-hex">▶</span>
-          <span class="cta-label">PRÓXIMAMENTE EN PLAY STORE</span>
+          <span class="cta-label" data-i18n="offline_soon">PRÓXIMAMENTE EN PLAY STORE</span>
         </button>
       </div>
     </div>
@@ -573,7 +577,7 @@
   <div id="modal-install" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Instalar STOPIX">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3>📲 Instalar STOPIX en tu celular</h3>
+        <h3 data-i18n="install_title">📲 Instalar STOPIX en tu celular</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-install" aria-label="Cerrar">✕</button>
       </div>
       <p class="muted-text">Instala la versión web como app directa en tu pantalla de inicio sin ocupar espacio:</p>
@@ -584,7 +588,7 @@
       <div style="margin-top:16px;">
         <button type="button" class="arcade-cta arcade-cta-amber" data-close-modal="modal-install">
           <span class="cta-hex">✓</span>
-          <span class="cta-label">ENTENDIDO</span>
+          <span class="cta-label" data-i18n="btn_understood">ENTENDIDO</span>
         </button>
       </div>
     </div>
@@ -605,7 +609,7 @@
   <div id="modal-info" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Cómo jugar">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3>Cómo jugar STOPIX</h3>
+        <h3 data-i18n="info_title">Cómo jugar STOPIX</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-info" aria-label="Cerrar">✕</button>
       </div>
       <ul class="info-list">
@@ -620,13 +624,13 @@
   <div id="modal-confirm-leave" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Confirmar salida">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3>🚪 ¿Salir de la sala?</h3>
+        <h3 data-i18n="leave_title">🚪 ¿Salir de la sala?</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-confirm-leave" aria-label="Cancelar">✕</button>
       </div>
-      <p id="confirm-leave-msg" class="muted-text">¿Seguro que deseas salir de la sala actual?</p>
+      <p id="confirm-leave-msg" class="muted-text" data-i18n="leave_msg">¿Seguro que deseas salir de la sala actual?</p>
       <div class="confirm-actions-row">
-        <button type="button" class="btn btn-ghost btn-lg" data-close-modal="modal-confirm-leave">Cancelar</button>
-        <button type="button" id="btn-confirm-leave-yes" class="btn btn-danger-solid btn-lg">Sí, salir</button>
+        <button type="button" class="btn btn-ghost btn-lg" data-close-modal="modal-confirm-leave" data-i18n="btn_cancel">Cancelar</button>
+        <button type="button" id="btn-confirm-leave-yes" class="btn btn-danger-solid btn-lg" data-i18n="btn_leave_yes">Sí, salir</button>
       </div>
     </div>
   </div>
@@ -635,7 +639,7 @@
   <div id="modal-sound" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Control de volumen">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3>🔊 Volumen de Sonido</h3>
+        <h3 data-i18n="sound_title">🔊 Volumen de Sonido</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-sound" aria-label="Cerrar">✕</button>
       </div>
       <div class="volume-control-box">
@@ -645,8 +649,8 @@
         </div>
         <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" step="5" value="80" aria-label="Nivel de volumen" />
         <div class="volume-quick-row">
-          <button type="button" id="btn-volume-mute" class="btn btn-ghost">🔇 Silenciar</button>
-          <button type="button" id="btn-volume-test" class="btn btn-emerald">🎵 Probar sonido</button>
+          <button type="button" id="btn-volume-mute" class="btn btn-ghost" data-i18n="btn_mute">🔇 Silenciar</button>
+          <button type="button" id="btn-volume-test" class="btn btn-emerald" data-i18n="btn_test_sound">🎵 Probar sonido</button>
         </div>
       </div>
     </div>
@@ -656,10 +660,10 @@
   <div id="modal-private-pin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Contraseña de sala privada">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3 id="pin-modal-title">🔒 Sala Privada</h3>
+        <h3 id="pin-modal-title" data-i18n="pin_title">🔒 Sala Privada</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-private-pin" aria-label="Cerrar">✕</button>
       </div>
-      <p id="pin-modal-desc" class="muted-text">¿Quieres proteger tu sala privada con una contraseña numérica de 4 dígitos?</p>
+      <p id="pin-modal-desc" class="muted-text" data-i18n="pin_desc">¿Quieres proteger tu sala privada con una contraseña numérica de 4 dígitos?</p>
       <div class="pin-input-wrap">
         <label for="private-pin-input" class="sr-only">Contraseña de 4 dígitos</label>
         <input type="tel" id="private-pin-input" class="pin-code-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" />
@@ -667,9 +671,9 @@
       <div class="pin-actions-col">
         <button type="button" id="btn-pin-with" class="arcade-cta arcade-cta-amber">
           <span class="cta-hex">🔑</span>
-          <span class="cta-label" id="btn-pin-with-label">CREAR CON CONTRASEÑA</span>
+          <span class="cta-label" id="btn-pin-with-label" data-i18n="btn_create_with_pin">CREAR CON CONTRASEÑA</span>
         </button>
-        <button type="button" id="btn-pin-without" class="btn btn-ghost btn-lg" style="width:100%; justify-content:center;">
+        <button type="button" id="btn-pin-without" class="btn btn-ghost btn-lg" style="width:100%; justify-content:center;" data-i18n="btn_create_without_pin">
           Crear sin contraseña
         </button>
       </div>
@@ -680,22 +684,35 @@
   <div id="modal-enter-pin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ingresar contraseña">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3>🔑 Sala Protegida</h3>
+        <h3 data-i18n="enter_pin_title">🔑 Sala Protegida</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-enter-pin" aria-label="Cerrar">✕</button>
       </div>
-      <p id="enter-pin-desc" class="muted-text">Ingresa la contraseña de 4 dígitos para entrar a la sala.</p>
-      <p id="enter-pin-error" class="pin-error-text hidden">Contraseña incorrecta. Intenta de nuevo.</p>
+      <p id="enter-pin-desc" class="muted-text" data-i18n="enter_pin_desc">Ingresa la contraseña de 4 dígitos para entrar a la sala.</p>
+      <p id="enter-pin-error" class="pin-error-text hidden" data-i18n="enter_pin_error">Contraseña incorrecta. Intenta de nuevo.</p>
       <div class="pin-input-wrap">
         <label for="enter-pin-input" class="sr-only">Contraseña de 4 dígitos</label>
         <input type="tel" id="enter-pin-input" class="pin-code-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" />
       </div>
       <button type="button" id="btn-submit-enter-pin" class="arcade-cta arcade-cta-emerald">
         <span class="cta-hex">→</span>
-        <span class="cta-label">ENTRAR A LA SALA</span>
+        <span class="cta-label" data-i18n="btn_join_room">ENTRAR A LA SALA</span>
       </button>
     </div>
   </div>
 
+  <!-- MODAL: LANGUAGE SELECTOR (20 WORLD LANGUAGES) -->
+  <div id="modal-language" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Idioma / Language">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3 data-i18n="lang_modal_title">🌐 Idioma / Language</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-language" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted-text" data-i18n="lang_modal_sub">Elige tu idioma preferido (se guarda automáticamente):</p>
+      <div id="language-grid" class="language-grid"></div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

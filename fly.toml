@@ -1,4 +1,4 @@
-app = 'basta-arcade'
+app = 'stopix'
 primary_region = 'bog'
 
 [build]

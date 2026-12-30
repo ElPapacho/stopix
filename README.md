@@ -1,4 +1,4 @@
-# BASTA ARCADE — Stop Personalizable
+# STOPIX — Stop Pixel Arcade
 
 Juego tipo Stop / Basta / Tutti Frutti con estilo **oscuro moderno / arcade**, pensado para corregir las limitaciones rígidas de Stopots:
 

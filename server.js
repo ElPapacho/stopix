@@ -663,7 +663,7 @@ wss.on('connection', (ws) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n🕹️  Basta Arcade corriendo en:`);
+  console.log(`\n🕹️  STOPIX corriendo en:`);
   console.log(`   Local:   http://localhost:${PORT}`);
   const nets = os.networkInterfaces();
   for (const name of Object.keys(nets)) {

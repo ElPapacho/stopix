@@ -1,7 +1,7 @@
 {
-  "name": "BASTA ARCADE — Stop Personalizable",
-  "short_name": "Basta Arcade",
-  "description": "Juego de Stop / Basta / Tutti Frutti multijugador local y online con temas y reglas 100% personalizables.",
+  "name": "STOPIX — Stop Pixel Arcade",
+  "short_name": "Stopix",
+  "description": "Stopix: juego de Stop / Basta / Tutti Frutti multijugador con personajes 16-bit y temas 100% personalizables.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

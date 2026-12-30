@@ -63,6 +63,10 @@
           </div>
 
           <div class="field-group">
+            <div class="label-row">
+              <label>Categoría de Personaje</label>
+              <span class="muted-text-sm">Toca para cambiar</span>
+            </div>
             <div id="avatar-pack-tabs" class="pack-tabs"></div>
             <div id="avatar-picker" class="avatar-grid"></div>
           </div>
@@ -71,35 +75,85 @@
         <!-- Mode Selection Card -->
         <div class="panel modes-panel">
           <div class="panel-header">
-            <h2>Jugar en Sala</h2>
-            <span class="muted-tag">Online o Wi-Fi Local</span>
+            <h2>Modo de Juego</h2>
+            <span class="live-status-pill" id="live-rooms-badge">● En línea</span>
           </div>
 
-          <div class="mode-actions">
+          <!-- 3 Clear Mode Tabs -->
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="mode-tab active" data-mode-tab="public" role="tab" aria-selected="true">
+              <span class="mode-tab-icon">🌐</span>
+              <span>Pública</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode-tab="private" role="tab" aria-selected="false">
+              <span class="mode-tab-icon">🔒</span>
+              <span>Privada</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode-tab="offline" role="tab" aria-selected="false">
+              <span class="mode-tab-icon">📡</span>
+              <span>Sin Wi-Fi</span>
+            </button>
+          </div>
+
+          <!-- TAB 1: PUBLICA -->
+          <div class="mode-pane active" id="mode-pane-public">
             <button id="btn-create-online" class="btn btn-primary btn-lg">
-              <span class="btn-icon">🕹️</span>
+              <span class="btn-icon">🌐</span>
               <span class="btn-text">
-                <strong>Crear Sala</strong>
-                <small>Se muestra automáticamente a todos en tu Wi-Fi o servidor</small>
+                <strong>Crear Sala Pública</strong>
+                <small>Aparece abierta para que cualquiera pueda entrar</small>
               </span>
             </button>
 
-            <div class="divider-line"><span>o únete con código privado</span></div>
-
-            <div class="join-row">
-              <input type="text" id="join-code-input" maxlength="5" placeholder="CÓDIGO (ej. K7P2M)" />
-              <button id="btn-join-online" class="btn btn-secondary">Unirse</button>
+            <div class="open-rooms-box" id="public-rooms-panel">
+              <div class="label-row" style="margin-top:18px;">
+                <label>Salas públicas abiertas ahora</label>
+                <button id="btn-refresh-rooms" class="btn-mini" type="button">↻ Actualizar</button>
+              </div>
+              <div id="public-rooms-list" class="public-rooms-grid">
+                <div class="empty-rooms-msg">No hay salas públicas abiertas. ¡Crea la primera arriba!</div>
+              </div>
             </div>
           </div>
 
-          <!-- Auto-discovered Open Rooms -->
-          <div class="open-rooms-box" id="public-rooms-panel">
-            <div class="label-row" style="margin-top:18px;">
-              <label>Salas abiertas en esta red / servidor</label>
-              <button id="btn-refresh-rooms" class="btn-mini" type="button">↻ Buscar</button>
+          <!-- TAB 2: PRIVADA + CODIGO -->
+          <div class="mode-pane" id="mode-pane-private">
+            <button id="btn-create-private" class="btn btn-cyan btn-lg">
+              <span class="btn-icon">🔒</span>
+              <span class="btn-text">
+                <strong>Crear Sala Privada (Amigos)</strong>
+                <small>Solo entran quienes tengan tu código o enlace</small>
+              </span>
+            </button>
+
+            <div class="code-join-card">
+              <label for="join-code-input">¿Ya tienes un código de sala?</label>
+              <div class="join-row-prominent">
+                <input type="text" id="join-code-input" maxlength="5" placeholder="Ej. K7P2M" autocomplete="off" />
+                <button id="btn-join-online" class="btn btn-emerald" type="button">Entrar →</button>
+              </div>
+              <p class="muted-text-sm" style="margin-top:8px;">Funciona con salas privadas y públicas desde cualquier red.</p>
             </div>
-            <div id="public-rooms-list" class="public-rooms-grid">
-              <div class="empty-rooms-msg">No hay salas abiertas ahora. ¡Crea una arriba y aparecerá aquí!</div>
+          </div>
+
+          <!-- TAB 3: SIN WI-FI / LOCAL -->
+          <div class="mode-pane" id="mode-pane-offline">
+            <div class="offline-info-card">
+              <div class="offline-badge">📡 MODO RED LOCAL (SIN INTERNET)</div>
+              <h3>Juega compartiendo Zona Wi-Fi</h3>
+              <p class="muted-text">
+                El celular del anfitrión actúa como servidor local para todos los conectados al mismo Wi-Fi o Hotspot, sin gastar datos.
+              </p>
+              <div class="offline-note">
+                <strong>En navegador web:</strong> el navegador no permite abrir un servidor sin internet; esta función se activa automáticamente en la <strong>App Android (Play Store)</strong> o corriendo un servidor local en tu Wi-Fi.
+              </div>
+              <button id="btn-scan-local" class="btn btn-secondary btn-lg" type="button" style="margin-top:14px;">
+                <span class="btn-icon">🔍</span>
+                <span class="btn-text">
+                  <strong>Buscar salas en esta red</strong>
+                  <small>Detecta salas activas si estás en un servidor local</small>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -110,7 +164,7 @@
     <main id="view-local-setup" class="view">
       <div class="view-header">
         <div>
-          <h2>Multijugador Local (Por Turnos)</h2>
+          <h2>Multijugador Local</h2>
           <p class="muted-text">Agrega a los jugadores que compartirán este dispositivo.</p>
         </div>
         <button id="btn-local-back" class="btn btn-ghost">Volver</button>
@@ -137,6 +191,7 @@
             <span>Código:</span>
             <strong id="room-code-display">-----</strong>
             <button id="btn-copy-code" class="btn-mini" title="Copiar código">Copiar</button>
+            <button id="btn-share-link" class="btn-mini btn-mini-accent" title="Compartir enlace">📤 Invitar</button>
             <button id="btn-toggle-public" class="btn-mini" title="Cambiar visibilidad">🌐 Pública</button>
           </div>
         </div>

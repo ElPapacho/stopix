@@ -453,6 +453,11 @@ wss.on('connection', (ws) => {
         return;
       }
 
+      if (room.cleanupTimeout) {
+        clearTimeout(room.cleanupTimeout);
+        room.cleanupTimeout = null;
+      }
+
       const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
       room.players.push({
         id: playerId,
@@ -471,6 +476,37 @@ wss.on('connection', (ws) => {
         JSON.stringify({
           type: 'room_joined',
           playerId,
+          room: sanitizeRoomState(room)
+        })
+      );
+      broadcastRoom(room, 'room_updated');
+      return;
+    }
+
+    if (type === 'rejoin_room') {
+      const code = (msg.code || '').trim().toUpperCase();
+      const room = rooms.get(code);
+      if (!room) {
+        ws.send(JSON.stringify({ type: 'error_msg', message: 'La sala ya expiró.' }));
+        return;
+      }
+      const existing = room.players.find((p) => p.id === msg.playerId);
+      if (!existing) {
+        ws.send(JSON.stringify({ type: 'error_msg', message: 'No se pudo reconectar a la sala.' }));
+        return;
+      }
+      if (room.cleanupTimeout) {
+        clearTimeout(room.cleanupTimeout);
+        room.cleanupTimeout = null;
+      }
+      existing.connected = true;
+      existing.ws = ws;
+      currentRoom = room;
+      currentPlayerId = existing.id;
+      ws.send(
+        JSON.stringify({
+          type: 'room_joined',
+          playerId: existing.id,
           room: sanitizeRoomState(room)
         })
       );
@@ -645,22 +681,35 @@ wss.on('connection', (ws) => {
       player.connected = false;
       player.ws = null;
     }
-    // Remove disconnected players in lobby or if all humans left
     const humansLeft = room.players.filter((p) => !p.isBot && p.connected);
     if (humansLeft.length === 0) {
-      if (room.timerInterval) clearInterval(room.timerInterval);
-      rooms.delete(room.code);
+      // Keep room alive for 120s so mobile users switching to WhatsApp/tabs don't lose their room
+      if (!room.cleanupTimeout) {
+        room.cleanupTimeout = setTimeout(() => {
+          const stillEmpty = room.players.every((p) => p.isBot || !p.connected);
+          if (stillEmpty) {
+            if (room.timerInterval) clearInterval(room.timerInterval);
+            rooms.delete(room.code);
+          }
+        }, 120000);
+      }
       return;
     }
     if (room.hostId === currentPlayerId) {
       room.hostId = humansLeft[0].id;
     }
-    if (room.phase === 'lobby') {
-      room.players = room.players.filter((p) => p.id !== currentPlayerId);
-    }
     broadcastRoom(room, 'room_updated');
   });
 });
+
+// Keep WebSocket connections alive through Fly.io / mobile proxies
+setInterval(() => {
+  wss.clients.forEach((client) => {
+    if (client.readyState === 1) {
+      client.ping();
+    }
+  });
+}, 25000);
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🕹️  STOPIX corriendo en:`);

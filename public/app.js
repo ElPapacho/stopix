@@ -224,7 +224,35 @@
     const inviteCode = params.get('room');
     if (inviteCode && $('join-code-input')) {
       $('join-code-input').value = inviteCode.toUpperCase().slice(0, 5);
+      switchModeTab('private');
     }
+
+    // Auto-reconnect to room when returning from WhatsApp / background on mobile
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.mode === 'online' && state.room && state.playerId) {
+        if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
+          connectWS(() => {
+            sendWS({
+              type: 'rejoin_room',
+              code: state.room.code,
+              playerId: state.playerId
+            });
+          });
+        }
+      }
+    });
+  }
+
+  function switchModeTab(tabName) {
+    document.querySelectorAll('.mode-tab').forEach((btn) => {
+      const active = btn.dataset.modeTab === tabName;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.mode-pane').forEach((pane) => {
+      pane.classList.toggle('active', pane.id === `mode-pane-${tabName}`);
+    });
+    if (tabName === 'public') fetchPublicRooms();
   }
 
   function renderAvatarPicker() {
@@ -1024,7 +1052,11 @@
       showView('home');
     });
 
-    $('btn-create-online').addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchModeTab(btn.dataset.modeTab));
+    });
+
+    const createOnlineRoom = (isPublic) => {
       readProfile();
       state.mode = 'online';
       state.autoStartBots = false;
@@ -1034,12 +1066,38 @@
           name: state.playerName,
           avatarId: state.selectedAvatar,
           avatarVariant: state.selectedVariant,
+          isPublic,
           rules: createDefaultRules()
         });
       });
+    };
+
+    $('btn-create-online')?.addEventListener('click', () => createOnlineRoom(true));
+    $('btn-create-private')?.addEventListener('click', () => createOnlineRoom(false));
+
+    $('btn-scan-local')?.addEventListener('click', () => {
+      switchModeTab('public');
+      fetchPublicRooms();
+      showToast('Buscando salas activas en el servidor actual...');
     });
 
-    $('btn-join-online').addEventListener('click', () => {
+    $('btn-share-link')?.addEventListener('click', async () => {
+      if (!state.room || !state.room.code) return;
+      const shareUrl = `${location.origin}/?room=${state.room.code}`;
+      const shareText = `¡Únete a mi sala de STOPIX! Código: ${state.room.code}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'STOPIX', text: shareText, url: shareUrl });
+          return;
+        } catch {
+          // User canceled share dialog
+        }
+      }
+      navigator.clipboard?.writeText(`${shareText} ${shareUrl}`);
+      showToast('Enlace de invitación copiado');
+    });
+
+    $('btn-join-online')?.addEventListener('click', () => {
       readProfile();
       const code = ($('join-code-input').value || '').trim().toUpperCase();
       if (code.length < 4) {
@@ -1056,6 +1114,13 @@
           avatarVariant: state.selectedVariant
         });
       });
+    });
+
+    $('join-code-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('btn-join-online')?.click();
+      }
     });
 
     $('btn-solo-bots')?.addEventListener('click', () => {

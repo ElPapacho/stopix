@@ -98,10 +98,12 @@ const CATEGORY_PRESETS = {
 };
 
 const AVATAR_PACKS = [
-  { id: 'ki', name: 'Guerreros Ki' },
-  { id: 'shinobi', name: 'Shinobis' },
-  { id: 'criaturas', name: 'Criaturas' },
-  { id: 'cosmos', name: 'Estelares y Caballeros' }
+  { id: 'ki', name: '⚡ Guerreros Ki' },
+  { id: 'shinobi', name: '🌀 Shinobis' },
+  { id: 'criaturas', name: '🔥 Criaturas' },
+  { id: 'estelares', name: '🌙 Estelares' },
+  { id: 'caballeros', name: '🛡️ Caballeros' },
+  { id: 'heroes', name: '🦾 Héroes' }
 ];
 
 const AVATAR_VARIANTS = [
@@ -114,7 +116,7 @@ const AVATAR_VARIANTS = [
 ];
 
 const AVATARS = [
-  // Guerreros Ki (11 personajes originales)
+  // Guerreros Ki (11)
   { id: 'kairo', name: 'Kairo', pack: 'ki', img: '/avatars/kairo.png', emoji: '⚡' },
   { id: 'vex', name: 'Vex', pack: 'ki', img: '/avatars/vex.png', emoji: '🔥' },
   { id: 'ren', name: 'Ren', pack: 'ki', img: '/avatars/ren.png', emoji: '🥋' },
@@ -136,12 +138,14 @@ const AVATARS = [
   { id: 'pyro', name: 'Pyro', pack: 'criaturas', img: '/avatars/pyro.png', emoji: '🔥' },
   { id: 'aqua', name: 'Aqua', pack: 'criaturas', img: '/avatars/aqua.png', emoji: '💧' },
   { id: 'umbra', name: 'Umbra', pack: 'criaturas', img: '/avatars/umbra.png', emoji: '👻' },
-  // Estelares, Caballeros y Héroes (5)
-  { id: 'luna', name: 'Luna', pack: 'cosmos', img: '/avatars/luna.png', emoji: '🌙' },
-  { id: 'solaria', name: 'Solaria', pack: 'cosmos', img: '/avatars/solaria.png', emoji: '⭐' },
-  { id: 'pegaso', name: 'Pegaso', pack: 'cosmos', img: '/avatars/pegaso.png', emoji: '🛡️' },
-  { id: 'aureo', name: 'Áureo', pack: 'cosmos', img: '/avatars/aureo.png', emoji: '👑' },
-  { id: 'ironx', name: 'Iron-X', pack: 'cosmos', img: '/avatars/ironx.png', emoji: '🦾' }
+  // Estelares (2)
+  { id: 'luna', name: 'Luna', pack: 'estelares', img: '/avatars/luna.png', emoji: '🌙' },
+  { id: 'solaria', name: 'Solaria', pack: 'estelares', img: '/avatars/solaria.png', emoji: '⭐' },
+  // Caballeros (2)
+  { id: 'pegaso', name: 'Pegaso', pack: 'caballeros', img: '/avatars/pegaso.png', emoji: '🛡️' },
+  { id: 'aureo', name: 'Áureo', pack: 'caballeros', img: '/avatars/aureo.png', emoji: '👑' },
+  // Héroes (1 -> próxima expansión a 16)
+  { id: 'ironx', name: 'Iron-X', pack: 'heroes', img: '/avatars/ironx.png', emoji: '🦾' }
 ];
 
 const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');

@@ -1520,10 +1520,14 @@
     const rankList = $('round-ranking-list');
     if (rankList) {
       rankList.innerHTML = '';
+      let lastRoundPts = null;
+      let lastPos = 1;
       roundRanked.forEach((p, idx) => {
         const rs = (room.roundScores && room.roundScores[p.id]) || { total: 0 };
-        const pos = idx + 1;
         const gainVal = Number(rs.total || 0);
+        const pos = lastRoundPts !== null && gainVal === lastRoundPts ? lastPos : idx + 1;
+        lastRoundPts = gainVal;
+        lastPos = pos;
         const gainText = gainVal > 0 ? `+${gainVal} ronda` : `${gainVal} ronda`;
         const li = document.createElement('li');
         li.className = `ranking-row${pos <= 3 ? ` rank-${pos}` : ''}`;
@@ -1599,21 +1603,39 @@
 
   function renderGameOver() {
     const sorted = [...state.room.players].sort((a, b) => b.score - a.score);
+    // Compute real competition ranks (ties share the same rank: 1, 1, 3...)
+    const ranked = [];
+    sorted.forEach((p, idx) => {
+      const place = idx > 0 && p.score === sorted[idx - 1].score ? ranked[idx - 1].place : idx + 1;
+      ranked.push({ player: p, place });
+    });
+
+    const winnersCount = ranked.filter((r) => r.place === 1).length;
     const stage = $('podium-stage');
     const restWrap = $('podium-rest-wrap');
     const restList = $('podium-rest-list');
 
+    // Remove previous tie badge if any
+    stage?.parentElement?.querySelector('.podium-tie-badge')?.remove();
+    if (winnersCount > 1 && stage) {
+      const tieBadge = document.createElement('span');
+      tieBadge.className = 'podium-tie-badge';
+      tieBadge.textContent = `🤝 ¡EMPATE EN EL 1° LUGAR! (${winnersCount} ganadores)`;
+      stage.parentElement.insertBefore(tieBadge, stage);
+    }
+
     if (stage) {
       stage.innerHTML = '';
-      // Display order: 2nd (left), 1st (center), 3rd (right)
+      // Display order: slot 2 (left), slot 1 (center), slot 3 (right)
       const order = [];
-      if (sorted[1]) order.push({ player: sorted[1], place: 2 });
-      if (sorted[0]) order.push({ player: sorted[0], place: 1 });
-      if (sorted[2]) order.push({ player: sorted[2], place: 3 });
+      if (ranked[1]) order.push(ranked[1]);
+      if (ranked[0]) order.push(ranked[0]);
+      if (ranked[2]) order.push(ranked[2]);
 
       order.forEach(({ player: p, place }, i) => {
         const col = document.createElement('div');
-        col.className = `podium-col place-${place}`;
+        const visualPlace = Math.min(3, place);
+        col.className = `podium-col place-${visualPlace}`;
         col.style.animationDelay = `${i * 90}ms`;
         col.innerHTML = `
           ${place === 1 ? '<span class="podium-crown">👑</span>' : ''}
@@ -1626,18 +1648,17 @@
       });
     }
 
-    // 4th place onwards table
-    const rest = sorted.slice(3);
+    // 4th entry onwards table (preserving tied rank numbers!)
+    const rest = ranked.slice(3);
     if (restWrap && restList) {
       restWrap.classList.toggle('hidden', rest.length === 0);
       restList.innerHTML = '';
-      rest.forEach((p, idx) => {
-        const pos = idx + 4;
+      rest.forEach(({ player: p, place }) => {
         const li = document.createElement('li');
         li.className = 'ranking-row';
         li.innerHTML = `
           <div class="ranking-row-left">
-            <span class="rank-num-circle">${pos}</span>
+            <span class="rank-num-circle${place <= 3 ? ` r${place}` : ''}">${place}</span>
             <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
             <span class="ranking-player-name">${escapeHtml(p.name)}</span>
           </div>

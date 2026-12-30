@@ -3091,6 +3091,21 @@ button.lobby-code-header:active {
   font-weight: 700;
 }
 
+.podium-tie-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid var(--amber);
+  color: #FCD34D;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+
 
 
 

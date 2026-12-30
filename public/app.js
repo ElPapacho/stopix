@@ -373,6 +373,16 @@
     if (modalPreview) {
       modalPreview.innerHTML = renderAvatarImg(state.selectedAvatar, state.selectedVariant, 'avatar-sprite');
     }
+    const modalName = $('modal-avatar-name');
+    if (modalName) {
+      const v = getVariant(state.selectedVariant);
+      modalName.textContent = v.id === 'base' ? av.name : `${av.name} (${v.name})`;
+    }
+    const modalPack = $('modal-avatar-pack');
+    if (modalPack) {
+      const pObj = state.avatarPacks.find((p) => p.id === av.pack);
+      if (pObj) modalPack.textContent = pObj.name;
+    }
 
     const varContainer = $('avatar-variant-picker');
     if (varContainer) {
@@ -452,24 +462,26 @@
     $('cat-add-controls').classList.toggle('hidden', !host);
     $('rules-lock-hint').textContent = host ? 'Toca para activar' : 'Solo el anfitrión edita';
 
-    // Players
+    // Players (Arcade Cards)
     $('player-count').textContent = room.players.length;
+    if ($('tab-player-count')) $('tab-player-count').textContent = room.players.length;
     const pList = $('lobby-players-list');
     pList.innerHTML = '';
-    room.players.forEach((p) => {
+    room.players.forEach((p, idx) => {
       const li = document.createElement('li');
-      li.className = 'player-item';
+      li.className = `player-card-arcade ${p.id === room.hostId ? 'is-host' : ''}`;
+      li.style.animationDelay = `${idx * 45}ms`;
       li.innerHTML = `
-        <div class="player-item-left">
-          <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
-          <span>${escapeHtml(p.name)}</span>
+        <div class="player-card-sprite-wrap">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite')}</div>
+        <span class="player-card-name">${escapeHtml(p.name)}</span>
+        <div>
           ${p.id === room.hostId ? '<span class="player-role-badge">Anfitrión</span>' : ''}
           ${p.isBot ? '<span class="player-bot-badge">BOT</span>' : ''}
         </div>
       `;
       if (host && p.id !== room.hostId) {
         const rm = document.createElement('button');
-        rm.className = 'btn-remove-sm';
+        rm.className = 'player-card-remove';
         rm.textContent = '×';
         rm.title = 'Quitar';
         rm.addEventListener('click', () => sendWS({ type: 'remove_player', targetId: p.id }));
@@ -482,6 +494,7 @@
     const activeSet = new Set(room.rules.categories);
     const allTopics = Array.from(new Set([...room.rules.categories, ...state.suggestedCategories]));
     $('cat-count').textContent = room.rules.categories.length;
+    if ($('tab-cat-count')) $('tab-cat-count').textContent = room.rules.categories.length;
 
     const catList = $('categories-list');
     catList.innerHTML = '';
@@ -504,24 +517,21 @@
           }
           next = [...room.rules.categories, topic];
         }
+        playSound('tick');
         updateRules({ categories: next });
       });
       catList.appendChild(btn);
     });
 
-    // Rules selects
-    const minStop = $('rule-min-stop');
-    const timeSel = $('rule-time');
-    const roundsSel = $('rule-rounds');
-    const scoreSel = $('rule-scoring');
-    const valSel = $('rule-validation');
-
-    minStop.value = String(room.rules.minToStop);
-    timeSel.value = String(room.rules.roundTime);
-    roundsSel.value = String(room.rules.totalRounds);
-    scoreSel.value = room.rules.scoringMode;
-    valSel.value = room.rules.validationMode;
-    [minStop, timeSel, roundsSel, scoreSel, valSel].forEach((el) => (el.disabled = !host));
+    // Tactile Rule Pills
+    document.querySelectorAll('.segmented-pills').forEach((group) => {
+      const key = group.dataset.ruleKey;
+      const currentVal = String(room.rules[key]);
+      group.querySelectorAll('.seg-pill').forEach((pill) => {
+        pill.classList.toggle('active', pill.dataset.ruleVal === currentVal);
+        pill.disabled = !host;
+      });
+    });
 
     // Letters
     const lettersGrid = $('letters-grid');
@@ -946,11 +956,34 @@
       }
     });
 
-    $('rule-min-stop')?.addEventListener('change', (e) => updateRules({ minToStop: e.target.value }));
-    $('rule-time')?.addEventListener('change', (e) => updateRules({ roundTime: parseInt(e.target.value, 10) }));
-    $('rule-rounds')?.addEventListener('change', (e) => updateRules({ totalRounds: parseInt(e.target.value, 10) }));
-    $('rule-scoring')?.addEventListener('change', (e) => updateRules({ scoringMode: e.target.value }));
-    $('rule-validation')?.addEventListener('change', (e) => updateRules({ validationMode: e.target.value }));
+    // Lobby 3-tab switching
+    document.querySelectorAll('.lobby-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.lobbyTab;
+        document.querySelectorAll('.lobby-tab').forEach((t) => {
+          const active = t.dataset.lobbyTab === target;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.lobby-pane').forEach((p) => {
+          p.classList.toggle('active', p.id === `lobby-pane-${target}`);
+        });
+      });
+    });
+
+    // Tactile Rule Pills click handlers
+    document.querySelectorAll('.segmented-pills').forEach((group) => {
+      const key = group.dataset.ruleKey;
+      group.querySelectorAll('.seg-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          if (!isHost()) return;
+          const raw = pill.dataset.ruleVal;
+          const val = key === 'roundTime' || key === 'totalRounds' ? parseInt(raw, 10) : raw;
+          playSound('tick');
+          updateRules({ [key]: val });
+        });
+      });
+    });
 
     $('btn-start-game')?.addEventListener('click', () => {
       if (!state.room?.rules.categories.length) {

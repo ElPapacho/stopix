@@ -130,7 +130,7 @@
       </div>
     </main>
 
-    <!-- VIEW 4: LOBBY & TOPIC PICKER (No Country Presets!) -->
+    <!-- VIEW 4: LOBBY (3 Animated Tabs: Sala / Temas / Reglas + Sticky Start) -->
     <main id="view-lobby" class="view">
       <div class="sub-topbar">
         <button id="btn-leave-lobby" class="hex-btn" type="button" aria-label="Salir de la sala">←</button>
@@ -142,19 +142,34 @@
       </div>
 
       <div class="lobby-quick-bar">
-        <button id="btn-copy-code" class="btn-mini" type="button">📋 Copiar código</button>
+        <button id="btn-copy-code" class="btn-mini" type="button">📋 Copiar</button>
         <button id="btn-toggle-public" class="btn-mini" type="button">🌐 Pública</button>
         <button id="btn-add-bot" class="btn-mini" type="button">＋ Bot</button>
       </div>
 
-      <div class="lobby-layout">
-        <!-- Players + Chat Column -->
-        <aside class="lobby-left-col">
+      <!-- 3 Animated Lobby Tabs -->
+      <div class="lobby-tabs" role="tablist">
+        <button type="button" class="lobby-tab active" data-lobby-tab="sala" role="tab" aria-selected="true">
+          <span>👥 Sala</span>
+          <span class="tab-badge" id="tab-player-count">1</span>
+        </button>
+        <button type="button" class="lobby-tab" data-lobby-tab="temas" role="tab" aria-selected="false">
+          <span>🎯 Temas</span>
+          <span class="tab-badge" id="tab-cat-count">8</span>
+        </button>
+        <button type="button" class="lobby-tab" data-lobby-tab="reglas" role="tab" aria-selected="false">
+          <span>⚙️ Reglas</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: SALA (Jugadores + Chat) -->
+      <div class="lobby-pane active" id="lobby-pane-sala">
+        <div class="lobby-sala-grid">
           <div class="panel players-sidebar">
             <div class="panel-header">
               <h3>Jugadores (<span id="player-count">1</span>)</h3>
             </div>
-            <ul id="lobby-players-list" class="player-list"></ul>
+            <ul id="lobby-players-list" class="player-cards-grid"></ul>
           </div>
 
           <div class="panel chat-panel" id="lobby-chat-panel">
@@ -167,91 +182,92 @@
               <button type="submit" class="btn-mini btn-mini-accent">Enviar</button>
             </form>
           </div>
-        </aside>
+        </div>
+      </div>
 
-        <!-- Custom Topics & Rules Column -->
+      <!-- TAB 2: TEMAS (Categorías Interactivas) -->
+      <div class="lobby-pane" id="lobby-pane-temas">
         <section class="panel rules-panel">
           <div class="panel-header">
-            <h3>Temas de la Ronda (<span id="cat-count">0</span>/15)</h3>
+            <h3>Temas Activos (<span id="cat-count">0</span>/15)</h3>
             <span class="muted-tag" id="rules-lock-hint">Toca para activar</span>
           </div>
 
-          <!-- Custom Topic Input -->
           <div class="cat-add-row" id="cat-add-controls">
             <input type="text" id="new-category-input" maxlength="28" placeholder="Crear tema propio (ej. Anime, Marca…)" />
             <button id="btn-add-category" class="btn btn-secondary" type="button">＋ Agregar</button>
           </div>
 
-          <!-- Interactive Topic Grid (Tap to Toggle ON/OFF) -->
           <div id="categories-list" class="topics-toggle-grid"></div>
+        </section>
+      </div>
 
-          <!-- Compact Rules -->
-          <div class="rules-grid">
-            <div class="field-group">
-              <label for="rule-min-stop">Mínimo para STOP</label>
-              <select id="rule-min-stop">
-                <option value="0">Libre (cuando quieras)</option>
-                <option value="half">Al menos la mitad</option>
-                <option value="all">Todas llenas (100%)</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label for="rule-time">Tiempo por ronda</label>
-              <select id="rule-time">
-                <option value="30">30s (Turbo)</option>
-                <option value="45">45s</option>
-                <option value="60" selected>60s</option>
-                <option value="90">90s</option>
-                <option value="120">120s</option>
-                <option value="0">Sin límite</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label for="rule-rounds">Rondas</label>
-              <select id="rule-rounds">
-                <option value="3">3 rondas</option>
-                <option value="5" selected>5 rondas</option>
-                <option value="7">7 rondas</option>
-                <option value="10">10 rondas</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label for="rule-scoring">Puntuación</label>
-              <select id="rule-scoring">
-                <option value="arcade">Arcade (15 / 5 / +5 STOP)</option>
-                <option value="classic">Clásica (10 / 5)</option>
-                <option value="strict">Estricta (10 / 0 / -2)</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label for="rule-validation">Validación</label>
-              <select id="rule-validation">
-                <option value="auto">Automática</option>
-                <option value="vote">Votación</option>
-              </select>
+      <!-- TAB 3: REGLAS (Selectores Táctiles Animados + Letras) -->
+      <div class="lobby-pane" id="lobby-pane-reglas">
+        <section class="panel rules-panel">
+          <div class="rule-pill-group">
+            <label>Mínimo para gritar ¡STOP!</label>
+            <div class="segmented-pills" data-rule-key="minToStop">
+              <button type="button" class="seg-pill" data-rule-val="0">Libre</button>
+              <button type="button" class="seg-pill" data-rule-val="half">La mitad</button>
+              <button type="button" class="seg-pill" data-rule-val="all">Todas (100%)</button>
             </div>
           </div>
 
-          <!-- Letters Toggle -->
-          <div class="field-group">
+          <div class="rule-pill-group">
+            <label>Tiempo por ronda</label>
+            <div class="segmented-pills" data-rule-key="roundTime">
+              <button type="button" class="seg-pill" data-rule-val="30">30s</button>
+              <button type="button" class="seg-pill" data-rule-val="45">45s</button>
+              <button type="button" class="seg-pill" data-rule-val="60">60s</button>
+              <button type="button" class="seg-pill" data-rule-val="90">90s</button>
+              <button type="button" class="seg-pill" data-rule-val="0">∞ Libre</button>
+            </div>
+          </div>
+
+          <div class="rule-pill-group">
+            <label>Cantidad de rondas</label>
+            <div class="segmented-pills" data-rule-key="totalRounds">
+              <button type="button" class="seg-pill" data-rule-val="3">3 rondas</button>
+              <button type="button" class="seg-pill" data-rule-val="5">5 rondas</button>
+              <button type="button" class="seg-pill" data-rule-val="7">7 rondas</button>
+              <button type="button" class="seg-pill" data-rule-val="10">10 rondas</button>
+            </div>
+          </div>
+
+          <div class="rule-pill-group">
+            <label>Puntuación</label>
+            <div class="segmented-pills" data-rule-key="scoringMode">
+              <button type="button" class="seg-pill" data-rule-val="arcade">⚡ Arcade (+5 STOP)</button>
+              <button type="button" class="seg-pill" data-rule-val="classic">Clásica (10/5)</button>
+              <button type="button" class="seg-pill" data-rule-val="strict">Estricta (-2 vacía)</button>
+            </div>
+          </div>
+
+          <div class="rule-pill-group">
+            <label>Validación de palabras</label>
+            <div class="segmented-pills" data-rule-key="validationMode">
+              <button type="button" class="seg-pill" data-rule-val="auto">🤖 Automática</button>
+              <button type="button" class="seg-pill" data-rule-val="vote">🗳️ Votación</button>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-top:16px;">
             <div class="label-row">
               <label>Letras activas</label>
               <span class="muted-text-sm">Toca para excluir</span>
             </div>
             <div id="letters-grid" class="letters-grid"></div>
           </div>
-
-          <div class="lobby-start-bar">
-            <button id="btn-start-game" class="arcade-cta arcade-cta-amber" type="button">
-              <span class="cta-hex">▶</span>
-              <span class="cta-label">¡INICIAR PARTIDA!</span>
-            </button>
-          </div>
         </section>
+      </div>
+
+      <!-- Sticky Bottom Start CTA (always visible across all 3 Lobby tabs!) -->
+      <div class="lobby-sticky-footer">
+        <button id="btn-start-game" class="arcade-cta arcade-cta-amber" type="button">
+          <span class="cta-hex">▶</span>
+          <span class="cta-label">¡INICIAR PARTIDA!</span>
+        </button>
       </div>
     </main>
 
@@ -356,32 +372,34 @@
     </main>
   </div>
 
-  <!-- MODAL: AVATAR & COLOR PICKER -->
+  <!-- MODAL: ARCADE CHARACTER SELECT -->
   <div id="modal-avatar" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Elegir personaje">
-    <div class="modal-sheet">
+    <div class="modal-sheet modal-sheet-character">
       <div class="modal-header">
-        <h3>Elige tu Personaje</h3>
+        <h3>🕹️ Selección de Personaje</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-avatar" aria-label="Cerrar">✕</button>
       </div>
 
-      <div class="modal-avatar-top">
-        <div class="avatar-preview-box" id="modal-avatar-preview"></div>
-        <div class="modal-variant-col">
-          <span class="muted-text-sm">Variante de color:</span>
-          <div id="avatar-variant-picker" class="variant-swatches"></div>
+      <!-- Arcade Spotlight Pedestal -->
+      <div class="character-stage-card">
+        <div class="character-pedestal" id="modal-avatar-preview"></div>
+        <div class="character-stage-info">
+          <span class="stage-pack-pill" id="modal-avatar-pack">⚡ Guerreros Ki</span>
+          <strong class="stage-char-name" id="modal-avatar-name">Kairo</strong>
+          <div class="variant-swatches" id="avatar-variant-picker"></div>
         </div>
       </div>
 
-      <div class="label-row" style="margin-bottom:8px;">
-        <label class="modal-sub-label">Categoría (desliza o toca)</label>
-      </div>
-      <div id="avatar-pack-tabs" class="pack-tabs-scroll"></div>
+      <!-- All 6 Categories Visible at Once -->
+      <div id="avatar-pack-tabs" class="pack-tabs-grid"></div>
+
+      <!-- Animated Character Grid -->
       <div id="avatar-picker" class="avatar-grid-fluid"></div>
 
       <div class="modal-footer">
         <button type="button" class="arcade-cta arcade-cta-amber" data-close-modal="modal-avatar">
           <span class="cta-hex">✓</span>
-          <span class="cta-label">LISTO</span>
+          <span class="cta-label">ELEGIR PERSONAJE</span>
         </button>
       </div>
     </div>

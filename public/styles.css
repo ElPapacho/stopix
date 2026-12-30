@@ -1445,3 +1445,349 @@ table.score-table th {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
   text-align: center;
 }
+
+/* =========================================================
+   STOPIX v3 — Arcade Animations, Tabbed Lobby & Character Stage
+   ========================================================= */
+
+/* 3 Animated Lobby Tabs */
+.lobby-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--bg-surface);
+  padding: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 14px;
+}
+
+.lobby-tab {
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: clamp(0.78rem, 2.6vw, 0.92rem);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.lobby-tab:active {
+  transform: scale(0.95);
+}
+
+.lobby-tab.active {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.16);
+}
+
+.tab-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+}
+
+.lobby-pane {
+  display: none;
+  padding-bottom: 84px;
+}
+
+.lobby-pane.active {
+  display: block;
+  animation: paneSlideIn 0.24s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@keyframes paneSlideIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.lobby-sala-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+
+/* Rich Arcade Player Cards in Lobby */
+.player-cards-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+}
+
+.player-card-arcade {
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  animation: cardPop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+.player-card-arcade.is-host {
+  border-color: var(--amber);
+  background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.14), var(--bg-elevated) 72%);
+}
+
+.player-card-sprite-wrap {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.player-card-sprite-wrap img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: idleFloat 2.6s ease-in-out infinite;
+}
+
+.player-card-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-card-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Tactile Animated Rule Pills (Replaces native selects!) */
+.rule-pill-group {
+  margin-bottom: 16px;
+}
+
+.rule-pill-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.segmented-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seg-pill {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.seg-pill:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.seg-pill.active {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.18);
+  animation: chipPop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.seg-pill:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.topic-pill.active {
+  animation: chipPop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes chipPop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cardPop {
+  0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Sticky Bottom Start Bar in Lobby */
+.lobby-sticky-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: 10px clamp(12px, 3vw, 24px) calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(11, 15, 23, 0), rgba(11, 15, 23, 0.96) 28%);
+  display: flex;
+  justify-content: center;
+}
+
+.lobby-sticky-footer .arcade-cta {
+  max-width: 560px;
+}
+
+/* Arcade Character Select Modal (Spotlight Pedestal + 6 Visible Categories) */
+.character-stage-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 22% 55%, rgba(245, 158, 11, 0.2), var(--bg-elevated) 68%);
+  border: 1.5px solid var(--border-strong);
+  margin-bottom: 14px;
+}
+
+.character-pedestal {
+  position: relative;
+  width: clamp(86px, 22vw, 108px);
+  height: clamp(86px, 22vw, 108px);
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 65%, rgba(14, 165, 233, 0.2), var(--bg-canvas) 75%);
+  border: 2.5px solid var(--amber);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.2);
+}
+
+.character-pedestal img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: heroSelectPop 0.28s cubic-bezier(0.2, 1.45, 0.4, 1);
+}
+
+@keyframes heroSelectPop {
+  0% { transform: scale(0.65) translateY(8px); opacity: 0.4; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.character-stage-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-pack-pill {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cyan);
+  background: var(--cyan-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.stage-char-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 4vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* All 6 Categories Visible in a Clean Responsive Grid */
+.pack-tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.pack-tabs-grid .pack-tab {
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 0.76rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.15s ease, border-color 0.15s ease;
+}
+
+.pack-tabs-grid .pack-tab:active {
+  transform: scale(0.95);
+}
+
+.avatar-option {
+  transition: transform 0.14s cubic-bezier(0.2, 1.4, 0.4, 1), border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  animation: cardPop 0.2s ease-out both;
+}
+
+.avatar-option:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.avatar-option:active {
+  transform: scale(0.94);
+}
+
+.avatar-option.selected {
+  box-shadow: 0 0 0 1px var(--amber), 0 6px 16px rgba(245, 158, 11, 0.22);
+}
+
+.avatar-sprite-card {
+  width: 60px;
+  height: 60px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -43,16 +43,16 @@ const AVATAR_PACKS = [
 ];
 
 const AVATAR_VARIANTS = [
-  { id: 'base', name: 'Original', swatch: '#F59E0B', filter: 'none' },
-  { id: 'azul', name: 'Azul Hielo', swatch: '#0EA5E9', filter: 'hue-rotate(185deg) saturate(1.25)' },
-  { id: 'carmesi', name: 'Carmesí', swatch: '#EF4444', filter: 'hue-rotate(310deg) saturate(1.35)' },
-  { id: 'esmeralda', name: 'Esmeralda', swatch: '#10B981', filter: 'hue-rotate(95deg) saturate(1.2)' },
-  { id: 'dorado', name: 'Dorado', swatch: '#EAB308', filter: 'sepia(0.55) saturate(2.1) brightness(1.08)' },
-  { id: 'sombra', name: 'Sombra', swatch: '#64748B', filter: 'saturate(0.35) contrast(1.25) brightness(0.92)' }
+  { id: 'base', name: 'Original', swatch: '#F59E0B', hueShift: 0, satMult: 1, lightMult: 1 },
+  { id: 'azul', name: 'Azul Hielo', swatch: '#0EA5E9', hueShift: 185, satMult: 1.15, lightMult: 1.02 },
+  { id: 'carmesi', name: 'Carmesí', swatch: '#EF4444', hueShift: 315, satMult: 1.25, lightMult: 1.0 },
+  { id: 'esmeralda', name: 'Esmeralda', swatch: '#10B981', hueShift: 105, satMult: 1.15, lightMult: 1.02 },
+  { id: 'dorado', name: 'Dorado', swatch: '#EAB308', hueShift: 45, satMult: 1.35, lightMult: 1.06 },
+  { id: 'sombra', name: 'Sombra', swatch: '#64748B', hueShift: 0, satMult: 0.22, lightMult: 0.88 }
 ];
 
 const AVATARS = [
-  // Guerreros Ki (11)
+  // Guerreros Ki (8 — sin los 3 últimos, con Ren Definitivo)
   { id: 'kairo', name: 'Kairo', pack: 'ki', img: '/avatars/kairo.png', emoji: '⚡' },
   { id: 'vex', name: 'Vex', pack: 'ki', img: '/avatars/vex.png', emoji: '🔥' },
   { id: 'ren', name: 'Ren', pack: 'ki', img: '/avatars/ren.png', emoji: '🥋' },
@@ -61,14 +61,15 @@ const AVATARS = [
   { id: 'biox', name: 'Bio-X', pack: 'ki', img: '/avatars/biox.png', emoji: '🪲' },
   { id: 'titan', name: 'Titán', pack: 'ki', img: '/avatars/titan.png', emoji: '💥' },
   { id: 'neko', name: 'Neko-Sama', pack: 'ki', img: '/avatars/neko.png', emoji: '🐱' },
-  { id: 'aether', name: 'Aether', pack: 'ki', img: '/avatars/aether.png', emoji: '✨' },
-  { id: 'mei', name: 'Mei', pack: 'ki', img: '/avatars/mei.png', emoji: '🪭' },
-  { id: 'cyborg', name: 'Cyborg-18', pack: 'ki', img: '/avatars/cyborg.png', emoji: '🤖' },
-  // Shinobis (4)
+  // Shinobis (8)
   { id: 'kaze', name: 'Kaze', pack: 'shinobi', img: '/avatars/kaze.png', emoji: '🌀' },
   { id: 'raiden', name: 'Raiden', pack: 'shinobi', img: '/avatars/raiden.png', emoji: '⚔️' },
   { id: 'hana', name: 'Hana', pack: 'shinobi', img: '/avatars/hana.png', emoji: '🌸' },
   { id: 'kuro', name: 'Kuro', pack: 'shinobi', img: '/avatars/kuro.png', emoji: '🥷' },
+  { id: 'relampago', name: 'Relámpago', pack: 'shinobi', img: '/avatars/relampago.png', emoji: '⚡' },
+  { id: 'cuervo', name: 'Cuervo', pack: 'shinobi', img: '/avatars/cuervo.png', emoji: '🪶' },
+  { id: 'eclipse', name: 'Eclipse', pack: 'shinobi', img: '/avatars/eclipse.png', emoji: '🔥' },
+  { id: 'cedro', name: 'Cedro', pack: 'shinobi', img: '/avatars/cedro.png', emoji: '🌲' },
   // Criaturas (8)
   { id: 'chispi', name: 'Chispi', pack: 'criaturas', img: '/avatars/chispi.png', emoji: '⚡' },
   { id: 'pyro', name: 'Pyro', pack: 'criaturas', img: '/avatars/pyro.png', emoji: '🔥' },
@@ -92,12 +93,14 @@ const AVATARS = [
   { id: 'cisne', name: 'Cisne', pack: 'caballeros', img: '/avatars/cisne.png', emoji: '❄️' },
   { id: 'nebula', name: 'Nébula', pack: 'caballeros', img: '/avatars/nebula.png', emoji: '⛓️' },
   { id: 'fenix', name: 'Fénix', pack: 'caballeros', img: '/avatars/fenix.png', emoji: '🔥' },
-  // Héroes (5 — listo para expandir)
+  // Héroes (7)
   { id: 'ironx', name: 'Iron-X', pack: 'heroes', img: '/avatars/ironx.png', emoji: '🦾' },
   { id: 'escudo', name: 'Escudo', pack: 'heroes', img: '/avatars/escudo.png', emoji: '🛡️' },
   { id: 'trueno', name: 'Trueno', pack: 'heroes', img: '/avatars/trueno.png', emoji: '🔨' },
   { id: 'coloso', name: 'Coloso', pack: 'heroes', img: '/avatars/coloso.png', emoji: '💪' },
-  { id: 'sombrav', name: 'Sombra-V', pack: 'heroes', img: '/avatars/sombrav.png', emoji: '🕷️' }
+  { id: 'sombrav', name: 'Sombra-V', pack: 'heroes', img: '/avatars/sombrav.png', emoji: '🕷️' },
+  { id: 'aracno', name: 'Arácnido', pack: 'heroes', img: '/avatars/aracno.png', emoji: '🕸️' },
+  { id: 'arcano', name: 'Arcano', pack: 'heroes', img: '/avatars/arcano.png', emoji: '🔮' }
 ];
 
 const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');

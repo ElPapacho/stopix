@@ -322,6 +322,22 @@
 
   const PROFILE_KEY = 'stopix_profile_v1';
   const SESSION_KEY = 'stopix_session_v1';
+  let currentTheme = 'dark';
+  let deferredInstallPrompt = null;
+
+  function applyTheme(theme) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = currentTheme;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', currentTheme === 'light' ? '#EEF2F8' : '#0B0F17');
+    }
+    const btn = $('btn-theme-toggle');
+    if (btn) {
+      btn.textContent = currentTheme === 'light' ? '🌙' : '☀️';
+      btn.title = currentTheme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
+    }
+  }
 
   function saveProfile() {
     try {
@@ -332,7 +348,8 @@
           selectedAvatar: state.selectedAvatar,
           selectedVariant: state.selectedVariant,
           selectedPack: state.selectedPack,
-          soundEnabled
+          soundEnabled,
+          theme: currentTheme
         })
       );
     } catch {
@@ -343,7 +360,10 @@
   function loadProfile() {
     try {
       const raw = localStorage.getItem(PROFILE_KEY);
-      if (!raw) return;
+      if (!raw) {
+        applyTheme('dark');
+        return;
+      }
       const saved = JSON.parse(raw);
       if (saved.playerName) {
         state.playerName = String(saved.playerName).slice(0, 18);
@@ -362,8 +382,9 @@
         soundEnabled = saved.soundEnabled;
         if ($('btn-sound-toggle')) $('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
       }
+      applyTheme(saved.theme || 'dark');
     } catch {
-      // ignore corrupt storage
+      applyTheme('dark');
     }
   }
 
@@ -1655,12 +1676,12 @@
       restList.innerHTML = '';
       rest.forEach(({ player: p, place }) => {
         const li = document.createElement('li');
-        li.className = 'ranking-row';
+        li.className = `ranking-row${place === 1 ? ' rank-1' : ''}`;
         li.innerHTML = `
           <div class="ranking-row-left">
             <span class="rank-num-circle${place <= 3 ? ` r${place}` : ''}">${place}</span>
             <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
-            <span class="ranking-player-name">${escapeHtml(p.name)}</span>
+            <span class="ranking-player-name">${place === 1 ? '👑 ' : ''}${escapeHtml(p.name)}</span>
           </div>
           <span class="score-star-pill">⭐ ${p.score}</span>
         `;
@@ -1721,6 +1742,11 @@
       saveProfile();
       if (soundEnabled) playSound('tick');
     });
+    $('btn-theme-toggle')?.addEventListener('click', () => {
+      applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+      saveProfile();
+      playSound('tick');
+    });
     $('btn-open-info')?.addEventListener('click', () => openModal('modal-info'));
     $('btn-open-avatar-modal')?.addEventListener('click', () => {
       renderAvatarPicker();
@@ -1732,6 +1758,42 @@
     });
     $('btn-open-private')?.addEventListener('click', () => showView('private'));
     $('btn-open-offline')?.addEventListener('click', () => openModal('modal-offline'));
+
+    // PWA Web App Install ("Descargar App")
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && $('btn-install-app')) {
+      $('btn-install-app').classList.add('hidden');
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if ($('install-app-label')) $('install-app-label').textContent = 'DESCARGAR APP (INSTALAR)';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      $('btn-install-app')?.classList.add('hidden');
+      showToast('✅ ¡STOPIX instalada en tu pantalla de inicio!');
+    });
+    $('btn-install-app')?.addEventListener('click', async () => {
+      playSound('tick');
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          $('btn-install-app')?.classList.add('hidden');
+        }
+      } else {
+        openModal('modal-install');
+      }
+    });
+
+    $('btn-playstore-soon')?.addEventListener('click', () => {
+      playSound('tick');
+      closeModal('modal-offline');
+      showToast('🚀 La app de STOPIX llegará pronto a Google Play Store para jugar sin internet.');
+    });
 
     $('btn-rooms-back')?.addEventListener('click', () => showView('home'));
     $('btn-private-back')?.addEventListener('click', () => showView('home'));

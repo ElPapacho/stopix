@@ -57,14 +57,19 @@
     <main id="view-home" class="view active">
       <div class="home-stage">
         <header class="home-topbar">
-          <button id="btn-sound-toggle" class="hex-btn" type="button" aria-label="Activar o silenciar sonidos" title="Sonido">🔊</button>
+          <div class="home-topbar-side">
+            <button id="btn-sound-toggle" class="hex-btn" type="button" aria-label="Activar o silenciar sonidos" title="Sonido">🔊</button>
+            <button id="btn-theme-toggle" class="hex-btn" type="button" aria-label="Cambiar modo claro u oscuro" title="Modo claro / oscuro">☀️</button>
+          </div>
           <div class="stopix-logo-wrap" translate="no">
             <div class="stopix-logo-rays">
               <span class="stopix-wordmark">STOPIX</span>
             </div>
             <p class="stopix-tagline">BASTA · STOP · TUTTI FRUTTI</p>
           </div>
-          <button id="btn-open-info" class="hex-btn" type="button" aria-label="Reglas e información" title="Cómo jugar">ℹ️</button>
+          <div class="home-topbar-side home-topbar-side-right">
+            <button id="btn-open-info" class="hex-btn" type="button" aria-label="Reglas e información" title="Cómo jugar">ℹ️</button>
+          </div>
         </header>
 
         <!-- Centered Avatar Showcase -->
@@ -79,7 +84,7 @@
         <!-- Centered Name Input -->
         <div class="home-name-box">
           <label for="player-name" class="sr-only">Nombre o Apodo</label>
-          <input type="text" id="player-name" class="home-name-input" maxlength="18" placeholder="TU APODO..." value="Jugador 1" autocomplete="off" />
+          <input type="text" id="player-name" class="home-name-input" maxlength="18" placeholder="Tu apodo..." value="Jugador 1" autocomplete="off" />
         </div>
 
         <!-- Direct Join-by-Code Bar (works for Public & Private rooms) -->
@@ -98,7 +103,12 @@
 
           <button id="btn-open-offline" class="arcade-cta arcade-cta-dark" type="button">
             <span class="cta-hex">📡</span>
-            <span class="cta-label">SIN WI-FI · RED LOCAL</span>
+            <span class="cta-label">JUGAR OFFLINE · SIN WI-FI</span>
+          </button>
+
+          <button id="btn-install-app" class="arcade-cta arcade-cta-cyan" type="button">
+            <span class="cta-hex">📲</span>
+            <span class="cta-label" id="install-app-label">DESCARGAR APP (WEB)</span>
           </button>
         </div>
       </div>
@@ -503,23 +513,44 @@
     </div>
   </div>
 
-  <!-- MODAL: OFFLINE / SIN WI-FI -->
-  <div id="modal-offline" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Modo sin Wi-Fi">
+  <!-- MODAL: OFFLINE / PLAY STORE -->
+  <div id="modal-offline" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Modo Offline en Play Store">
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
-        <h3>📡 Sin Wi-Fi · Red Local</h3>
+        <h3>📡 Jugar Offline · Sin Wi-Fi</h3>
         <button type="button" class="hex-btn" data-close-modal="modal-offline" aria-label="Cerrar">✕</button>
       </div>
       <p class="muted-text">
-        El celular del anfitrión actúa como servidor para todos los conectados a su Zona Wi-Fi (Hotspot) sin gastar internet.
+        El modo <strong>Offline (Sin Internet)</strong> convierte tu celular en servidor local usando tu Zona Wi-Fi (Hotspot) para jugar con tus amigos sin gastar datos.
       </p>
       <div class="offline-note">
-        <strong>En navegador web:</strong> requiere la <strong>App Android (Play Store)</strong> o un servidor local corriendo en tu Wi-Fi.
+        <strong>📱 Exclusivo de la App de Android:</strong> Esta función estará disponible en la app oficial de <strong>STOPIX en Google Play Store</strong> (¡próximamente disponible!).
       </div>
       <div style="margin-top:16px;">
-        <button id="btn-scan-local" class="arcade-cta arcade-cta-cyan" type="button">
-          <span class="cta-hex">🔍</span>
-          <span class="cta-label">BUSCAR SALAS EN RED</span>
+        <button id="btn-playstore-soon" class="arcade-cta arcade-cta-emerald" type="button">
+          <span class="cta-hex">▶</span>
+          <span class="cta-label">PRÓXIMAMENTE EN PLAY STORE</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALAR APP WEB (PWA) -->
+  <div id="modal-install" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Instalar STOPIX">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3>📲 Instalar STOPIX en tu celular</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-install" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted-text">Instala la versión web como app directa en tu pantalla de inicio sin ocupar espacio:</p>
+      <ul class="info-list" style="margin-top:12px;">
+        <li><strong>Android (Chrome / Samsung):</strong> toca el menú <strong>⋮</strong> arriba a la derecha y elige <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla de inicio"</strong>.</li>
+        <li><strong>iPhone (Safari):</strong> toca el botón <strong>Compartir ⬆️</strong> abajo y elige <strong>"Agregar a inicio"</strong>.</li>
+      </ul>
+      <div style="margin-top:16px;">
+        <button type="button" class="arcade-cta arcade-cta-amber" data-close-modal="modal-install">
+          <span class="cta-hex">✓</span>
+          <span class="cta-label">ENTENDIDO</span>
         </button>
       </div>
     </div>

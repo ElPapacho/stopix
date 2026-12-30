@@ -72,6 +72,7 @@ function defaultRules() {
 const rooms = new Map();
 
 const VOTING_SECONDS_PER_CAT = 15;
+const RESULTS_SECONDS = 12;
 
 function getReportThreshold(room) {
   const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
@@ -118,6 +119,9 @@ function sanitizeRoomState(room) {
     votingTimeLeft: room.phase === 'voting' ? (room.votingTimeLeft || 0) : undefined,
     votingDuration: room.phase === 'voting' ? VOTING_SECONDS_PER_CAT : undefined,
     votingReadyIds: room.phase === 'voting' ? Array.from(room.votingReady || []) : undefined,
+    resultsTimeLeft: room.phase === 'results' ? (room.resultsTimeLeft || 0) : undefined,
+    resultsDuration: room.phase === 'results' ? RESULTS_SECONDS : undefined,
+    resultsReadyIds: room.phase === 'results' ? Array.from(room.resultsReady || []) : undefined,
     playerVotes: room.phase === 'voting' ? (room.playerVotes || {}) : undefined,
     reports: serializeReports(room),
     reportThreshold: getReportThreshold(room),
@@ -251,6 +255,35 @@ function clearVotingTimers(room) {
     clearTimeout(room.votingAdvanceTimeout);
     room.votingAdvanceTimeout = null;
   }
+  if (room.resultsInterval) {
+    clearInterval(room.resultsInterval);
+    room.resultsInterval = null;
+  }
+}
+
+function advanceFromResults(room) {
+  if (room.phase !== 'results') return;
+  clearVotingTimers(room);
+  if (room.currentRound >= room.rules.totalRounds) {
+    room.phase = 'gameover';
+    broadcastRoom(room, 'game_over');
+  } else {
+    startRound(room);
+  }
+}
+
+function checkAllHumansReadyForNext(room) {
+  if (room.phase !== 'results') return;
+  const connectedHumans = room.players.filter((p) => !p.isBot && p.connected);
+  if (connectedHumans.length === 0) return;
+  const allReady = connectedHumans.every((p) => room.resultsReady && room.resultsReady.has(p.id));
+  if (allReady) {
+    clearVotingTimers(room);
+    broadcastRoom(room, 'room_updated');
+    room.votingAdvanceTimeout = setTimeout(() => {
+      advanceFromResults(room);
+    }, 350);
+  }
 }
 
 function findNextVotableCategoryIndex(room, startIdx) {
@@ -274,7 +307,23 @@ function finishVotingPhase(room) {
   clearVotingTimers(room);
   computeScores(room);
   room.phase = 'results';
+  room.resultsTimeLeft = RESULTS_SECONDS;
+  room.resultsReady = new Set();
   broadcastRoom(room, 'round_results');
+
+  room.resultsInterval = setInterval(() => {
+    if (room.phase !== 'results') {
+      clearVotingTimers(room);
+      return;
+    }
+    room.resultsTimeLeft -= 1;
+    if (room.resultsTimeLeft <= 0) {
+      room.resultsTimeLeft = 0;
+      advanceFromResults(room);
+    } else {
+      broadcastRoom(room, 'results_tick');
+    }
+  }, 1000);
 }
 
 function resolveCurrentVotingCategory(room) {
@@ -402,9 +451,7 @@ function finalizeRound(room, stoppedById) {
       startVotingCategory(room, firstIdx, true);
     }
   } else {
-    computeScores(room);
-    room.phase = 'results';
-    broadcastRoom(room, 'round_results');
+    finishVotingPhase(room);
   }
 }
 
@@ -876,13 +923,16 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    if (type === 'ready_next_round' && room.phase === 'results') {
+      room.resultsReady = room.resultsReady || new Set();
+      room.resultsReady.add(currentPlayerId);
+      broadcastRoom(room, 'room_updated');
+      checkAllHumansReadyForNext(room);
+      return;
+    }
+
     if (type === 'next_round' && currentPlayerId === room.hostId && room.phase === 'results') {
-      if (room.currentRound >= room.rules.totalRounds) {
-        room.phase = 'gameover';
-        broadcastRoom(room, 'game_over');
-      } else {
-        startRound(room);
-      }
+      advanceFromResults(room);
       return;
     }
 
@@ -925,6 +975,8 @@ wss.on('connection', (ws) => {
     broadcastRoom(room, 'room_updated');
     if (room.phase === 'voting') {
       checkAllHumansValidated(room);
+    } else if (room.phase === 'results') {
+      checkAllHumansReadyForNext(room);
     }
   });
 });

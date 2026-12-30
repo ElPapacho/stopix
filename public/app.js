@@ -425,8 +425,11 @@
         if (state.room.phase === 'lobby') {
           renderLobby();
         } else if (state.room.phase === 'voting') {
-          renderVoting();
-        } else if (state.room.phase === 'playing' && !$('modal-play-drawer').classList.contains('hidden')) {
+          renderVoting(false);
+        } else if (state.room.phase === 'results') {
+          renderResults();
+        }
+        if (!$('modal-play-drawer').classList.contains('hidden') && state.activeDrawer === 'players') {
           renderPlayDrawer('players');
         }
         break;
@@ -472,6 +475,10 @@
 
       case 'voting_tick':
         updateVotingTimer(state.room.votingTimeLeft, state.room.votingDuration || 15);
+        break;
+
+      case 'results_tick':
+        updateResultsTimer(state.room.resultsTimeLeft, state.room.resultsDuration || 12);
         break;
 
       case 'player_reported':
@@ -935,34 +942,103 @@
     const body = $('drawer-body');
     const title = $('drawer-title');
     if (!state.room) return;
+    const room = state.room;
 
-    if (mode === 'players') {
-      title.textContent = `Jugadores (${state.room.players.length})`;
-      const totalCats = state.room.rules.categories.length;
-      body.innerHTML = `<ul class="player-list">${state.room.players
-        .map(
-          (p) => `
+    if (mode === 'info') {
+      title.textContent = 'ⓘ INFORMACIÓN';
+      const r = room.rules || {};
+      const stopLabel = r.minToStop === 'all' ? 'TODAS' : r.minToStop === 'half' ? 'MITAD' : 'LIBRE';
+      const timeLabel = r.roundTime > 0 ? `${r.roundTime}s` : 'LIBRE';
+      const excluded = new Set(r.excludedLetters || []);
+      const allL = (state.allLetters && state.allLetters.length ? state.allLetters : 'ABCDEFGHIJKLMNOPRSTUV'.split(''))
+        .filter((l) => !excluded.has(l));
+      const usedSet = new Set(room.usedLetters || []);
+
+      body.innerHTML = `
+        <div class="info-stats-grid">
+          <div class="info-stat-box">
+            <span class="info-stat-icon">🔄</span>
+            <span class="info-stat-label">Rondas</span>
+            <span class="info-stat-val">${room.currentRound}/${r.totalRounds || 5}</span>
+          </div>
+          <div class="info-stat-box">
+            <span class="info-stat-icon">✋</span>
+            <span class="info-stat-label">STOP</span>
+            <span class="info-stat-val">${stopLabel}</span>
+          </div>
+          <div class="info-stat-box">
+            <span class="info-stat-icon">⏱</span>
+            <span class="info-stat-label">Tiempo</span>
+            <span class="info-stat-val">${timeLabel}</span>
+          </div>
+        </div>
+        <div class="info-pts-strip">
+          <span class="info-pts-chip">Única: +${r.ptsUnique ?? 10}</span>
+          <span class="info-pts-chip">Repetida: +${r.ptsDuplicate ?? 5}</span>
+          ${r.ptsStopBonus ? `<span class="info-pts-chip">Bono STOP: +${r.ptsStopBonus}</span>` : ''}
+          ${r.ptsEmpty ? `<span class="info-pts-chip">Vacía: ${r.ptsEmpty}</span>` : ''}
+        </div>
+        <div class="info-letters-header">🔤 LETRAS (${usedSet.size}/${allL.length} usadas)</div>
+        <div class="info-letters-grid">
+          ${allL
+            .map((l) => {
+              const isCur = l === room.currentLetter;
+              const isUsed = usedSet.has(l);
+              return `<span class="info-letter-chip${isCur ? ' current' : isUsed ? ' used' : ''}">${l}</span>`;
+            })
+            .join('')}
+        </div>
+      `;
+    } else if (mode === 'players') {
+      title.textContent = `👥 JUGADORES ${room.players.length}/10`;
+      const sorted = [...room.players].sort((a, b) => b.score - a.score);
+      const readySet = new Set(
+        room.phase === 'voting'
+          ? (room.votingReadyIds || [])
+          : room.phase === 'results'
+            ? (room.resultsReadyIds || [])
+            : []
+      );
+      body.innerHTML = `<ul class="player-list">${sorted
+        .map((p) => {
+          const isReady = readySet.has(p.id);
+          return `
           <li class="player-item">
             <div class="player-item-left">
               <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
               <span>${escapeHtml(p.name)}</span>
             </div>
-            <span class="standing-score">${p.filledCount || 0}/${totalCats} · ${p.score} pts</span>
-          </li>`
-        )
+            <div class="drawer-player-right">
+              <span class="score-star-pill">⭐ ${p.score}</span>
+              ${isReady ? '<span class="ready-check-badge" title="Listo">✓</span>' : ''}
+            </div>
+          </li>`;
+        })
         .join('')}</ul>`;
     } else {
-      title.textContent = '💬 Chat en vivo';
-      const msgs = state.room.chat || [];
+      title.textContent = '💬 Chat General';
+      const msgs = room.chat || [];
+      const reactions = ['😄', '😜', '😡', '🤩', '🥳', '😭', '😍', '🔥'];
       body.innerHTML = `
         <div class="chat-messages" id="drawer-chat-msgs">
           ${msgs.length ? msgs.map((m) => `<div class="chat-msg"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong>${escapeHtml(m.text)}</div>`).join('') : '<div class="muted-text-sm">Sin mensajes aún.</div>'}
         </div>
+        <div class="chat-reactions-strip">
+          ${reactions.map((em) => `<button type="button" class="chat-react-btn" data-react="${em}">${em}</button>`).join('')}
+        </div>
         <form id="drawer-chat-form" class="chat-form" autocomplete="off">
-          <input type="text" id="drawer-chat-input" maxlength="140" placeholder="Escribe…" />
+          <input type="text" id="drawer-chat-input" maxlength="140" placeholder="Escribe en el chat…" />
           <button type="submit" class="btn-mini btn-mini-accent">Enviar</button>
         </form>
       `;
+      const msgBox = $('drawer-chat-msgs');
+      if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+      body.querySelectorAll('.chat-react-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playSound('tick');
+          sendWS({ type: 'chat_message', text: btn.dataset.react });
+        });
+      });
       const f = $('drawer-chat-form');
       f?.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1115,64 +1191,163 @@
     updateVotingTimer(room.votingTimeLeft, room.votingDuration || 15);
   }
 
+  function updateResultsTimer(timeLeft, totalTime) {
+    const barEl = $('results-timer-bar-fill');
+    const badgeEl = $('results-timer-badge');
+    if (!barEl || !badgeEl) return;
+    const total = totalTime || 12;
+    const left = Math.max(0, Number(timeLeft || 0));
+    badgeEl.textContent = `${left}s`;
+    const pct = Math.max(0, Math.min(100, (left / total) * 100));
+    barEl.style.width = `${pct}%`;
+    const isUrgent = left <= 3;
+    badgeEl.classList.toggle('urgent', isUrgent);
+    barEl.classList.toggle('urgent', isUrgent);
+    barEl.classList.toggle('warn', !isUrgent);
+  }
+
   function renderResults() {
     const room = state.room;
-    $('results-title').textContent = `Ronda ${room.currentRound} · Letra ${room.currentLetter}`;
+    if (!room) return;
+    $('results-title').textContent = `RANKING DE LA RONDA ${room.currentRound}/${room.rules.totalRounds}`;
     const stopper = room.players.find((p) => p.id === room.stoppedBy);
-    $('results-subtitle').textContent = stopper ? `${stopper.name} presionó STOP` : 'Tiempo terminado';
+    $('results-subtitle').textContent = stopper
+      ? `Letra ${room.currentLetter} · ${stopper.name} presionó STOP`
+      : `Letra ${room.currentLetter} · Tiempo terminado`;
 
-    const nextBtn = $('btn-next-round');
-    nextBtn.classList.toggle('hidden', !isHost());
-    nextBtn.querySelector('.cta-label').textContent =
-      room.currentRound >= room.rules.totalRounds ? 'VER PODIO FINAL' : 'SIGUIENTE RONDA';
+    // Sort strictly by points earned in THIS round!
+    const roundRanked = [...room.players].sort((a, b) => {
+      const ra = (room.roundScores && room.roundScores[a.id]?.total) || 0;
+      const rb = (room.roundScores && room.roundScores[b.id]?.total) || 0;
+      if (rb !== ra) return rb - ra;
+      return b.score - a.score;
+    });
 
-    const wrap = $('results-table-wrap');
-    let html = '<table class="score-table"><thead><tr><th>Jugador</th>';
-    room.rules.categories.forEach((c) => (html += `<th>${escapeHtml(c)}</th>`));
-    html += '<th>Ronda</th></tr></thead><tbody>';
-
-    room.players.forEach((p) => {
-      const rs = room.roundScores[p.id] || { total: 0, byCategory: {} };
-      html += `<tr><td><strong class="player-inline">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</strong></td>`;
-      room.rules.categories.forEach((cat) => {
-        const item = rs.byCategory[cat] || { word: '', pts: 0, status: 'empty' };
-        const label = item.word ? `${escapeHtml(item.word)} (${item.pts > 0 ? '+' + item.pts : item.pts})` : `— (${item.pts})`;
-        html += `<td><span class="word-pill ${item.status}">${label}</span></td>`;
+    const rankList = $('round-ranking-list');
+    if (rankList) {
+      rankList.innerHTML = '';
+      roundRanked.forEach((p, idx) => {
+        const rs = (room.roundScores && room.roundScores[p.id]) || { total: 0 };
+        const pos = idx + 1;
+        const li = document.createElement('li');
+        li.className = `ranking-row${pos <= 3 ? ` rank-${pos}` : ''}`;
+        li.style.animationDelay = `${idx * 45}ms`;
+        li.innerHTML = `
+          <div class="ranking-row-left">
+            <span class="rank-num-circle${pos <= 3 ? ` r${pos}` : ''}">${pos}</span>
+            <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
+            <div class="ranking-player-info">
+              <span class="ranking-player-name">${escapeHtml(p.name)}</span>
+              <span class="ranking-player-sub">Total partida: ${p.score} pts</span>
+            </div>
+          </div>
+          <span class="score-star-pill">⭐ ${rs.total}</span>
+        `;
+        rankList.appendChild(li);
       });
-      const bonusTxt = rs.stopBonus ? ` (+${rs.stopBonus} STOP)` : '';
-      html += `<td><strong>${rs.total} pts</strong>${bonusTxt ? `<br><small class="muted-text-sm">${bonusTxt}</small>` : ''}</td></tr>`;
-    });
-    html += '</tbody></table>';
-    wrap.innerHTML = html;
+    }
 
-    const sorted = [...room.players].sort((a, b) => b.score - a.score);
-    const sList = $('standings-list');
-    sList.innerHTML = '';
-    sorted.forEach((p, idx) => {
-      const li = document.createElement('li');
-      li.className = 'standing-row';
-      li.innerHTML = `
-        <span class="player-inline">#${idx + 1} ${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</span>
-        <span class="standing-score">${p.score} pts</span>
-      `;
-      sList.appendChild(li);
-    });
+    // Collapsible detailed word-by-word table
+    const wrap = $('results-table-wrap');
+    if (wrap) {
+      let html = '<table class="score-table"><thead><tr><th>Jugador</th>';
+      room.rules.categories.forEach((c) => (html += `<th>${escapeHtml(c)}</th>`));
+      html += '<th>Ronda</th></tr></thead><tbody>';
+
+      roundRanked.forEach((p) => {
+        const rs = (room.roundScores && room.roundScores[p.id]) || { total: 0, byCategory: {} };
+        html += `<tr><td><strong class="player-inline">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(p.name)}</strong></td>`;
+        room.rules.categories.forEach((cat) => {
+          const item = (rs.byCategory && rs.byCategory[cat]) || { word: '', pts: 0, status: 'empty' };
+          const label = item.word ? `${escapeHtml(item.word)} (${item.pts > 0 ? '+' + item.pts : item.pts})` : `— (${item.pts})`;
+          html += `<td><span class="word-pill ${item.status}">${label}</span></td>`;
+        });
+        const bonusTxt = rs.stopBonus ? ` (+${rs.stopBonus} STOP)` : '';
+        html += `<td><strong>${rs.total} pts</strong>${bonusTxt ? `<br><small class="muted-text-sm">${bonusTxt}</small>` : ''}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    // Ready button ("TODO LISTO")
+    const readyIds = room.resultsReadyIds || [];
+    const iAmReady = readyIds.includes(state.playerId);
+    const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
+    const isLast = room.currentRound >= room.rules.totalRounds;
+    const readyBtn = $('btn-ready-next');
+    const readyLabel = $('results-ready-label');
+    const readyHint = $('results-ready-hint');
+
+    if (readyBtn && readyLabel) {
+      readyBtn.disabled = iAmReady;
+      readyBtn.classList.toggle('vote-locked', iAmReady);
+      readyLabel.textContent = iAmReady
+        ? `LISTO (${readyIds.length}/${Math.max(1, connectedHumans)})`
+        : isLast
+          ? 'VER PODIO FINAL'
+          : 'TODO LISTO';
+    }
+    if (readyHint) {
+      readyHint.textContent = iAmReady
+        ? 'Esperando a los demás jugadores…'
+        : isLast
+          ? '¡Última ronda completada! Pulsa para ver el podio'
+          : 'Pulsa cuando estés listo para la siguiente ronda';
+    }
+
+    updateResultsTimer(room.resultsTimeLeft, room.resultsDuration || 12);
   }
 
   function renderGameOver() {
     const sorted = [...state.room.players].sort((a, b) => b.score - a.score);
-    const list = $('podium-list');
-    list.innerHTML = '';
-    const medals = ['🥇', '🥈', '🥉'];
-    sorted.forEach((p, idx) => {
-      const div = document.createElement('div');
-      div.className = 'standing-row';
-      div.innerHTML = `
-        <span class="player-inline">${medals[idx] || `#${idx + 1}`} ${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')} <strong>${escapeHtml(p.name)}</strong></span>
-        <span class="standing-score">${p.score} pts</span>
-      `;
-      list.appendChild(div);
-    });
+    const stage = $('podium-stage');
+    const restWrap = $('podium-rest-wrap');
+    const restList = $('podium-rest-list');
+
+    if (stage) {
+      stage.innerHTML = '';
+      // Display order: 2nd (left), 1st (center), 3rd (right)
+      const order = [];
+      if (sorted[1]) order.push({ player: sorted[1], place: 2 });
+      if (sorted[0]) order.push({ player: sorted[0], place: 1 });
+      if (sorted[2]) order.push({ player: sorted[2], place: 3 });
+
+      order.forEach(({ player: p, place }, i) => {
+        const col = document.createElement('div');
+        col.className = `podium-col place-${place}`;
+        col.style.animationDelay = `${i * 90}ms`;
+        col.innerHTML = `
+          ${place === 1 ? '<span class="podium-crown">👑</span>' : ''}
+          <div class="podium-avatar-ring">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-card')}</div>
+          <span class="podium-name">${escapeHtml(p.name)}</span>
+          <span class="podium-pts">⭐ ${p.score} pts</span>
+          <div class="podium-block">${place}</div>
+        `;
+        stage.appendChild(col);
+      });
+    }
+
+    // 4th place onwards table
+    const rest = sorted.slice(3);
+    if (restWrap && restList) {
+      restWrap.classList.toggle('hidden', rest.length === 0);
+      restList.innerHTML = '';
+      rest.forEach((p, idx) => {
+        const pos = idx + 4;
+        const li = document.createElement('li');
+        li.className = 'ranking-row';
+        li.innerHTML = `
+          <div class="ranking-row-left">
+            <span class="rank-num-circle">${pos}</span>
+            <span class="player-avatar-dot">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite-sm')}</span>
+            <span class="ranking-player-name">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="score-star-pill">⭐ ${p.score}</span>
+        `;
+        restList.appendChild(li);
+      });
+    }
+
     $('btn-play-again').classList.toggle('hidden', !isHost());
   }
 
@@ -1434,21 +1609,27 @@
       sendWS({ type: 'start_game' });
     });
 
-    // Play screen actions
-    $('btn-play-players')?.addEventListener('click', () => renderPlayDrawer('players'));
-    $('btn-play-chat')?.addEventListener('click', () => renderPlayDrawer('chat'));
-    $('btn-play-leave')?.addEventListener('click', leaveCurrentRoom);
+    // Unified HUD drawers (info, players, chat) & leave across Play, Voting & Results
+    document.querySelectorAll('[data-drawer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playSound('tick');
+        renderPlayDrawer(btn.dataset.drawer);
+      });
+    });
+    document.querySelectorAll('[data-leave-room]').forEach((btn) => {
+      btn.addEventListener('click', leaveCurrentRoom);
+    });
     $('btn-stop')?.addEventListener('click', () => sendWS({ type: 'trigger_stop', answers: state.answers }));
 
     // Voting, Results, Game Over
-    $('btn-vote-players')?.addEventListener('click', () => renderPlayDrawer('players'));
-    $('btn-vote-chat')?.addEventListener('click', () => renderPlayDrawer('chat'));
-    $('btn-vote-leave')?.addEventListener('click', leaveCurrentRoom);
     $('btn-confirm-vote')?.addEventListener('click', () => {
       playSound('tick');
       sendWS({ type: 'confirm_category_vote' });
     });
-    $('btn-next-round')?.addEventListener('click', () => sendWS({ type: 'next_round' }));
+    $('btn-ready-next')?.addEventListener('click', () => {
+      playSound('tick');
+      sendWS({ type: 'ready_next_round' });
+    });
     $('btn-play-again')?.addEventListener('click', () => sendWS({ type: 'play_again' }));
     $('btn-back-home')?.addEventListener('click', leaveCurrentRoom);
   }

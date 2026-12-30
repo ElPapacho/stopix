@@ -295,8 +295,8 @@
     <main id="view-play" class="view">
       <header class="play-stopots-bar">
         <div class="play-bar-side">
-          <button id="btn-play-players" class="hex-btn" type="button" aria-label="Ver jugadores">👥</button>
-          <span id="play-round-badge" class="round-chip">1/5</span>
+          <button class="hex-btn" type="button" data-drawer="info" aria-label="Información y letras">ⓘ</button>
+          <button class="hex-btn" type="button" data-drawer="players" aria-label="Ver jugadores y tabla">👥</button>
         </div>
 
         <div class="letter-hex-hero" id="letter-octagon-badge">
@@ -306,10 +306,13 @@
         </div>
 
         <div class="play-bar-side">
-          <button id="btn-play-chat" class="hex-btn" type="button" aria-label="Abrir chat">💬</button>
-          <button id="btn-play-leave" class="hex-btn hex-btn-danger" type="button" aria-label="Salir">✕</button>
+          <button class="hex-btn" type="button" data-drawer="chat" aria-label="Abrir chat">💬</button>
+          <button class="hex-btn hex-btn-danger" type="button" data-leave-room aria-label="Salir">✕</button>
         </div>
       </header>
+      <div class="play-round-subbar">
+        <span id="play-round-badge" class="round-chip">Ronda 1/5</span>
+      </div>
 
       <form id="answers-form" class="answers-grid-2col" autocomplete="off"></form>
 
@@ -331,12 +334,12 @@
 
     <!-- VIEW 6: VOTING PHASE (Stopots Category-by-Category) -->
     <main id="view-voting" class="view">
-      <header class="play-hud play-stopots-bar">
-        <div class="hud-left">
-          <button id="btn-vote-players" class="hex-btn" type="button" aria-label="Jugadores">
+      <header class="play-stopots-bar">
+        <div class="play-bar-side">
+          <button class="hex-btn" type="button" data-drawer="info" aria-label="Información y letras">ⓘ</button>
+          <button class="hex-btn" type="button" data-drawer="players" aria-label="Jugadores y tabla">
             👥 <span id="vote-players-badge" class="hex-badge">1</span>
           </button>
-          <span class="round-chip" id="vote-round-chip">R1/5</span>
         </div>
 
         <div class="letter-hex-hero" aria-label="Letra actual">
@@ -345,9 +348,9 @@
           </div>
         </div>
 
-        <div class="hud-right">
-          <button id="btn-vote-chat" class="hex-btn" type="button" aria-label="Chat">💬</button>
-          <button id="btn-vote-leave" class="hex-btn hex-btn-danger" type="button" aria-label="Salir">✕</button>
+        <div class="play-bar-side">
+          <button class="hex-btn" type="button" data-drawer="chat" aria-label="Chat general">💬</button>
+          <button class="hex-btn hex-btn-danger" type="button" data-leave-room aria-label="Salir">✕</button>
         </div>
       </header>
 
@@ -376,42 +379,71 @@
       </div>
     </main>
 
-    <!-- VIEW 7: ROUND RESULTS -->
+    <!-- VIEW 7: ROUND RANKING (Stopots Style) -->
     <main id="view-results" class="view">
-      <div class="sub-topbar">
-        <span style="width:44px;"></span>
-        <div style="text-align:center;">
-          <h2 id="results-title" class="sub-title">Resultados</h2>
-          <p id="results-subtitle" class="muted-text-sm"></p>
+      <header class="play-stopots-bar">
+        <div class="play-bar-side">
+          <button class="hex-btn" type="button" data-drawer="info" aria-label="Información y letras">ⓘ</button>
+          <button class="hex-btn" type="button" data-drawer="players" aria-label="Tabla general">👥</button>
         </div>
-        <span style="width:44px;"></span>
-      </div>
 
-      <div class="results-layout">
-        <div class="panel table-panel">
-          <div id="results-table-wrap" class="table-scroll"></div>
+        <div class="letter-hex-hero" aria-label="Ranking de la ronda">
+          <div class="letter-hex-inner">
+            <span class="play-letter-char" style="font-size:clamp(1.8rem,6vw,2.4rem);">🏆</span>
+          </div>
         </div>
-        <aside class="panel standings-panel">
-          <h3>Tabla General</h3>
-          <ul id="standings-list" class="standings-list"></ul>
-        </aside>
-      </div>
 
-      <div style="margin-top:16px;">
-        <button id="btn-next-round" class="arcade-cta arcade-cta-amber" type="button">
-          <span class="cta-hex">→</span>
-          <span class="cta-label">SIGUIENTE RONDA</span>
+        <div class="play-bar-side">
+          <button class="hex-btn" type="button" data-drawer="chat" aria-label="Chat general">💬</button>
+          <button class="hex-btn hex-btn-danger" type="button" data-leave-room aria-label="Salir">✕</button>
+        </div>
+      </header>
+
+      <section class="round-ranking-stage">
+        <div class="vote-cat-header">
+          <h2 id="results-title" class="vote-category-title">RANKING DE LA RONDA 1/5</h2>
+          <p id="results-subtitle" class="vote-progress-sub"></p>
+        </div>
+
+        <ul id="round-ranking-list" class="round-ranking-list"></ul>
+
+        <details class="round-details-toggle">
+          <summary>📋 Ver detalle de respuestas de esta ronda</summary>
+          <div class="panel table-panel" style="margin-top:10px;">
+            <div id="results-table-wrap" class="table-scroll"></div>
+          </div>
+        </details>
+      </section>
+
+      <div class="play-stop-footer">
+        <div id="results-ready-hint" class="stop-hint-compact">La siguiente ronda inicia automáticamente</div>
+        <button id="btn-ready-next" class="arcade-cta arcade-cta-amber" type="button">
+          <span class="cta-hex">▶</span>
+          <span class="cta-label" id="results-ready-label">TODO LISTO</span>
         </button>
+        <div class="bottom-timer-track">
+          <span class="timer-clock-circle" aria-hidden="true">⏱</span>
+          <div class="timer-bar-wrap">
+            <div id="results-timer-bar-fill" class="timer-bar-fill striped-bar warn"></div>
+          </div>
+          <span class="timer-clock-badge" id="results-timer-badge">12s</span>
+        </div>
       </div>
     </main>
 
-    <!-- VIEW 8: GAME OVER PODIUM -->
+    <!-- VIEW 8: GAME OVER PODIUM (1-2-3 Podium + 4th+ Table) -->
     <main id="view-gameover" class="view">
-      <div class="panel gameover-card">
-        <span class="trophy-icon">🏆</span>
-        <h2>¡Fin de la Partida!</h2>
-        <p class="muted-text">Clasificación final</p>
-        <div id="podium-list" class="podium-list"></div>
+      <div class="panel gameover-card gameover-podium-card">
+        <h2 class="vote-category-title">🏆 PODIO FINAL</h2>
+        <p class="muted-text" style="margin-top:4px;">Ranking total de la partida</p>
+
+        <div id="podium-stage" class="podium-stage"></div>
+
+        <div id="podium-rest-wrap" class="podium-rest-wrap hidden">
+          <h3 class="podium-rest-title">Clasificación (4° en adelante)</h3>
+          <ul id="podium-rest-list" class="round-ranking-list"></ul>
+        </div>
+
         <div class="gameover-actions">
           <button id="btn-play-again" class="arcade-cta arcade-cta-amber" type="button">
             <span class="cta-hex">↻</span>

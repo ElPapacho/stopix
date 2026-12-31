@@ -1494,7 +1494,7 @@ wss.on('connection', (ws) => {
     const humansLeft = room.players.filter((p) => !p.isBot && p.connected);
     if (humansLeft.length === 0) {
       if (room.isOfficial) {
-        // Reset official server room cleanly back to 1 initial bot after 8s if no human reconnects
+        // Reset official server room cleanly back to 1 initial bot after 10s if no human reconnects
         if (!room.cleanupTimeout) {
           room.cleanupTimeout = setTimeout(() => {
             room.cleanupTimeout = null;
@@ -1502,7 +1502,7 @@ wss.on('connection', (ws) => {
             if (stillEmpty) {
               resetOfficialRoomToLobby(room);
             }
-          }, 8000);
+          }, 10000);
         }
         return;
       }

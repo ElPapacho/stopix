@@ -486,6 +486,9 @@ function handleWSMessage(msg) {
     case 'draw_timer_tick':
       syncViewWithRoomPhase();
       netCallbacks.updateDrawTimer(state.room.timeLeft, state.room.rules.roundTime || 60);
+      if (state.room?.draw?.guessesLog?.length) {
+        netCallbacks.appendDrawGuessEntry(null);
+      }
       break;
 
     case 'draw_stroke':
@@ -501,12 +504,15 @@ function handleWSMessage(msg) {
       break;
 
     case 'draw_guess_msg':
-      if (msg.entry) netCallbacks.appendDrawGuessEntry(msg.entry);
+      netCallbacks.appendDrawGuessEntry(msg.entry || null);
       break;
 
     case 'draw_correct':
       playSound('vote');
-      if (msg.entry) netCallbacks.appendDrawGuessEntry(msg.entry);
+      netCallbacks.appendDrawGuessEntry(msg.entry || null);
+      if (msg.guesserName) {
+        showToast(`🎉 ¡${msg.guesserName} adivinó! +${msg.pts || 15} pts`);
+      }
       netCallbacks.renderDrawScreen(false);
       break;
 
@@ -519,11 +525,17 @@ function handleWSMessage(msg) {
       playSound('win');
       showPhaseBanner({
         theme: 'vote',
-        badge: '🎨 ¡FIN DEL DIBUJO!',
+        badge: msg.winnerName ? '🎉 ¡ADIVINADO!' : '⏱ ¡FIN DEL DIBUJO!',
         highlight: (msg.secretWord || '').toUpperCase(),
-        title: `Dibujó ${msg.drawerName || ''}`,
-        sub: 'Calculando puntajes de la ronda…',
-        durationMs: 2100
+        title: msg.winnerName
+          ? (msg.guessedCount > 1
+              ? `🏆 ¡Adivinó ${msg.winnerName} (+${msg.guessedCount - 1} más)!`
+              : `🏆 ¡Adivinó ${msg.winnerName}!`)
+          : 'Nadie adivinó esta vez',
+        sub: `🎨 Dibujó ${msg.drawerName || ''} · Calculando puntajes…`,
+        avatarId: msg.winnerAvatarId || null,
+        avatarVariant: msg.winnerAvatarVariant || 'base',
+        durationMs: 2200
       });
       netCallbacks.renderResults();
       showView('results');

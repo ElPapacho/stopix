@@ -161,9 +161,9 @@ export function renderDrawGuesses() {
 }
 
 export function appendDrawGuessEntry(entry) {
-  if (!state.room || !state.room.draw || !entry) return;
+  if (!state.room || !state.room.draw) return;
   state.room.draw.guessesLog = state.room.draw.guessesLog || [];
-  if (!state.room.draw.guessesLog.some((x) => x.id === entry.id)) {
+  if (entry && !state.room.draw.guessesLog.some((x) => x.id === entry.id)) {
     state.room.draw.guessesLog.push(entry);
   }
   renderDrawGuesses();

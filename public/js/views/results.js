@@ -26,7 +26,7 @@ export function updateResultsTimer(timeLeft, totalTime) {
 export function renderResults() {
   const room = state.room;
   if (!room) return;
-  $('results-title').textContent = `RANKING DE LA RONDA ${room.currentRound}/${room.rules.totalRounds}`;
+  $('results-title').textContent = `RANKING DE LA RONDA ${room.currentRound}/${room.effectiveTotalRounds || room.rules.totalRounds}`;
   const stopper = room.players.find((p) => p.id === room.stoppedBy);
   if (room.gameMode === 'draw' && room.lastRevealedWord) {
     $('results-subtitle').textContent = `Letra ${room.currentLetter} · 🎨 ${t('draw_word_was', 'La palabra era')}: ${room.lastRevealedWord.toUpperCase()}`;

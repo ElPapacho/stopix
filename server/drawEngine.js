@@ -341,7 +341,14 @@ function handleDrawGuess(room, playerId, rawText, ws) {
     const orderIdx = room.drawState.guessedIds.length;
     const pts = getGuessPoints(orderIdx);
     room.drawState.guessedIds.push(playerId);
-    room.drawState.guessOrder.push({ playerId, name: player.name, pts, order: orderIdx + 1 });
+    room.drawState.guessOrder.push({
+      playerId,
+      name: player.name,
+      avatarId: player.avatarId,
+      avatarVariant: player.avatarVariant || 'base',
+      pts,
+      order: orderIdx + 1
+    });
 
     const entry = {
       id: 'g_' + Date.now() + Math.random().toString(36).slice(2, 5),
@@ -451,15 +458,21 @@ function finishDrawTurn(room, reason = 'timeout') {
 
   room.roundScores = roundScores;
   room.lastRevealedWord = secretWord;
+  room.stoppedBy = null;
   room.phase = 'results';
   room.resultsTimeLeft = DRAW_RESULTS_SECONDS;
   room.resultsReady = new Set();
 
+  const firstWinner = guessOrder.length > 0 ? guessOrder[0] : null;
   broadcastRoom(room, 'draw_turn_ended', {
     secretWord,
     reason,
     drawerName: room.drawState.drawerName,
-    category: room.drawState.category
+    category: room.drawState.category,
+    winnerName: firstWinner ? firstWinner.name : '',
+    winnerAvatarId: firstWinner ? firstWinner.avatarId : null,
+    winnerAvatarVariant: firstWinner ? (firstWinner.avatarVariant || 'base') : 'base',
+    guessedCount: guessOrder.length
   });
 
   room.resultsInterval = setInterval(() => {

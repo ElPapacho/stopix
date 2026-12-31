@@ -121,11 +121,13 @@ function createStealthBot(existingPlayers = []) {
   const name = namePool[crypto.randomInt(0, namePool.length)];
   const av = AVATARS[crypto.randomInt(0, AVATARS.length)];
   const variant = AVATAR_VARIANTS[crypto.randomInt(0, AVATAR_VARIANTS.length)];
+  const botRanks = ['Nv. 1 · 🌱 Novato', 'Nv. 2 · 🌱 Novato', 'Nv. 3 · ⚡ Aprendiz', 'Nv. 5 · ⚡ Aprendiz', 'Nv. 7 · 🔥 Guerrero', 'Nv. 9 · 🔥 Guerrero'];
   return {
     id: 'b_' + Math.random().toString(36).slice(2, 9),
     name,
     avatarId: av.id,
     avatarVariant: variant.id,
+    rank: botRanks[crypto.randomInt(0, botRanks.length)],
     isBot: true,
     score: 0,
     connected: true,
@@ -366,7 +368,7 @@ function sanitizeRoomState(room) {
       name: p.name,
       avatarId: p.avatarId,
       avatarVariant: p.avatarVariant || 'base',
-      rank: p.rank || '',
+      rank: p.rank || 'Nv. 1 · 🌱 Novato',
       // Stealth bots in public/official rooms never reveal themselves as bots!
       isBot: room.isPublic ? false : !!p.isBot,
       score: p.score,
@@ -952,6 +954,8 @@ const server = http.createServer((req, res) => {
     };
     if (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json') {
       headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+    } else if (ext === '.png' || ext === '.svg' || ext === '.ico') {
+      headers['Cache-Control'] = 'public, max-age=604800, immutable';
     }
     res.writeHead(200, headers);
     res.end(content);

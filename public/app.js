@@ -154,7 +154,12 @@
   }
 
   function getAvatar(id) {
-    return state.avatars.find((a) => a.id === id) || state.avatars[0] || { id: 'kairo', name: 'Kairo', img: '/avatars/kairo.png', emoji: '⚡' };
+    const found = state.avatars.find((a) => a.id === id);
+    if (found) return found;
+    if (id && typeof id === 'string') {
+      return { id, name: id, img: `/avatars/${encodeURIComponent(id)}.png`, emoji: '🎮' };
+    }
+    return state.avatars[0] || { id: 'kairo', name: 'Kairo', img: '/avatars/kairo.png', emoji: '⚡' };
   }
 
   function getVariant(variantId) {
@@ -202,23 +207,45 @@
     return r > g && g > b && (r - b) > 12 && h >= 6 && h <= 46 && s >= 0.14 && s <= 0.78 && l >= 0.28 && l <= 0.89;
   }
 
-  function requestOutfitRecolor(avatarId, variantId) {
-    const key = `${avatarId}::${variantId}`;
-    if (recolorCache.has(key) || recolorInFlight.has(key)) return;
+  const recolorQueue = [];
+  let recolorActive = 0;
+  const MAX_CONCURRENT_RECOLOR = 3;
+
+  function drainRecolorQueue() {
+    while (recolorActive < MAX_CONCURRENT_RECOLOR && recolorQueue.length > 0) {
+      const job = recolorQueue.shift();
+      runRecolorJob(job.avatarId, job.variantId, job.key);
+    }
+  }
+
+  function runRecolorJob(avatarId, variantId, key) {
     const av = getAvatar(avatarId);
     const v = getVariant(variantId);
-    if (!av.img || !v || v.id === 'base') return;
+    if (!av.img || !v || v.id === 'base') {
+      recolorInFlight.delete(key);
+      return;
+    }
 
-    recolorInFlight.add(key);
+    recolorActive += 1;
     const img = new Image();
     img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    const finish = () => {
+      recolorInFlight.delete(key);
+      recolorActive = Math.max(0, recolorActive - 1);
+      drainRecolorQueue();
+    };
     img.onload = () => {
       try {
+        const natW = img.naturalWidth || 128;
+        const natH = img.naturalHeight || 128;
+        const scale = Math.min(1, 144 / Math.max(natW, natH));
         const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth || 128;
-        canvas.height = img.naturalHeight || 128;
+        canvas.width = Math.max(32, Math.round(natW * scale));
+        canvas.height = Math.max(32, Math.round(natH * scale));
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const d = imgData.data;
 
@@ -249,23 +276,51 @@
       } catch {
         // fallback to original sprite
       } finally {
-        recolorInFlight.delete(key);
+        finish();
       }
     };
-    img.onerror = () => recolorInFlight.delete(key);
+    img.onerror = finish;
     img.src = av.img;
   }
+
+  function requestOutfitRecolor(avatarId, variantId) {
+    const key = `${avatarId}::${variantId}`;
+    if (recolorCache.has(key) || recolorInFlight.has(key)) return;
+    const av = getAvatar(avatarId);
+    const v = getVariant(variantId);
+    if (!av.img || !v || v.id === 'base') return;
+
+    recolorInFlight.add(key);
+    recolorQueue.push({ avatarId, variantId, key });
+    drainRecolorQueue();
+  }
+
+  window.__stopixRetryImg = function (el) {
+    if (!el) return;
+    const baseSrc = el.getAttribute('data-base-src');
+    if (!baseSrc) return;
+    const tries = parseInt(el.getAttribute('data-retry') || '0', 10);
+    if (tries >= 2) {
+      el.onerror = null;
+      return;
+    }
+    el.setAttribute('data-retry', String(tries + 1));
+    setTimeout(() => {
+      el.src = `${baseSrc}?r=${tries + 1}`;
+    }, 450 * (tries + 1));
+  };
 
   function renderAvatarImg(avatarId, variantId = 'base', sizeClass = 'avatar-sprite-sm') {
     const av = getAvatar(avatarId);
     if (!av.img) return `<span>${av.emoji || '🎮'}</span>`;
+    const baseAttr = `data-base-src="${av.img}" decoding="async" onerror="window.__stopixRetryImg(this)"`;
     if (!variantId || variantId === 'base') {
-      return `<img src="${av.img}" alt="${escapeHtml(av.name)}" class="avatar-sprite ${sizeClass}" />`;
+      return `<img src="${av.img}" ${baseAttr} alt="${escapeHtml(av.name)}" class="avatar-sprite ${sizeClass}" />`;
     }
     const key = `${avatarId}::${variantId}`;
     const cached = recolorCache.get(key);
     if (!cached) requestOutfitRecolor(avatarId, variantId);
-    return `<img src="${cached || av.img}" data-recolor-key="${key}" alt="${escapeHtml(av.name)}" class="avatar-sprite ${sizeClass}" />`;
+    return `<img src="${cached || av.img}" ${baseAttr} data-recolor-key="${key}" alt="${escapeHtml(av.name)}" class="avatar-sprite ${sizeClass}" />`;
   }
 
   // Arcade Web Audio SFX (mobile-unlocked on first touch!)
@@ -671,9 +726,19 @@
     }
   }
 
+  function getPlayerLevel() {
+    const m = localStats.matchesPlayed || 0;
+    const w = localStats.wins || 0;
+    return 1 + Math.floor((m + w * 2) / 2);
+  }
+
   function getPlayerRank() {
     const m = localStats.matchesPlayed || 0;
     return RANK_TIERS.find((r) => m >= r.min) || RANK_TIERS[RANK_TIERS.length - 1];
+  }
+
+  function getPlayerRankBadge() {
+    return `Nv. ${getPlayerLevel()} · ${getPlayerRank().label}`;
   }
 
   function getAvatarMatchCount(avatarId) {
@@ -704,10 +769,10 @@
   function updateHomeRankUI() {
     const el = $('home-rank-pill');
     if (!el) return;
-    const rank = getPlayerRank();
+    const badge = getPlayerRankBadge();
     const m = localStats.matchesPlayed || 0;
     const w = localStats.wins || 0;
-    el.textContent = w > 0 ? `${rank.label} · ${m} partidas · ${w} 🏆` : `${rank.label} · ${m} partidas`;
+    el.textContent = w > 0 ? `${badge} · ${m} partidas · ${w} 🏆` : `${badge} · ${m} partidas`;
   }
 
   async function shareTextOrCopy(title, text) {
@@ -1358,7 +1423,7 @@
               name: state.playerName,
               avatarId: state.selectedAvatar,
               avatarVariant: state.selectedVariant,
-              rank: getPlayerRank().label
+              rank: getPlayerRankBadge()
             });
           }, 'Entrando a sala…');
         });
@@ -1562,35 +1627,40 @@
       }
     }
 
-    // Players (Arcade Cards)
+    // Players (Arcade Cards) — only rebuild DOM when players actually change (prevents 1s countdown flicker/broken imgs!)
     $('player-count').textContent = room.players.length;
     if ($('tab-player-count')) $('tab-player-count').textContent = room.players.length;
+    const playersSig = `${room.code}|${room.hostId}|${room.isOfficial ? 1 : 0}|${host ? 1 : 0}|` +
+      room.players.map((p) => `${p.id}:${p.name}:${p.avatarId}:${p.avatarVariant || 'base'}:${p.rank || ''}:${p.isBot ? 1 : 0}`).join(',');
     const pList = $('lobby-players-list');
-    pList.innerHTML = '';
-    room.players.forEach((p, idx) => {
-      const li = document.createElement('li');
-      const showHostBadge = !room.isOfficial && p.id === room.hostId;
-      li.className = `player-card-arcade ${showHostBadge ? 'is-host' : ''}`;
-      li.style.animationDelay = `${idx * 45}ms`;
-      li.innerHTML = `
-        <div class="player-card-sprite-wrap">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite')}</div>
-        <span class="player-card-name">${escapeHtml(p.name)}</span>
-        <div>
-          ${p.rank ? `<span class="player-rank-tag">${escapeHtml(p.rank)}</span>` : ''}
-          ${showHostBadge ? '<span class="player-role-badge">Anfitrión</span>' : ''}
-          ${!room.isPublic && p.isBot ? '<span class="player-bot-badge">BOT</span>' : ''}
-        </div>
-      `;
-      if (host && p.id !== room.hostId) {
-        const rm = document.createElement('button');
-        rm.className = 'player-card-remove';
-        rm.textContent = '×';
-        rm.title = 'Quitar';
-        rm.addEventListener('click', () => sendWS({ type: 'remove_player', targetId: p.id }));
-        li.appendChild(rm);
-      }
-      pList.appendChild(li);
-    });
+    if (pList.dataset.playersSig !== playersSig) {
+      pList.dataset.playersSig = playersSig;
+      pList.innerHTML = '';
+      room.players.forEach((p, idx) => {
+        const li = document.createElement('li');
+        const showHostBadge = !room.isOfficial && p.id === room.hostId;
+        li.className = `player-card-arcade ${showHostBadge ? 'is-host' : ''}`;
+        li.style.animationDelay = `${Math.min(idx, 12) * 35}ms`;
+        li.innerHTML = `
+          <div class="player-card-sprite-wrap">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite')}</div>
+          <span class="player-card-name">${escapeHtml(p.name)}</span>
+          <div>
+            ${p.rank ? `<span class="player-rank-tag">${escapeHtml(p.rank)}</span>` : ''}
+            ${showHostBadge ? '<span class="player-role-badge">Anfitrión</span>' : ''}
+            ${!room.isPublic && p.isBot ? '<span class="player-bot-badge">BOT</span>' : ''}
+          </div>
+        `;
+        if (host && p.id !== room.hostId) {
+          const rm = document.createElement('button');
+          rm.className = 'player-card-remove';
+          rm.textContent = '×';
+          rm.title = 'Quitar';
+          rm.addEventListener('click', () => sendWS({ type: 'remove_player', targetId: p.id }));
+          li.appendChild(rm);
+        }
+        pList.appendChild(li);
+      });
+    }
 
     // Combine suggested topics + any custom topics currently active
     const activeSet = new Set(room.rules.categories);
@@ -2370,7 +2440,7 @@
         name: state.playerName,
         avatarId: state.selectedAvatar,
         avatarVariant: state.selectedVariant,
-        rank: getPlayerRank().label,
+        rank: getPlayerRankBadge(),
         isPublic,
         pin: !isPublic ? pin : '',
         rules: createDefaultRules()
@@ -2522,7 +2592,8 @@
           playerId: savedPid,
           name: state.playerName,
           avatarId: state.selectedAvatar,
-          avatarVariant: state.selectedVariant
+          avatarVariant: state.selectedVariant,
+          rank: getPlayerRankBadge()
         });
       }, `Verificando clave de ${pendingPinJoinCode}…`);
     };
@@ -2572,7 +2643,7 @@
               name: state.playerName,
               avatarId: state.selectedAvatar,
               avatarVariant: state.selectedVariant,
-              rank: getPlayerRank().label
+              rank: getPlayerRankBadge()
             });
           }, `Entrando a ${best.name}…`);
         } else {
@@ -2756,7 +2827,8 @@
           playerId: savedPid,
           name: state.playerName,
           avatarId: state.selectedAvatar,
-          avatarVariant: state.selectedVariant
+          avatarVariant: state.selectedVariant,
+          rank: getPlayerRankBadge()
         });
       }, `Entrando a sala ${code}…`);
     });
@@ -2963,7 +3035,8 @@
           code: inviteCode,
           name: state.playerName,
           avatarId: state.selectedAvatar,
-          avatarVariant: state.selectedVariant
+          avatarVariant: state.selectedVariant,
+          rank: getPlayerRankBadge()
         });
       }, `Entrando a sala ${inviteCode}…`);
     } else {

@@ -139,6 +139,14 @@ function attachWebSocketHandlers(wss) {
         if (returningPlayer) {
           returningPlayer.connected = true;
           returningPlayer.ws = ws;
+          if (room.hostGraceTimeout && returningPlayer.id === room.hostId) {
+            clearTimeout(room.hostGraceTimeout);
+            room.hostGraceTimeout = null;
+          }
+          if (room.drawerGraceTimeout && room.drawState && returningPlayer.id === room.drawState.drawerId) {
+            clearTimeout(room.drawerGraceTimeout);
+            room.drawerGraceTimeout = null;
+          }
           currentRoom = room;
           currentPlayerId = returningPlayer.id;
           ws.send(
@@ -252,6 +260,14 @@ function attachWebSocketHandlers(wss) {
         }
         existing.connected = true;
         existing.ws = ws;
+        if (room.hostGraceTimeout && existing.id === room.hostId) {
+          clearTimeout(room.hostGraceTimeout);
+          room.hostGraceTimeout = null;
+        }
+        if (room.drawerGraceTimeout && room.drawState && existing.id === room.drawState.drawerId) {
+          clearTimeout(room.drawerGraceTimeout);
+          room.drawerGraceTimeout = null;
+        }
         currentRoom = room;
         currentPlayerId = existing.id;
         ws.send(
@@ -600,12 +616,20 @@ function attachWebSocketHandlers(wss) {
         handleDrawGuess(room, currentPlayerId, msg.text, ws);
         return;
       }
+
+      if (type === 'leave_room') {
+        const leaving = room.players.find((p) => p.id === currentPlayerId);
+        if (leaving) leaving.explicitLeave = true;
+        ws.close();
+        return;
+      }
     });
 
     ws.on('close', () => {
       if (!currentRoom || !currentPlayerId) return;
       const room = currentRoom;
       const player = room.players.find((p) => p.id === currentPlayerId);
+      const explicitLeave = Boolean(player && player.explicitLeave);
       if (player) {
         player.connected = false;
         player.ws = null;
@@ -636,16 +660,50 @@ function attachWebSocketHandlers(wss) {
         }
         return;
       }
+
+      // Host retention: give 90s grace period on accidental mobile/WhatsApp backgrounding!
+      // Only transfer immediately if the host clicked "Leave room" explicitly.
       if (!room.isOfficial && room.hostId === currentPlayerId) {
-        room.hostId = humansLeft[0].id;
+        if (explicitLeave) {
+          if (room.hostGraceTimeout) {
+            clearTimeout(room.hostGraceTimeout);
+            room.hostGraceTimeout = null;
+          }
+          room.hostId = humansLeft[0].id;
+        } else if (!room.hostGraceTimeout) {
+          const prevHostId = currentPlayerId;
+          room.hostGraceTimeout = setTimeout(() => {
+            room.hostGraceTimeout = null;
+            const hostPlayer = room.players.find((p) => p.id === prevHostId);
+            if (hostPlayer && hostPlayer.connected) return;
+            const nextHuman = room.players.find((p) => !p.isBot && p.connected);
+            if (nextHuman && room.hostId === prevHostId) {
+              room.hostId = nextHuman.id;
+              broadcastRoom(room, 'room_updated');
+            }
+          }, 90000);
+        }
       }
+
       broadcastRoom(room, 'room_updated');
       if (room.phase === 'voting') {
         checkAllHumansValidated(room);
       } else if (room.phase === 'results') {
         checkAllHumansReadyForNext(room);
       } else if (room.phase === 'drawing' && room.drawState && room.drawState.drawerId === currentPlayerId) {
-        finishDrawTurn(room, 'drawer_left');
+        if (explicitLeave) {
+          finishDrawTurn(room, 'drawer_left');
+        } else if (!room.drawerGraceTimeout) {
+          const disconnectedDrawerId = currentPlayerId;
+          room.drawerGraceTimeout = setTimeout(() => {
+            room.drawerGraceTimeout = null;
+            if (room.phase !== 'drawing' || !room.drawState || room.drawState.drawerId !== disconnectedDrawerId) return;
+            const dp = room.players.find((p) => p.id === disconnectedDrawerId);
+            if (!dp || !dp.connected) {
+              finishDrawTurn(room, 'drawer_left');
+            }
+          }, 20000);
+        }
       }
     });
   });

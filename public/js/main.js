@@ -249,6 +249,9 @@ async function init() {
   window.addEventListener('pageshow', () => {
     triggerReconnectIfNeeded('Reconectando partida…');
   });
+  window.addEventListener('focus', () => {
+    triggerReconnectIfNeeded('Reconectando partida…');
+  });
   window.addEventListener('online', () => {
     triggerReconnectIfNeeded('Conexión restaurada · Reconectando partida…');
   });

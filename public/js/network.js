@@ -109,7 +109,7 @@ export function attemptAutoReconnect(reasonText = 'Reconectando partida…') {
     return;
   }
 
-  if (reconnectAttempts >= 8) {
+  if (reconnectAttempts >= 15) {
     hideLoading();
     showToast('No se pudo reconectar automáticamente. Ingresa el código para volver.');
     return;
@@ -162,7 +162,7 @@ export function connectWS(onOpen, loadingLabel = 'Conectando con STOPIX…') {
       }
       const sess = loadRoomSession();
       const hasActiveRoom = !!(state.room || sess);
-      if (hasActiveRoom && reconnectAttempts < 8) {
+      if (hasActiveRoom && reconnectAttempts < 15) {
         const delay = Math.min(5000, 900 + reconnectAttempts * 700);
         showLoading('Pérdida de conexión · Reconectando partida…');
         if (reconnectTimer) clearTimeout(reconnectTimer);
@@ -559,7 +559,16 @@ export function leaveCurrentRoom() {
   cancelPendingReconnect();
   hidePhaseBanner();
   clearRoomSession();
-  if (state.ws) state.ws.close();
+  if (state.ws) {
+    if (state.ws.readyState === WebSocket.OPEN) {
+      try {
+        state.ws.send(JSON.stringify({ type: 'leave_room' }));
+      } catch {
+        // ignore
+      }
+    }
+    state.ws.close();
+  }
   state.room = null;
   state.playerId = null;
   closeModal('modal-play-drawer');

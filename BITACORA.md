@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 30 de diciembre de 2026  
-> **Versión en producción:** `stopix-v47` (Adivina monocromo sin colores, categoría oculta configurable, 1m30s–3m dibujo y 60s selección)  
+> **Versión en producción:** `stopix-v48` (Retención de Anfitrión 90s al compartir + Adivina monocromo + 20 jugadores en privadas)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -139,6 +139,11 @@
   - **Bots encubiertos en `🎨 ADIVINA`:** nuevos módulos `data/bot_drawings.js` (26 dibujos vectoriales reconocibles), `data/learned_drawings.js` (aprendizaje estrictamente anónimo de dibujos humanos adivinados, sin apodos ni IDs) y `server/drawBots.js` (reproducción trazo a trazo con pausas y micro-temblor humano + adivinanzas realistas solo cuando hay trazos en el lienzo).
   - **Botones Home dinámicos:** animaciones GPU (shimmer sweep, respiración sutil y micro-movimiento en íconos `⚡` y `🎮`) en `⚡ PARTIDA RÁPIDA` y `🎮 JUGAR · SALAS`, respetando `prefers-reduced-motion`.
   - **Privacidad actualizada (`v1.1`):** `public/privacy.html` y `POLITICAS.md` actualizados transparentando el aprendizaje anónimo de trazos adivinados.
+- **Pulido Familiar + Retención de Anfitrión 90s + Adivina Monocromo (`v45`–`v48` — Último cambio):**
+  - **Orden de Lobby (`v45`):** botón `¡INICIAR PARTIDA!` posicionado arriba del pie legal y marca de agua.
+  - **Feed de adivinanzas y ganador real (`v46`):** el banner final celebra al ganador real que adivinó (`winnerName`) y los intentos de adivinanza se sincronizan y ven en vivo para todos (sin colapsar en móvil/tablet).
+  - **Balance de `🎨 ADIVINA` (`v47`):** lienzo monocromo en tinta negra (sin paleta de colores, humanos y bots igual), categoría oculta para adivinadores por defecto con regla configurable (`showDrawCategory`, 20 idiomas), tiempo de dibujo predeterminado en `1m 30s` (editable hasta `3m`) y tiempo de selección de palabra en `60s`.
+  - **Retención de Anfitrión 90s al compartir (`v48`):** si el anfitrión cambia a WhatsApp para compartir el enlace/código, el servidor conserva su rol de anfitrión por **90 segundos** (y 20s para el dibujante en turno) y reconecta automáticamente al volver (`focus` / `visibilitychange` / `pageshow`, hasta 15 reintentos); solo se transfiere de inmediato si pulsa explícitamente *"Sí, salir"* (`leave_room`). Confirmado límite de **20 jugadores** en salas privadas tanto en Clásico como en Adivina.
 
 ---
 

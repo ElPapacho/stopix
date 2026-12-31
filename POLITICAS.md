@@ -146,7 +146,7 @@ Antes de subir a Play Console preparar:
 - [x] Crear página pública `/privacy` (Política de Privacidad) y `/terms` (Normas de Comunidad) y enlazarlas dentro de la app (`v42`, ir actualizando con futuras mejoras).
 - [x] Agregar botón de **Reportar / Silenciar** en el chat de sala + filtro básico de groserías en servidor (`v42`).
 - [x] Endpoint `/.well-known/assetlinks.json` listo en servidor (`v42`, solo falta cargar `ANDROID_SHA256_FINGERPRINT` al generar la firma de Play Console).
-- [ ] Empaquetar `.aab` con `targetSdkVersion = 36` (Android 16) y compatibilidad 16 KB.
+- [ ] Empaquetar `.aab` con `targetSdkVersion = 36` (Android 16), compatibilidad 16 KB y `android:screenOrientation="user"` (respeta giro automático/bloqueo del dispositivo en 3 modos: vertical normal y ambos horizontales, nunca vertical de cabeza).
 - [x] Pantalla dedicada sin conexión (`public/offline.html` + `sw.js`) y manejo de botón Atrás (`public/js/androidBack.js`) implementados en web/PWA (`v42`).
 - [ ] Completar prueba cerrada de **12+ testers por 14 días consecutivos** (si es cuenta personal nueva).
 - [ ] Llenar cuestionario **IARC (13+)** y formulario **Data Safety** en Play Console.

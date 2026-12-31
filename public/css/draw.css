@@ -505,3 +505,95 @@
   background: var(--bg-input);
   color: var(--text-primary);
 }
+
+/* Mobile Soft Keyboard Open: keep HUD, Canvas & Guesses ALL visible above keyboard */
+body.kbd-open #view-draw.active {
+  gap: 6px;
+}
+
+body.kbd-open #view-draw .draw-hud {
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+body.kbd-open #view-draw .draw-letter-badge {
+  width: 34px;
+  height: 34px;
+  font-size: 1.1rem;
+}
+
+body.kbd-open #view-draw .draw-word-banner {
+  padding: 5px 10px;
+  font-size: 0.92rem;
+}
+
+body.kbd-open #view-draw .draw-active-stage {
+  gap: 6px;
+}
+
+body.kbd-open #view-draw .draw-canvas-wrap {
+  max-height: 27dvh;
+  min-height: 118px;
+}
+
+body.kbd-open #view-draw .draw-guesses-panel {
+  padding: 7px 8px;
+  gap: 5px;
+}
+
+body.kbd-open #view-draw .draw-guesses-list {
+  min-height: 34px;
+  max-height: 62px;
+}
+
+body.kbd-open #view-draw .draw-guess-form input {
+  min-height: 42px;
+  padding: 8px 12px;
+}
+
+/* Landscape Mode (Phone / Tablet Horizontal): Side-by-Side Canvas + Guesses */
+@media (orientation: landscape) and (max-height: 560px) {
+  #view-draw .draw-hud {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  #view-draw .draw-word-banner {
+    padding: 5px 10px;
+    font-size: 0.9rem;
+  }
+
+  #view-draw .draw-active-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  #view-draw .draw-canvas-wrap {
+    grid-column: 1;
+    grid-row: 1;
+    aspect-ratio: auto;
+    max-height: 58dvh;
+    min-height: 170px;
+    height: 100%;
+  }
+
+  #view-draw .draw-tools-bar {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 6px;
+  }
+
+  #view-draw .draw-guesses-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-content: space-between;
+  }
+
+  #view-draw .draw-guesses-list {
+    max-height: 42dvh;
+    flex: 1 1 auto;
+  }
+}

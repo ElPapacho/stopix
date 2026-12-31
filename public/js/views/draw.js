@@ -391,6 +391,42 @@ export function initDrawView() {
   });
 
   // Guess submit
+  const guessInp = $('draw-guess-input');
+  const setKbdOpen = (open) => {
+    document.body.classList.toggle('kbd-open', open);
+    if (state.room && state.room.phase === 'drawing') {
+      requestAnimationFrame(() => {
+        resizeCanvas();
+        if (open) window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    }
+  };
+
+  guessInp?.addEventListener('focus', () => setKbdOpen(true));
+  guessInp?.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (document.activeElement !== guessInp) setKbdOpen(false);
+    }, 120);
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      const kbdVisible = window.visualViewport.height < window.innerHeight * 0.78;
+      if (document.activeElement === guessInp || !kbdVisible) {
+        setKbdOpen(kbdVisible && document.activeElement === guessInp);
+      }
+      if (state.room && state.room.phase === 'drawing') {
+        requestAnimationFrame(resizeCanvas);
+      }
+    });
+  }
+
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (state.room && state.room.phase === 'drawing') resizeCanvas();
+    }, 180);
+  });
+
   $('draw-guess-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = $('draw-guess-input');

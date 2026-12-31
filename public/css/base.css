@@ -1447,6 +1447,20 @@ select:focus {
     radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.09) 0%, transparent 46%);
   animation: arcadeGlowBreath 12s ease-in-out infinite alternate;
   will-change: transform, opacity;
+  transition: background 0.45s ease;
+}
+
+html[data-game-mode="draw"] .arcade-bg-grid {
+  background-image:
+    radial-gradient(rgba(168, 85, 247, 0.11) 1px, transparent 1px),
+    radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+}
+
+html[data-game-mode="draw"] .arcade-bg-glow {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(168, 85, 247, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 80% 24%, rgba(139, 92, 246, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 48%);
 }
 
 

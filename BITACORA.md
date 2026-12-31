@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v51` (Reconexión resiliente en Adivina + ping_sync + replay de trazos + tablero horizontal limpio)  
+> **Versión en producción:** `stopix-v52` (Fondo ambiental morado dinámico en Adivina + Reconexión resiliente + ping_sync)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -147,6 +147,7 @@
 - **Teclado Móvil, Modo Horizontal Limpio y Reconexión Resiliente en `🎨 ADIVINA` (`v49`–`v51` — Último cambio):**
   - **Teclado y vista horizontal (`v49`–`v50`):** viewport con `interactive-widget=resizes-content` + detección `visualViewport` (`body.kbd-open`) para que al escribir en móvil no tape el tablero; layout horizontal a 2 columnas ocultando el pie de página durante partida activa para maximizar el lienzo; `manifest.json?v=5` con `"orientation": "any"`.
   - **Reconexión resiliente en `🎨 ADIVINA` (`v51`):** corregido el orden de renderizado (`showView('draw')` antes de `renderDrawScreen` y `requestAnimationFrame(() => syncAllStrokes(...))` para evitar lienzo `0×0` en reconexión), reseteo de `explicitLeave = false` al reconectar, protección en `ws.on('close')` para que un socket zombi antiguo nunca desconecte una sesión nueva (`player.ws !== ws`), confirmación de salida incluyendo fases `draw_pick`/`drawing`, y evento `ping_sync` con watchdog de 4s para detectar sockets colgados al volver desde segundo plano y resincronizar trazos automáticamente.
+  - **Fondo ambiental dinámico por modo (`v52`):** al seleccionar `🎨 ADIVINA`, `html[data-game-mode="draw"]` cambia el resplandor superior y la trama de puntos de tonos cálidos (rojo/ámbar de Clásico) a tonos **morado/violeta y cian**, tanto en Modo Oscuro como en Modo Claro (`base.css`, `light-theme.css`, `main.js`).
 
 ---
 

@@ -57,6 +57,7 @@ function syncHomeModeUI(animate = false) {
   const iconEl = $('home-mode-desc-icon');
   const textEl = $('home-mode-desc-text');
 
+  document.documentElement.dataset.gameMode = mode;
   if (wrap) wrap.dataset.activeMode = mode;
   btns.forEach((b) => {
     const active = b.dataset.mode === mode;

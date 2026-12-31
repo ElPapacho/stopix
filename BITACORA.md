@@ -147,12 +147,11 @@
 
 ### Prioridad 2 — Modo Offline / Local sin Internet + Monetización STOPIX PRO (Exclusivo App Play Store)
 6. **Servidor local en el celular (Capacitor / plugin nativo):** Permitir que un teléfono cree una sala local en el mismo Wi-Fi o hotspot sin internet y los demás se unan por código o descubrimiento local (mDNS/UDP broadcast).
-7. **Monetización aprobada (Freemium + STOPIX PRO con precios regionales y ofertas en festivos grandes):**
+7. **Monetización aprobada (Freemium + STOPIX PRO con precios regionales definitivos):**
    - **App y Web gratis** con anuncios discretos Online (AdMob en App + `app-ads.txt` / AdSense en Web, solo al terminar partidas o recompensados opcionales).
-   - **STOPIX PRO (pago único vía Google Play Billing):**
-     - **Precio normal:** **\$1.99 USD** en LatAm/emergentes (Colombia, México, Brasil, Indonesia, Malasia, etc.) y **\$2.99 USD** en EE. UU., Europa y Tier-1.
-     - **Ofertas reales en festivos grandes / fechas especiales** (Navidad, Semana Santa, vacaciones, Black Friday — respetando enfriamiento de Play Console): **\$0.99 USD** (LatAm/emergentes) y **\$1.99 USD** (Tier-1).
-     - **Copy aprobado:** *"Paga 1 sola persona → Juegan Offline hasta 20 amigos GRATIS (sin que cada uno tenga que pagar) · Sin anuncios para siempre."* (Nunca usar precios tachados falsos ni ofertas repetidas cada semana).
+   - **STOPIX PRO (pago único vía Google Play Billing — SIN precios tachados):**
+     - **Precio definitivo:** **\$0.99 USD** en LatAm y mercados emergentes (Colombia, México, Brasil, Indonesia, Malasia, etc.) y **\$1.99 USD** en EE. UU., Europa y países de mayor capital (Tier-1).
+     - **Presentación comercial:** Resaltar que es un **precio súper oferta / especial**, sin precios tachados falsos, con copy aprobado: *"Pago único para siempre · Paga 1 sola persona → Juegan Offline hasta 20 amigos GRATIS (sin que cada uno tenga que pagar) · Sin anuncios."*
    - **Regla clave:** si el anfitrión (host) que crea la sala offline es PRO, **todos los demás amigos pueden unirse y jugar offline gratis** en esa sala.
 
 ### Prioridad 3 — Infraestructura y Mejoras Continuas

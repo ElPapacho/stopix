@@ -110,9 +110,8 @@ Toda app en Google Play exige:
 **Modelo aprobado por el dueño (Freemium + STOPIX PRO con precios regionales):**
 - **Web y App Play Store:** Descarga y juego **Online GRATIS**, financiado con anuncios discretos (AdSense en Web / AdMob en App, solo al finalizar partidas o recompensados opcionales para desbloquear colores — nunca en medio de una ronda).
 - **STOPIX PRO (Pago único in-app vía Google Play Billing):**
-  - **Precio normal regional:** **\$1.99 USD** en Latinoamérica y mercados emergentes (Colombia, México, Perú, Brasil, Indonesia, Malasia, India, etc.) y **\$2.99 USD** en mercados Tier-1 (EE. UU., Canadá, Europa, Reino Unido, Australia, Japón, etc.).
-  - **Ofertas reales en festivos grandes** (Navidad, Semana Santa, vacaciones, Black Friday — respetando enfriamiento obligatorio de Play Console): **\$0.99 USD** (emergentes) y **\$1.99 USD** (Tier-1).
-  - **Copy de valor aprobado:** *"Paga 1 sola persona → Juegan Offline hasta 20 amigos GRATIS (sin que cada uno tenga que pagar) · Sin anuncios para siempre."*
+  - **Precio regional definitivo:** **\$0.99 USD** en Latinoamérica y mercados emergentes (Colombia, México, Perú, Brasil, Indonesia, Malasia, India, etc.) y **\$1.99 USD** en mercados de mayor capital / Tier-1 (EE. UU., Canadá, Europa, Reino Unido, Australia, Japón, etc.).
+  - **Presentación comercial aprobada (SIN precios tachados):** Destacar el precio como **súper oferta / precio especial de lanzamiento** acompañado del copy honesto: *"Pago único para siempre · Sin suscripciones · Paga 1 sola persona → Juegan Offline hasta 20 amigos GRATIS (sin que cada uno tenga que pagar) · Sin anuncios."*
   1. Elimina todos los anuncios de la app de forma permanente.
   2. Habilita **crear salas en Modo Offline (sin internet)** — y **solo el creador/anfitrión (host) necesita ser PRO** para que todos los amigos en la misma red local puedan unirse gratis a su sala offline.
   3. La licencia PRO se valida y guarda localmente vía Google Play Billing para funcionar sin internet tras la compra.
@@ -120,8 +119,7 @@ Toda app en Google Play exige:
 ### Requisitos obligatorios de Google Play para este modelo:
 - **Google Play Billing obligatorio:** Toda compra digital dentro de la app (`STOPIX PRO`) DEBE procesarse por Google Play Billing.
 - **Comisión del 15%:** Inscribirse gratis en el **nivel de tarifa del 15%** en Play Console (aplica a los primeros \$1.000.000 USD anuales).
-- **⚠️ PROHIBIDO precios tachados / descuentos falsos o perpetuos (*Misleading Pricing / Fake Sales*):** Google Play (y las leyes de protección al consumidor en UE/EE. UU.) prohíben mostrar precios "originales" inflados (ej. \$9.99), precios hipotéticos de referencia (ej. *"lo que costaría \$19.99"*) o activar ofertas falsas cada semana/fin de semana.
-  - ✅ **Qué SÍ está permitido:** Promociones temporales reales desde Play Console solo en festivos grandes / fechas especiales (respetando el mínimo de 30 días en UE) y copy verídico sobre el beneficio real de grupo.
+- **⚠️ PROHIBIDO precios tachados / descuentos falsos (*Misleading Pricing / Fake Sales*):** No mostrar precios tachados inventados (ej. \$9.99) ni cifras hipotéticas (ej. *"costaría \$19.99"*). Usar únicamente el precio real de Google Play Billing con copy honesto de súper oferta/valor.
 - **Política de Anuncios (AdMob):**
   - Declarar **"Contiene anuncios"** en Play Console y publicar `app-ads.txt` en la raíz del dominio.
   - Prohibidos intersticiales inesperados al abrir la app o que interrumpan acciones de juego; usar solo anuncios al terminar partidas o recompensados voluntarios.

@@ -146,7 +146,7 @@
 
       <div class="panel">
         <div class="panel-header">
-          <h3 data-i18n="open_rooms_title">Salas públicas abiertas</h3>
+          <h3 id="rooms-list-title" data-i18n="open_rooms_title">Salas públicas abiertas</h3>
           <span class="live-status-pill" id="live-rooms-badge" data-i18n="live_badge">● En vivo</span>
         </div>
         <div id="public-rooms-list" class="public-rooms-grid">
@@ -312,6 +312,10 @@
 
       <!-- Sticky Bottom Start CTA (always visible across all 3 Lobby tabs!) -->
       <div class="lobby-sticky-footer">
+        <div id="official-countdown-bar" class="official-countdown-bar hidden" role="status" aria-live="polite">
+          <span class="official-cd-icon">⏳</span>
+          <span id="official-countdown-text">La partida inicia en 30s</span>
+        </div>
         <button id="btn-start-game" class="arcade-cta arcade-cta-amber" type="button">
           <span class="cta-hex">▶</span>
           <span class="cta-label" data-i18n="btn_start_game">¡INICIAR PARTIDA!</span>

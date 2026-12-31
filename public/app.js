@@ -1043,31 +1043,101 @@
     }
   }
 
-  // Public Rooms Browser
-  async function fetchPublicRooms() {
+  // Public & Private Rooms Browser (with Quick-Info Rules Cards)
+  let selectedRoomsFilter = 'public'; // 'public' | 'private'
+  let cachedPublicRooms = [];
+  let cachedPrivateRooms = [];
+
+  function formatRoomRuleScore(mode) {
+    if (mode === 'arcade') return '⚡ Arcade';
+    if (mode === 'strict') return '⚔️ Estricta';
+    if (mode === 'custom') return '⚙️ Personalizada';
+    return '⭐ Clásica 10/5';
+  }
+
+  function renderRoomsList() {
     const listEl = $('public-rooms-list');
+    const titleEl = $('rooms-list-title');
     if (!listEl) return;
-    try {
-      const res = await fetch('/api/rooms');
-      if (!res.ok) return;
-      const data = await res.json();
-      const rooms = data.rooms || [];
-      if (!rooms.length) {
-        listEl.innerHTML = `<div class="empty-rooms-msg">${escapeHtml(t('empty_rooms', 'No hay salas públicas abiertas. ¡Crea la primera arriba!'))}</div>`;
-        return;
+
+    const isPub = selectedRoomsFilter === 'public';
+    if (titleEl) {
+      if (isPub) {
+        titleEl.textContent = t('open_rooms_title', 'Salas públicas abiertas');
+      } else {
+        titleEl.textContent = currentLang === 'en' ? 'Open private rooms' : 'Salas privadas abiertas';
       }
-      listEl.innerHTML = '';
-      rooms.forEach((r) => {
-        const card = document.createElement('div');
-        card.className = 'public-room-card';
-        card.innerHTML = `
-          <div class="public-room-info">
-            <strong>${escapeHtml(r.name)}</strong>
-            <span class="public-room-meta">👥 ${r.playerCount}/${r.maxPlayers} · ${r.categoriesCount} temas · ${r.roundTime > 0 ? r.roundTime + 's' : 'Sin tiempo'}</span>
+    }
+
+    const rooms = isPub ? cachedPublicRooms : cachedPrivateRooms;
+    if (!rooms.length) {
+      const emptyMsg = isPub
+        ? t('empty_rooms', 'No hay salas públicas abiertas. ¡Crea la primera arriba!')
+        : (currentLang === 'en'
+          ? 'No open private rooms right now. Create one above!'
+          : 'No hay salas privadas activas ahora. ¡Crea una arriba!');
+      listEl.innerHTML = `<div class="empty-rooms-msg">${escapeHtml(emptyMsg)}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = '';
+    rooms.forEach((r) => {
+      const card = document.createElement('div');
+      card.className = `room-card-rich ${r.isOfficial ? 'is-official' : ''}`;
+
+      let statusHtml = '';
+      if (r.phase === 'lobby') {
+        if (typeof r.lobbyCountdown === 'number' && r.lobbyCountdown > 0) {
+          statusHtml = `<span class="room-status-badge countdown">⏳ ${r.lobbyCountdown}s</span>`;
+        } else {
+          statusHtml = `<span class="room-status-badge waiting">🟢 En espera</span>`;
+        }
+      } else {
+        statusHtml = `<span class="room-status-badge playing">🎮 Ronda ${r.currentRound}/${r.totalRounds}</span>`;
+      }
+
+      const pinBadge = !r.isPublic && r.hasPin
+        ? `<span class="room-status-badge pin">🔑 PIN</span>`
+        : '';
+
+      const valLabel = r.validationMode === 'auto' ? '🤖 Auto' : '🗳️ Votación';
+      const timeLabel = r.roundTime > 0 ? `⏱ ${r.roundTime}s` : '⏱ ∞';
+      const previewTopics = (r.categoriesPreview || []).map((c) => tCat(c)).join(' · ');
+      const extraMore = r.categoriesCount > (r.categoriesPreview || []).length
+        ? ` +${r.categoriesCount - r.categoriesPreview.length}`
+        : '';
+
+      const canJoin = r.phase === 'lobby' && r.playerCount < r.maxPlayers;
+      const btnLabel = !canJoin
+        ? (r.playerCount >= r.maxPlayers ? 'Llena' : 'En juego')
+        : (r.hasPin ? `🔑 ${t('btn_enter', 'Entrar')}` : t('btn_enter', 'Entrar →'));
+
+      card.innerHTML = `
+        <div class="room-card-top">
+          <div class="room-card-title-group">
+            <strong class="room-card-name">${escapeHtml(r.name)}</strong>
+            ${pinBadge}
           </div>
-          <button type="button" class="btn btn-emerald">${escapeHtml(t('btn_enter', 'Entrar'))}</button>
-        `;
-        card.querySelector('button').addEventListener('click', () => {
+          ${statusHtml}
+        </div>
+        <div class="room-rule-pills">
+          <span class="room-rule-pill">👥 ${r.playerCount}/${r.maxPlayers}</span>
+          <span class="room-rule-pill">🎯 ${r.categoriesCount} temas</span>
+          <span class="room-rule-pill">${timeLabel}</span>
+          <span class="room-rule-pill">🔁 ${r.totalRounds} rondas</span>
+          <span class="room-rule-pill">${valLabel}</span>
+          <span class="room-rule-pill">${formatRoomRuleScore(r.scoringMode)}</span>
+        </div>
+        <div class="room-card-bottom">
+          <span class="room-topics-preview">${escapeHtml(previewTopics + extraMore)}</span>
+          <button type="button" class="btn ${r.hasPin ? 'btn-amber' : 'btn-emerald'} room-join-btn" ${canJoin ? '' : 'disabled'}>${escapeHtml(btnLabel)}</button>
+        </div>
+      `;
+
+      const joinBtn = card.querySelector('.room-join-btn');
+      if (joinBtn && canJoin) {
+        joinBtn.addEventListener('click', () => {
+          playSound('tick');
           readProfile();
           connectWS(() => {
             sendWS({
@@ -1079,8 +1149,19 @@
             });
           }, 'Entrando a sala…');
         });
-        listEl.appendChild(card);
-      });
+      }
+      listEl.appendChild(card);
+    });
+  }
+
+  async function fetchPublicRooms() {
+    try {
+      const res = await fetch('/api/rooms');
+      if (!res.ok) return;
+      const data = await res.json();
+      cachedPublicRooms = data.publicRooms || data.rooms || [];
+      cachedPrivateRooms = data.privateRooms || [];
+      renderRoomsList();
     } catch {
       // ignore
     }
@@ -1207,9 +1288,26 @@
     }
 
     $('btn-add-bot')?.classList.toggle('hidden', !host);
-    $('btn-start-game').classList.toggle('hidden', !host);
-    $('cat-add-controls').classList.toggle('hidden', !host);
-    $('rules-lock-hint').textContent = host ? t('tap_to_toggle', 'Toca para activar') : t('host_only_edits', 'Solo el anfitrión edita');
+    $('btn-start-game').classList.toggle('hidden', !host || !!room.isOfficial);
+    $('cat-add-controls').classList.toggle('hidden', !host || !!room.isOfficial);
+    $('rules-lock-hint').textContent = room.isOfficial
+      ? 'Reglas oficiales Clásicas'
+      : (host ? t('tap_to_toggle', 'Toca para activar') : t('host_only_edits', 'Solo el anfitrión edita'));
+
+    const cdBar = $('official-countdown-bar');
+    const cdText = $('official-countdown-text');
+    if (cdBar && cdText) {
+      if (room.isOfficial) {
+        cdBar.classList.remove('hidden');
+        if (typeof room.lobbyCountdown === 'number' && room.lobbyCountdown > 0) {
+          cdText.textContent = `La partida inicia en ${room.lobbyCountdown}s…`;
+        } else {
+          cdText.textContent = 'Esperando jugadores para iniciar…';
+        }
+      } else {
+        cdBar.classList.add('hidden');
+      }
+    }
 
     // Players (Arcade Cards)
     $('player-count').textContent = room.players.length;
@@ -1218,14 +1316,15 @@
     pList.innerHTML = '';
     room.players.forEach((p, idx) => {
       const li = document.createElement('li');
-      li.className = `player-card-arcade ${p.id === room.hostId ? 'is-host' : ''}`;
+      const showHostBadge = !room.isOfficial && p.id === room.hostId;
+      li.className = `player-card-arcade ${showHostBadge ? 'is-host' : ''}`;
       li.style.animationDelay = `${idx * 45}ms`;
       li.innerHTML = `
         <div class="player-card-sprite-wrap">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite')}</div>
         <span class="player-card-name">${escapeHtml(p.name)}</span>
         <div>
-          ${p.id === room.hostId ? '<span class="player-role-badge">Anfitrión</span>' : ''}
-          ${p.isBot ? '<span class="player-bot-badge">BOT</span>' : ''}
+          ${showHostBadge ? '<span class="player-role-badge">Anfitrión</span>' : ''}
+          ${!room.isPublic && p.isBot ? '<span class="player-bot-badge">BOT</span>' : ''}
         </div>
       `;
       if (host && p.id !== room.hostId) {
@@ -2265,6 +2364,8 @@
           ? t('btn_create_public', 'CREAR SALA PÚBLICA')
           : t('btn_create_private', 'CREAR SALA PRIVADA');
       }
+      selectedRoomsFilter = createAsPublic ? 'public' : 'private';
+      renderRoomsList();
     };
 
     $('vis-opt-public')?.addEventListener('click', () => {

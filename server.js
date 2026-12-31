@@ -894,9 +894,13 @@ const server = http.createServer((req, res) => {
     }
 
     const ext = path.extname(filePath);
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream'
-    });
+    };
+    if (urlPath === '/manifest.json' || urlPath === '/sw.js') {
+      headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+    }
+    res.writeHead(200, headers);
     res.end(content);
   });
 });

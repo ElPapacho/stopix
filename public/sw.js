@@ -1,14 +1,14 @@
-const CACHE_NAME = 'stopix-v27';
+const CACHE_NAME = 'stopix-v28';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/styles.css',
   '/i18n.js',
   '/app.js',
-  '/manifest.json',
-  '/icons/icon-192.png?v=2',
-  '/icons/icon-512.png?v=2',
-  '/icons/icon-maskable-512.png?v=2'
+  '/manifest.json?v=3',
+  '/icons/icon-192.png?v=3',
+  '/icons/icon-512.png?v=3',
+  '/icons/icon-maskable-512.png?v=3'
 ];
 
 self.addEventListener('install', (event) => {

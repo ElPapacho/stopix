@@ -2297,29 +2297,35 @@
     $('btn-open-private')?.addEventListener('click', () => showView('private'));
     $('btn-open-offline')?.addEventListener('click', () => openModal('modal-offline'));
 
-    // PWA Web App Install ("Descargar App")
+    // PWA Web App Install ("Descargar App") — uses early-captured prompt from <head>
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone && $('btn-install-app')) {
       $('btn-install-app').classList.add('hidden');
     }
+    if (window.__stopixInstallPrompt) {
+      deferredInstallPrompt = window.__stopixInstallPrompt;
+    }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if ($('install-app-label')) $('install-app-label').textContent = 'DESCARGAR APP (INSTALAR)';
+      window.__stopixInstallPrompt = e;
     });
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
+      window.__stopixInstallPrompt = null;
       $('btn-install-app')?.classList.add('hidden');
       showToast('✅ ¡STOPIX instalada en tu pantalla de inicio!');
     });
     $('btn-install-app')?.addEventListener('click', async () => {
       playSound('tick');
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+      const promptEv = deferredInstallPrompt || window.__stopixInstallPrompt;
+      if (promptEv) {
+        promptEv.prompt();
+        const choice = await promptEv.userChoice.catch(() => null);
         if (choice && choice.outcome === 'accepted') {
           deferredInstallPrompt = null;
+          window.__stopixInstallPrompt = null;
           $('btn-install-app')?.classList.add('hidden');
         }
       } else {

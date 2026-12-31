@@ -3144,8 +3144,31 @@
     uk: { rule_draw_category: 'Категорія для гравців', draw_cat_hidden: '🔒 Прихована (Лише художник)', draw_cat_visible: '👁️ Видима всім' }
   };
 
+  const EXTRA_UI_V58 = {
+    es: { back_exit_hint: 'Pulsa Atrás otra vez para salir' },
+    en: { back_exit_hint: 'Press Back again to exit' },
+    pt: { back_exit_hint: 'Pressione Voltar novamente para sair' },
+    fr: { back_exit_hint: 'Appuyez encore sur Retour pour quitter' },
+    de: { back_exit_hint: 'Zum Beenden erneut Zurück drücken' },
+    it: { back_exit_hint: 'Premi ancora Indietro per uscire' },
+    ru: { back_exit_hint: 'Нажмите «Назад» ещё раз для выхода' },
+    zh: { back_exit_hint: '再按一次返回键退出' },
+    ja: { back_exit_hint: '終了するにはもう一度戻るを押してください' },
+    ko: { back_exit_hint: '종료하려면 뒤로가기를 한 번 더 누르세요' },
+    ar: { back_exit_hint: 'اضغط رجوع مرة أخرى للخروج' },
+    hi: { back_exit_hint: 'बाहर निकलने के लिए फिर से बैक दबाएँ' },
+    tr: { back_exit_hint: 'Çıkmak için Geri tuşuna tekrar basın' },
+    nl: { back_exit_hint: 'Druk nogmaals op Terug om af te sluiten' },
+    pl: { back_exit_hint: 'Naciśnij Wstecz ponownie, aby wyjść' },
+    id: { back_exit_hint: 'Tekan Kembali lagi untuk keluar' },
+    vi: { back_exit_hint: 'Nhấn Quay lại lần nữa để thoát' },
+    th: { back_exit_hint: 'กดย้อนกลับอีกครั้งเพื่อออก' },
+    sv: { back_exit_hint: 'Tryck Tillbaka igen för att avsluta' },
+    uk: { back_exit_hint: 'Натисніть «Назад» ще раз, щоб вийти' }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {}, EXTRA_UI_V47[code] || {});
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {}, EXTRA_UI_V47[code] || {}, EXTRA_UI_V58[code] || {});
   });
   Object.keys(EXTRA_CATS_V42).forEach((code) => {
     if (CATS[code]) Object.assign(CATS[code], EXTRA_CATS_V42[code]);

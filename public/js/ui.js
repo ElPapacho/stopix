@@ -10,6 +10,9 @@ export function showView(name) {
     if (el) el.classList.toggle('active', k === name);
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
+  if (name !== 'home' && typeof window.__stopixArmBackGuard === 'function') {
+    window.__stopixArmBackGuard();
+  }
 }
 
 let hideLoadingTimer = null;
@@ -110,6 +113,9 @@ export function hidePhaseBanner() {
 
 export function openModal(id) {
   $(id)?.classList.remove('hidden');
+  if (typeof window.__stopixArmBackGuard === 'function') {
+    window.__stopixArmBackGuard();
+  }
 }
 
 export function closeModal(id) {

@@ -1,0 +1,278 @@
+/* =========================================================
+   STOPIX — home.css
+   ========================================================= */
+/* VIEW 1: HOME STAGE (Centered Stopots Arcade Layout) */
+.home-stage {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 3.2vh, 26px);
+  padding: clamp(6px, 2vh, 18px) 0;
+}
+
+
+.home-topbar {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+
+.stopix-logo-wrap {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+
+.stopix-wordmark {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.1rem, 8vw, 3.1rem);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--amber);
+  text-shadow: 0 4px 0 var(--amber-dark), 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+
+.stopix-tagline {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 2.2vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+}
+
+
+/* Centered Avatar Showcase */
+.avatar-hero-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+
+.avatar-showcase-btn {
+  position: relative;
+  width: clamp(120px, 32vw, 152px);
+  height: clamp(120px, 32vw, 152px);
+  border-radius: 50%;
+  border: 3px solid var(--amber);
+  background: radial-gradient(circle at 50% 60%, rgba(245, 158, 11, 0.22), var(--bg-surface) 74%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  transition: transform 0.16s ease;
+}
+
+
+.avatar-showcase-btn:hover {
+  transform: scale(1.04);
+}
+
+
+.avatar-showcase-btn:active {
+  transform: scale(0.98);
+}
+
+
+.avatar-showcase-ring {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.avatar-showcase-ring img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: idleFloat 2.4s ease-in-out infinite;
+}
+
+
+.avatar-edit-hex {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--amber);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+
+.avatar-selected-label {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+
+/* Home Name Input (≥16px so iOS never zooms) */
+.home-name-box {
+  width: 100%;
+}
+
+
+.home-name-input {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: max(16px, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  min-height: 50px;
+  transition: border-color 0.15s ease;
+}
+
+
+.home-name-input:focus {
+  border-color: var(--amber);
+}
+
+
+/* Giant Beveled Tactile Arcade CTA Buttons (Stopots signature feel!) */
+.home-arcade-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+/* Home Direct Join-by-Code Bar */
+.home-code-bar {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+
+.home-code-input {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: max(16px, 1rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  padding: 12px 12px;
+  min-height: 50px;
+}
+
+
+.home-code-input:focus {
+  border-color: var(--emerald);
+}
+
+
+.home-code-btn {
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+}
+
+
+.brand-watermark {
+  margin-top: auto;
+  padding: 18px 12px calc(14px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: rgba(148, 163, 184, 0.52);
+  user-select: none;
+}
+
+
+.brand-watermark strong {
+  color: rgba(226, 232, 240, 0.72);
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   STOPIX v20 — Home Topbar Side, Play Store CTA & Light Theme
+   ========================================================= */
+.home-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+
+.home-topbar-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+
+.home-topbar-side-right {
+  justify-content: flex-end;
+}
+
+
+.home-topbar .hex-btn {
+  width: 44px;
+  height: 44px;
+  line-height: 1;
+}
+
+
+.stopix-tagline {
+  white-space: nowrap;
+  font-size: clamp(0.58rem, 2vw, 0.74rem);
+}
+
+
+/* Home Rank Pill & Player Rank Tag */
+.home-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #FCD34D;
+  margin-top: -2px;
+}

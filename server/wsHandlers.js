@@ -1,0 +1,602 @@
+const { AVATARS } = require('../data/presets');
+const analytics = require('../data/analytics');
+const { rooms } = require('./state');
+const {
+  normalizeText,
+  startsWithLetter,
+  generateRoomCode,
+  defaultRules,
+  getReportThreshold,
+  sanitizeRoomState,
+  broadcastRoom
+} = require('./helpers');
+const {
+  resetOfficialRoomToLobby,
+  startOfficialLobbyCountdown
+} = require('./officialRooms');
+const {
+  clearVotingTimers,
+  advanceFromResults,
+  checkAllHumansReadyForNext,
+  resolveCurrentVotingCategory,
+  checkAllHumansValidated,
+  finalizeRound,
+  startRound
+} = require('./gameEngine');
+
+function attachWebSocketHandlers(wss) {
+  wss.on('connection', (ws) => {
+    let currentRoom = null;
+    let currentPlayerId = null;
+
+    ws.on('message', (rawMsg) => {
+      let msg;
+      try {
+        msg = JSON.parse(rawMsg.toString());
+      } catch {
+        return;
+      }
+
+      const { type } = msg;
+
+      if (type === 'create_room') {
+        let code = generateRoomCode();
+        while (rooms.has(code)) code = generateRoomCode();
+
+        const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
+        const playerName = (msg.name || 'Jugador 1').slice(0, 18);
+        const isPublic = msg.isPublic !== false;
+        const cleanPin = !isPublic && typeof msg.pin === 'string' && /^\d{4}$/.test(msg.pin.trim())
+          ? msg.pin.trim()
+          : '';
+        const room = {
+          code,
+          hostId: playerId,
+          isPublic,
+          pin: cleanPin,
+          roomName: (msg.roomName || `Sala de ${playerName}`).slice(0, 32),
+          phase: 'lobby',
+          rules: msg.rules ? { ...defaultRules(), ...msg.rules } : defaultRules(),
+          currentRound: 0,
+          currentLetter: '',
+          usedLetters: [],
+          timeLeft: 0,
+          stoppedBy: null,
+          chat: [],
+          players: [
+            {
+              id: playerId,
+              name: playerName,
+              avatarId: msg.avatarId || 'kairo',
+              avatarVariant: msg.avatarVariant || 'base',
+              rank: typeof msg.rank === 'string' ? msg.rank.slice(0, 24) : '',
+              isBot: false,
+              score: 0,
+              connected: true,
+              ws
+            }
+          ],
+          roundAnswers: {},
+          votes: {},
+          roundScores: null,
+          timerInterval: null
+        };
+
+        rooms.set(code, room);
+        analytics.recordRoomCreated({ isPublic, hasPin: !!cleanPin, rules: room.rules });
+        analytics.recordPlayerJoin(msg.avatarId || 'kairo', msg.avatarVariant || 'base');
+        currentRoom = room;
+        currentPlayerId = playerId;
+        ws.send(
+          JSON.stringify({
+            type: 'room_joined',
+            playerId,
+            room: sanitizeRoomState(room)
+          })
+        );
+        return;
+      }
+
+      if (type === 'join_room') {
+        const code = (msg.code || '').trim().toUpperCase();
+        const room = rooms.get(code);
+        if (!room) {
+          ws.send(
+            JSON.stringify({
+              type: 'error_msg',
+              message: `No existe ninguna sala con el código ${code}.`
+            })
+          );
+          return;
+        }
+
+        if (room.cleanupTimeout) {
+          clearTimeout(room.cleanupTimeout);
+          room.cleanupTimeout = null;
+        }
+
+        // Returning player reconnecting (by playerId or matching disconnected name)
+        const normReqName = normalizeText(msg.name || '');
+        const returningPlayer =
+          (msg.playerId && room.players.find((p) => !p.isBot && p.id === msg.playerId)) ||
+          (normReqName && room.players.find((p) => !p.isBot && !p.connected && normalizeText(p.name) === normReqName));
+
+        if (returningPlayer) {
+          returningPlayer.connected = true;
+          returningPlayer.ws = ws;
+          currentRoom = room;
+          currentPlayerId = returningPlayer.id;
+          ws.send(
+            JSON.stringify({
+              type: 'room_joined',
+              playerId: returningPlayer.id,
+              reconnected: true,
+              myAnswers: (room.roundAnswers && room.roundAnswers[returningPlayer.id]) || {},
+              room: sanitizeRoomState(room)
+            })
+          );
+          broadcastRoom(room, 'room_updated');
+          return;
+        }
+
+        if (room.phase !== 'lobby') {
+          ws.send(
+            JSON.stringify({
+              type: 'error_msg',
+              message: 'La partida ya comenzó. Si estabas jugando, usa el mismo nombre o código para reconectarte.'
+            })
+          );
+          return;
+        }
+
+        const maxPlayers = room.isPublic ? 10 : 20;
+        if (room.players.length >= maxPlayers) {
+          if (room.isOfficial) {
+            const botIdx = room.players.findIndex((p) => p.isBot);
+            if (botIdx !== -1) {
+              room.players.splice(botIdx, 1);
+            }
+          }
+          if (room.players.length >= maxPlayers) {
+            ws.send(
+              JSON.stringify({
+                type: 'error_msg',
+                message: `La sala está llena (máximo ${maxPlayers} jugadores).`
+              })
+            );
+            return;
+          }
+        }
+
+        if (!room.isPublic && room.pin) {
+          const providedPin = typeof msg.pin === 'string' ? msg.pin.trim() : '';
+          if (providedPin !== room.pin) {
+            ws.send(
+              JSON.stringify({
+                type: 'pin_required',
+                code: room.code,
+                wrongPin: providedPin.length > 0
+              })
+            );
+            return;
+          }
+        }
+
+        const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
+        const joinedAvatar = msg.avatarId || AVATARS[room.players.length % AVATARS.length].id;
+        const joinedVariant = msg.avatarVariant || 'base';
+        room.players.push({
+          id: playerId,
+          name: (msg.name || `Jugador ${room.players.length + 1}`).slice(0, 18),
+          avatarId: joinedAvatar,
+          avatarVariant: joinedVariant,
+          rank: typeof msg.rank === 'string' ? msg.rank.slice(0, 24) : '',
+          isBot: false,
+          score: 0,
+          connected: true,
+          ws
+        });
+        analytics.recordPlayerJoin(joinedAvatar, joinedVariant);
+
+        if (room.isOfficial && room.phase === 'lobby') {
+          startOfficialLobbyCountdown(room);
+        }
+
+        currentRoom = room;
+        currentPlayerId = playerId;
+        ws.send(
+          JSON.stringify({
+            type: 'room_joined',
+            playerId,
+            room: sanitizeRoomState(room)
+          })
+        );
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (type === 'rejoin_room') {
+        const code = (msg.code || '').trim().toUpperCase();
+        const room = rooms.get(code);
+        if (!room) {
+          ws.send(JSON.stringify({ type: 'error_msg', message: 'La sala ya expiró.' }));
+          return;
+        }
+        const normReqName = normalizeText(msg.name || '');
+        const existing =
+          room.players.find((p) => !p.isBot && p.id === msg.playerId) ||
+          (normReqName && room.players.find((p) => !p.isBot && !p.connected && normalizeText(p.name) === normReqName));
+        if (!existing) {
+          ws.send(JSON.stringify({ type: 'error_msg', message: 'No se pudo reconectar a la sala.' }));
+          return;
+        }
+        if (room.cleanupTimeout) {
+          clearTimeout(room.cleanupTimeout);
+          room.cleanupTimeout = null;
+        }
+        existing.connected = true;
+        existing.ws = ws;
+        currentRoom = room;
+        currentPlayerId = existing.id;
+        ws.send(
+          JSON.stringify({
+            type: 'room_joined',
+            playerId: existing.id,
+            reconnected: true,
+            myAnswers: (room.roundAnswers && room.roundAnswers[existing.id]) || {},
+            room: sanitizeRoomState(room)
+          })
+        );
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (!currentRoom || !currentPlayerId) return;
+      const room = currentRoom;
+
+      if (type === 'update_rules' && currentPlayerId === room.hostId && room.phase === 'lobby') {
+        const nextRules = { ...room.rules, ...msg.rules };
+        if (Array.isArray(nextRules.categories)) {
+          nextRules.categories = nextRules.categories
+            .map((c) => String(c).trim())
+            .filter(Boolean)
+            .slice(0, 15);
+        }
+        room.rules = nextRules;
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (type === 'update_room_meta' && currentPlayerId === room.hostId && room.phase === 'lobby') {
+        if (typeof msg.isPublic === 'boolean') {
+          room.isPublic = msg.isPublic;
+          if (room.isPublic) room.pin = '';
+        }
+        if (typeof msg.pin === 'string' && !room.isPublic) {
+          const trimmed = msg.pin.trim();
+          if (trimmed === '') {
+            room.pin = '';
+          } else if (/^\d{4}$/.test(trimmed)) {
+            room.pin = trimmed;
+          }
+        }
+        if (typeof msg.roomName === 'string' && msg.roomName.trim()) {
+          room.roomName = msg.roomName.trim().slice(0, 32);
+        }
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (type === 'chat_message') {
+        const text = String(msg.text || '').trim().slice(0, 140);
+        if (!text) return;
+        const sender = room.players.find((p) => p.id === currentPlayerId);
+        if (!sender) return;
+        room.chat = room.chat || [];
+        room.chat.push({
+          id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          playerId: sender.id,
+          name: sender.name,
+          avatarId: sender.avatarId,
+          text,
+          ts: Date.now()
+        });
+        if (room.chat.length > 50) room.chat = room.chat.slice(-50);
+        broadcastRoom(room, 'chat_updated');
+        return;
+      }
+
+      if (type === 'add_bot' && currentPlayerId === room.hostId && room.phase === 'lobby') {
+        if (room.players.length >= 10) return;
+        const botIndex = room.players.filter((p) => p.isBot).length + 1;
+        const botAvatar = AVATARS[(room.players.length + 2) % AVATARS.length];
+        room.players.push({
+          id: 'bot_' + Math.random().toString(36).slice(2, 8),
+          name: `Bot ${botAvatar.name} #${botIndex}`,
+          avatarId: botAvatar.id,
+          isBot: true,
+          score: 0,
+          connected: true
+        });
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (type === 'remove_player' && currentPlayerId === room.hostId && room.phase === 'lobby') {
+        room.players = room.players.filter((p) => p.id !== msg.targetId || p.id === room.hostId);
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (type === 'start_game' && currentPlayerId === room.hostId && room.phase === 'lobby') {
+        if (!room.rules.categories || room.rules.categories.length < 1) {
+          ws.send(
+            JSON.stringify({
+              type: 'error_msg',
+              message: 'Agrega al menos 1 categoría para empezar.'
+            })
+          );
+          return;
+        }
+        room.currentRound = 0;
+        room.usedLetters = [];
+        for (const p of room.players) p.score = 0;
+        startRound(room);
+        return;
+      }
+
+      if (type === 'update_answers' && room.phase === 'playing') {
+        room.roundAnswers[currentPlayerId] = msg.answers || {};
+        const player = room.players.find((p) => p.id === currentPlayerId);
+        if (player) {
+          const filled = Object.values(room.roundAnswers[currentPlayerId]).filter(
+            (v) => typeof v === 'string' && v.trim().length > 0
+          ).length;
+          player.filledCount = filled;
+        }
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (type === 'emote') {
+        const allowed = new Set(['🔥', '😂', '😱', '👏', '😤', '🏆']);
+        const emoji = typeof msg.emoji === 'string' ? msg.emoji.trim() : '';
+        if (!allowed.has(emoji)) return;
+        const p = room.players.find((x) => x.id === currentPlayerId);
+        if (!p) return;
+        const now = Date.now();
+        if (p.lastEmoteAt && now - p.lastEmoteAt < 700) return;
+        p.lastEmoteAt = now;
+        analytics.recordEmote();
+        broadcastRoom(room, 'player_emote', {
+          playerId: p.id,
+          name: p.name,
+          avatarId: p.avatarId,
+          avatarVariant: p.avatarVariant || 'base',
+          emoji
+        });
+        return;
+      }
+
+      if (type === 'trigger_stop' && room.phase === 'playing') {
+        if (room.stoppingRound) return;
+        analytics.recordStopCalled();
+        room.roundAnswers[currentPlayerId] = msg.answers || {};
+        const totalCats = room.rules.categories.length;
+        const filled = Object.values(room.roundAnswers[currentPlayerId]).filter(
+          (v) => typeof v === 'string' && v.trim().length > 0
+        ).length;
+
+        let required = 0;
+        if (room.rules.minToStop === 'half') required = Math.ceil(totalCats / 2);
+        else if (room.rules.minToStop === 'all') required = totalCats;
+        else required = parseInt(room.rules.minToStop, 10) || 0;
+
+        if (filled < required) {
+          ws.send(
+            JSON.stringify({
+              type: 'error_msg',
+              message: `Necesitas al menos ${required} respuestas para presionar STOP.`
+            })
+          );
+          return;
+        }
+
+        room.stoppingRound = true;
+        if (room.timerInterval) {
+          clearInterval(room.timerInterval);
+          room.timerInterval = null;
+        }
+        const stopper = room.players.find((p) => p.id === currentPlayerId);
+        broadcastRoom(room, 'stop_called', {
+          stoppedBy: currentPlayerId,
+          stoppedByName: stopper ? stopper.name : 'Alguien',
+          avatarId: stopper ? stopper.avatarId : 'kairo',
+          avatarVariant: stopper ? stopper.avatarVariant : 'base'
+        });
+        room.votingAdvanceTimeout = setTimeout(() => {
+          finalizeRound(room, currentPlayerId);
+        }, 2200);
+        return;
+      }
+
+      if (type === 'toggle_vote' && room.phase === 'voting') {
+        if (room.votingReady && room.votingReady.has(currentPlayerId)) return;
+        const currentCat = room.rules.categories[room.votingIndex];
+        if (!currentCat || msg.category !== currentCat) return;
+        const targetIds = Array.isArray(msg.targetIds) && msg.targetIds.length
+          ? msg.targetIds
+          : msg.targetId
+            ? [msg.targetId]
+            : [];
+        if (!targetIds.length) return;
+
+        room.playerVotes = room.playerVotes || {};
+        if (!room.playerVotes[currentPlayerId]) room.playerVotes[currentPlayerId] = {};
+
+        const firstKey = `${targetIds[0]}::${currentCat}`;
+        const firstRaw = (room.roundAnswers[targetIds[0]] && room.roundAnswers[targetIds[0]][currentCat]) || '';
+        const prev =
+          typeof room.playerVotes[currentPlayerId][firstKey] === 'boolean'
+            ? room.playerVotes[currentPlayerId][firstKey]
+            : startsWithLetter(firstRaw, room.currentLetter);
+        const nextVal = !prev;
+
+        for (const tid of targetIds) {
+          room.playerVotes[currentPlayerId][`${tid}::${currentCat}`] = nextVal;
+        }
+        broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      if (type === 'confirm_category_vote' && room.phase === 'voting') {
+        room.votingReady = room.votingReady || new Set();
+        room.votingReady.add(currentPlayerId);
+        broadcastRoom(room, 'room_updated');
+        checkAllHumansValidated(room);
+        return;
+      }
+
+      if (type === 'report_player') {
+        const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
+        if (connectedHumans < 4) return;
+        const rawTargets = Array.isArray(msg.targetIds) && msg.targetIds.length
+          ? msg.targetIds
+          : msg.targetId
+            ? [msg.targetId]
+            : [];
+        const validTargets = rawTargets.filter((tid) => tid && tid !== currentPlayerId);
+        if (!validTargets.length) return;
+
+        room.reports = room.reports || {};
+        const threshold = getReportThreshold(room);
+
+        for (const tid of validTargets) {
+          const target = room.players.find((p) => p.id === tid);
+          if (!target) continue;
+          if (!room.reports[target.id]) room.reports[target.id] = new Set();
+          room.reports[target.id].add(currentPlayerId);
+
+          if (room.reports[target.id].size >= threshold) {
+            const kickedName = target.name;
+            if (!target.isBot && target.ws && target.ws.readyState === 1) {
+              target.ws.send(
+                JSON.stringify({
+                  type: 'kicked',
+                  message: 'Fuiste expulsado de la sala por reportes de los jugadores.'
+                })
+              );
+              target.ws.close();
+            }
+            room.players = room.players.filter((p) => p.id !== target.id);
+            delete room.reports[target.id];
+            if (room.votingReady) room.votingReady.delete(target.id);
+            if (room.hostId === target.id) {
+              const nextHost = room.players.find((p) => !p.isBot && p.connected);
+              if (nextHost) room.hostId = nextHost.id;
+            }
+            broadcastRoom(room, 'player_kicked', { kickedName, targetId: target.id });
+            if (room.phase === 'voting') {
+              checkAllHumansValidated(room);
+            }
+          } else {
+            broadcastRoom(room, 'player_reported', {
+              targetId: target.id,
+              count: room.reports[target.id].size,
+              threshold
+            });
+          }
+        }
+        return;
+      }
+
+      if (type === 'finish_voting' && currentPlayerId === room.hostId && room.phase === 'voting') {
+        resolveCurrentVotingCategory(room);
+        return;
+      }
+
+      if (type === 'ready_next_round' && room.phase === 'results') {
+        room.resultsReady = room.resultsReady || new Set();
+        room.resultsReady.add(currentPlayerId);
+        broadcastRoom(room, 'room_updated');
+        checkAllHumansReadyForNext(room);
+        return;
+      }
+
+      if (type === 'next_round' && currentPlayerId === room.hostId && room.phase === 'results') {
+        advanceFromResults(room);
+        return;
+      }
+
+      if (type === 'play_again' && currentPlayerId === room.hostId) {
+        clearVotingTimers(room);
+        room.phase = 'lobby';
+        room.currentRound = 0;
+        if (room.usedLetters && room.usedLetters.length > 0) {
+          room.previousMatchLetters = [...room.usedLetters];
+        }
+        room.usedLetters = [];
+        for (const p of room.players) p.score = 0;
+        broadcastRoom(room, 'room_updated');
+      }
+    });
+
+    ws.on('close', () => {
+      if (!currentRoom || !currentPlayerId) return;
+      const room = currentRoom;
+      const player = room.players.find((p) => p.id === currentPlayerId);
+      if (player) {
+        player.connected = false;
+        player.ws = null;
+      }
+      const humansLeft = room.players.filter((p) => !p.isBot && p.connected);
+      if (humansLeft.length === 0) {
+        if (room.isOfficial) {
+          // Reset official server room cleanly back to 1 initial bot after 10s if no human reconnects
+          if (!room.cleanupTimeout) {
+            room.cleanupTimeout = setTimeout(() => {
+              room.cleanupTimeout = null;
+              const stillEmpty = room.players.every((p) => p.isBot || !p.connected);
+              if (stillEmpty) {
+                resetOfficialRoomToLobby(room);
+              }
+            }, 10000);
+          }
+          return;
+        }
+        // Keep user room alive for 5 min so mobile users switching to WhatsApp/tabs don't lose their room
+        if (!room.cleanupTimeout) {
+          room.cleanupTimeout = setTimeout(() => {
+            const stillEmpty = room.players.every((p) => p.isBot || !p.connected);
+            if (stillEmpty) {
+              if (room.timerInterval) clearInterval(room.timerInterval);
+              clearVotingTimers(room);
+              rooms.delete(room.code);
+            }
+          }, 300000);
+        }
+        return;
+      }
+      if (!room.isOfficial && room.hostId === currentPlayerId) {
+        room.hostId = humansLeft[0].id;
+      }
+      broadcastRoom(room, 'room_updated');
+      if (room.phase === 'voting') {
+        checkAllHumansValidated(room);
+      } else if (room.phase === 'results') {
+        checkAllHumansReadyForNext(room);
+      }
+    });
+  });
+
+  // Keep WebSocket connections alive through Fly.io / mobile proxies
+  setInterval(() => {
+    wss.clients.forEach((client) => {
+      if (client.readyState === 1) {
+        client.ping();
+      }
+    });
+  }, 25000);
+}
+
+module.exports = { attachWebSocketHandlers };

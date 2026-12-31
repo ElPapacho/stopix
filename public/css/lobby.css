@@ -1,0 +1,616 @@
+/* =========================================================
+   STOPIX — lobby.css
+   ========================================================= */
+/* Lobby Layout & Topic Toggle Grid */
+.lobby-code-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  padding: 6px 14px;
+  border-radius: 12px;
+}
+
+
+.lobby-code-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+
+.lobby-code-value {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+}
+
+
+.lobby-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+
+.lobby-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+
+.lobby-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+
+.player-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+.player-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-elevated);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+
+.player-item-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+
+.player-avatar-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+
+.player-role-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+
+.player-bot-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+
+
+.topics-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+
+.topic-pill {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+
+.topic-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+
+.topic-pill.active {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+  color: #6EE7B7;
+}
+
+
+.topic-pill-check {
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+
+.letters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 6px;
+}
+
+
+.letter-toggle {
+  height: 36px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+
+.letter-toggle.excluded {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+  text-decoration: line-through;
+  opacity: 0.45;
+}
+
+
+.lobby-start-bar {
+  margin-top: 18px;
+}
+
+
+/* Chat Panel */
+.chat-messages {
+  max-height: 170px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+
+.chat-msg {
+  background: var(--bg-elevated);
+  padding: 7px 10px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+
+.chat-msg strong {
+  color: var(--amber);
+  margin-right: 6px;
+}
+
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+
+/* =========================================================
+   STOPIX v3 — Arcade Animations, Tabbed Lobby & Character Stage
+   ========================================================= */
+
+/* 3 Animated Lobby Tabs */
+.lobby-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--bg-surface);
+  padding: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 14px;
+}
+
+
+.lobby-tab {
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: clamp(0.78rem, 2.6vw, 0.92rem);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+
+.lobby-tab:active {
+  transform: scale(0.95);
+}
+
+
+.lobby-tab.active {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.16);
+}
+
+
+.lobby-pane {
+  display: none;
+  padding-bottom: 84px;
+}
+
+
+.lobby-pane.active {
+  display: block;
+  animation: paneSlideIn 0.24s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+
+.lobby-sala-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+
+
+/* Rich Arcade Player Cards in Lobby */
+.player-cards-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+}
+
+
+.player-card-arcade {
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  animation: cardPop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+
+.player-card-arcade.is-host {
+  border-color: var(--amber);
+  background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.14), var(--bg-elevated) 72%);
+}
+
+
+.player-card-sprite-wrap {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+
+.player-card-sprite-wrap img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: idleFloat 2.6s ease-in-out infinite;
+}
+
+
+.player-card-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.player-card-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+
+.segmented-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+
+.seg-pill {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+
+.seg-pill:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+
+.seg-pill.active {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.18);
+  animation: chipPop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+
+.seg-pill:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+
+.topic-pill.active {
+  animation: chipPop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+
+/* Sticky Bottom Start Bar in Lobby */
+.lobby-sticky-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: 10px clamp(12px, 3vw, 24px) calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(11, 15, 23, 0), rgba(11, 15, 23, 0.96) 28%);
+  display: flex;
+  justify-content: center;
+}
+
+
+.lobby-sticky-footer .arcade-cta {
+  max-width: 560px;
+}
+
+
+/* Compact Stacked Lobby Header (Visibility above Clickable Code) */
+.lobby-topbar {
+  align-items: center;
+}
+
+
+.lobby-center-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+
+button.lobby-code-header {
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+
+button.lobby-code-header:hover {
+  border-color: var(--amber);
+}
+
+
+button.lobby-code-header:active {
+  transform: scale(0.96);
+}
+
+
+.score-star-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--amber);
+}
+
+
+.ready-check-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #34D399, #059669);
+  color: #06281E;
+  font-weight: 900;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* =========================================================
+   STOPIX v24 — In-Game Quick Bar, Volume Slider, Leave Confirm & PIN
+   ========================================================= */
+.lobby-meta-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+
+.pin-pill-top {
+  background: var(--cyan-soft);
+  border-color: rgba(14, 165, 233, 0.45);
+  color: var(--cyan);
+}
+
+
+.pin-pill-top.has-pin {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+
+/* Highlighted Custom Topic Creator Box (Unmistakable in Dark & Light Mode) */
+.custom-topic-box {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1.5px dashed rgba(16, 185, 129, 0.55);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+
+.custom-topic-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #6EE7B7;
+  margin-bottom: 8px;
+}
+
+
+.custom-topic-box .cat-add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0;
+  flex-wrap: nowrap;
+}
+
+
+.custom-topic-box .cat-add-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  font-size: max(16px, 0.94rem);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+
+
+.custom-topic-box .cat-add-row input:focus {
+  outline: none;
+  border-color: var(--emerald);
+}
+
+
+.custom-topic-btn {
+  min-height: 46px;
+  padding: 0 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 800;
+}
+
+
+/* Official Lobby Auto-Start Countdown Bar */
+.official-countdown-bar {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.14));
+  border: 1.5px solid var(--amber);
+  color: var(--amber);
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+
+.player-rank-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}

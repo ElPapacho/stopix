@@ -1,11 +1,11 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 30 de diciembre de 2026  
-> **Versión en producción:** `stopix-v39`  
+> **Versión en producción:** `stopix-v40` (Arquitectura Modular Completa)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
-> **Propósito:** Este archivo existe para que **cualquier IA o desarrollador** que retome el proyecto (si se acaban los tokens o se cambia de herramienta) entienda exactamente la visión del dueño, las reglas inquebrantables, todo lo que ya está hecho, dónde quedamos y qué falta por hacer, trabajando siempre con el mismo criterio.
+> **Propósito:** Este archivo existe para que **cualquier IA o desarrollador** que retome el proyecto (si se acaban los tokens o se cambia de herramienta) entienda exactamente la visión del dueño, las reglas inquebrantables, la arquitectura modular, todo lo que ya está hecho, dónde quedamos y qué falta por hacer, trabajando siempre con el mismo criterio.
 
 ---
 
@@ -22,13 +22,20 @@
 
 ## 2. Reglas de Oro Inquebrantables (OBLIGATORIO PARA TODA IA)
 
-1. **Soporte obligatorio de 20 idiomas en TODO lo nuevo:** Cualquier botón, modal, texto, alerta o vista nueva DEBE agregarse a los 20 idiomas en `public/i18n.js` (`es, en, pt, fr, de, it, ru, zh, ja, ko, ar, hi, tr, nl, pl, id, vi, th, sv, uk`) usando `data-i18n` o `t()`.
-2. **Soporte obligatorio de Modo Oscuro y Modo Claro en TODO lo nuevo:** Todo componente nuevo debe verse bien tanto en Dark Mode (predeterminado) como en Light Mode (`html[data-theme="light"]` en `public/styles.css`).
-3. **Diseño UI/UX y Responsive Dinámico (`ui-ux-vercel-pro`):**
+1. **ARQUITECTURA MODULAR OBLIGATORIA (Cero monolitos):**
+   - **Nunca** volver a meter todo el código en un solo archivo gigante.
+   - Cada **modal nuevo** va en su propio archivo en `public/js/modals/<nombre>.js`.
+   - Cada **vista o pantalla nueva** va en su propio archivo en `public/js/views/<nombre>.js`.
+   - Cada **función o motor de backend nuevo** va en `server/<nombre>.js`.
+   - Los archivos **MAIN** (`server.js` en backend y `public/js/main.js` en frontend) SOLO importan, conectan e inicializan módulos.
+   - Los estilos nuevos van en la hoja CSS correspondiente dentro de `public/css/` (`base.css`, `home.css`, `rooms.css`, `lobby.css`, `game.css`, `modals.css`) y sus reglas de modo claro en `public/css/light-theme.css`.
+2. **Soporte obligatorio de 20 idiomas en TODO lo nuevo:** Cualquier botón, modal, texto, alerta o vista nueva DEBE agregarse a los 20 idiomas en `public/i18n.js` (`es, en, pt, fr, de, it, ru, zh, ja, ko, ar, hi, tr, nl, pl, id, vi, th, sv, uk`) usando `data-i18n` o `t()`.
+3. **Soporte obligatorio de Modo Oscuro y Modo Claro en TODO lo nuevo:** Todo componente nuevo debe verse bien tanto en Dark Mode (predeterminado) como en Light Mode (`public/css/light-theme.css`).
+4. **Diseño UI/UX y Responsive Dinámico (`ui-ux-vercel-pro`):**
    - Modales SIEMPRE centrados vertical y horizontalmente en móvil y PC (`.modal-backdrop { align-items: center; }`).
    - Botones táctiles `>= 44px`, inputs móviles `>= 16px` para evitar auto-zoom en iOS/Android, cero scroll horizontal (`overflow-x: clip`), márgenes `safe-area`.
-4. **Versionado obligatorio de caché (Cache Busting):** Cada vez que se modifique `styles.css`, `i18n.js` o `app.js`, SIEMPRE incrementar `?v=NN` en `public/index.html` y actualizar `CACHE_NAME = 'stopix-vNN'` + `STATIC_ASSETS` en `public/sw.js`.
-5. **Política de Bots:**
+5. **Versionado obligatorio de caché (Cache Busting):** Cada vez que se modifique CSS o JS, SIEMPRE incrementar `?v=NN` en `public/index.html` y actualizar `CACHE_NAME = 'stopix-vNN'` + `STATIC_ASSETS` en `public/sw.js` (incluyendo cualquier módulo nuevo agregado).
+6. **Política de Bots:**
    - Salas **privadas**: **NUNCA** tienen bots ni botón de agregar bots.
    - Salas **públicas oficiales**: Escala exacta acordada con el dueño:
      - `0 humanos → 1 bot` (sala en espera, sin cuenta regresiva).
@@ -39,65 +46,79 @@
    - **Nunca** mostrar etiquetas `BOT` en salas públicas (`isBot: false` en `sanitizeRoomState`).
    - Los bots solo responden palabras válidas de `data/bot_dictionary.js` que coincidan con la **letra Y categoría exacta** (tasa de respuesta humana 52%–72%; dejan el resto en blanco para no ganar siempre ni escribir incoherencias).
    - Si todos los humanos salen de una sala oficial en juego, la sala se reinicia automáticamente al lobby después de **10 segundos**.
-6. **Marca de agua obligatoria:** Conservar al pie de página `Creado por DECJ GROUP · Desarrollado por TECH GROUP`.
-7. **Seguridad:** NUNCA escribir, imprimir ni hacer commit de `FLY_API_TOKEN` ni credenciales en el repositorio.
-8. **Regla de Avatares:** Mantener variantes de color solo sobre la **ropa** (nunca alterar el color de piel). Todos los colores (salvo el base) se desbloquean por personaje jugando `5 / 15 / 30 / 50 / 100` partidas con ese personaje.
-9. **Cumplimiento de Play Store:** Revisar y actualizar `POLITICAS.md` ante cualquier cambio que afecte UGC/chat, privacidad, permisos o assets.
+7. **Marca de agua obligatoria:** Conservar al pie de página `Creado por DECJ GROUP · Desarrollado por TECH GROUP`.
+8. **Seguridad:** NUNCA escribir, imprimir ni hacer commit de `FLY_API_TOKEN` ni credenciales en el repositorio.
+9. **Regla de Avatares:** Mantener variantes de color solo sobre la **ropa** (nunca alterar el color de piel). Todos los colores (salvo el base) se desbloquean por personaje jugando `5 / 15 / 30 / 50 / 100` partidas con ese personaje.
+10. **Cumplimiento de Play Store:** Revisar y actualizar `POLITICAS.md` ante cualquier cambio que afecte UGC/chat, privacidad, precios/ofertas, permisos o assets.
 
 ---
 
-## 3. Arquitectura y Mapa de Archivos Clave
+## 3. Arquitectura Modular y Mapa de Archivos Clave (`v40`)
 
-- `server.js`: Servidor HTTP + WebSocket (`ws`), gestión de salas públicas/privadas (máx. 20 jugadores), 5 salas oficiales (`PUB01`–`PUB05`), motor de bots, ruleta de letras sin repetir, validación categoría por categoría con temporizador y reportes, empates en podio, reconexión por sesión, emotes en vivo y endpoints `/health`, `/api/presets`, `/api/rooms`, `/api/analytics`, `/stats`.
-- `data/presets.js`: Categorías predeterminadas (`Nombre`, `Apellido`, `Animal`, `Ciudad o País`, `Color`, `Fruta o Verdura`, `Objeto / Cosa`), 21 categorías sugeridas, 6 packs de avatares pixel art, variantes de color y abecedario.
-- `data/bot_dictionary.js`: Diccionario en español por categoría y letra para respuestas coherentes de bots.
-- `data/analytics.js`: Persistencia de estadísticas agregadas (`data/analytics.json`) — personajes más usados, colores, temas, configuraciones, letras, palabras más escritas y más repetidas.
-- `public/index.html`: Estructura SPA de vistas (`view-home`, `view-rooms`, `view-lobby`, `view-play`, `view-vote`, `view-round`, `view-gameover`), fondo animado arcade `.arcade-bg`, splash `#loading-overlay` y modales.
-- `public/styles.css`: Sistema completo de diseño Dark & Light Mode, animaciones arcade, fondo animado GPU, modales centrados, tarjetas expandibles de salas y responsive fluido.
-- `public/i18n.js`: Motor de traducción para 20 idiomas (incluye RTL para árabe), traducción de categorías, packs, variantes y los 18 nombres descriptivos de personajes.
-- `public/app.js`: Cliente WebSocket con reconexión automática, persistencia local sin cuentas (`stopix_profile_v1`, `stopix_stats_v1`), niveles/rangos (`Nv. 1`..), desbloqueo de colores + modal celebratorio + compartir resultados, sintetizador de sonidos arcade WebAudio con control de volumen graduable, recolor de ropa en canvas con cola de baja RAM y caché, y emotes flotantes.
-- `public/sw.js` y `public/manifest.json`: PWA instalable, caché de assets (`stopix-v39`) y caché-first de avatares (`stopix-avatars-v1`).
-- `public/icons/`: Íconos oficiales de STOPIX (`icon-512.png` y `icon-192.png` con bordes transparentes circulares; `icon-maskable-512.png` full-bleed `#0B0F17` sin borde blanco).
-- `public/avatars/`: Sprites 16-bit de las 6 clases (Guerreros Saiyajin, Shinobis, Criaturas, Guerreras Estelares, Caballeros, Héroes).
-- `public/stats.html`: Dashboard visual de analíticas (`/stats`).
-- `fly.toml` y `Dockerfile`: Configuración de despliegue en Fly.io (`stopix`, región `iad`, 256MB RAM, `auto_stop_machines = 'suspend'`).
-- `POLITICAS.md`: Guía y checklist de cumplimiento para Google Play Store (2026).
+### Backend (Node.js CommonJS)
+- `server.js` (**MAIN Backend**, ~48 líneas): conecta rutas HTTP, WebSocket, motor de juego y las 5 salas oficiales.
+- `server/state.js`: `rooms` Map compartido, puertos, constantes de tiempos y MIME types.
+- `server/helpers.js`: normalización de texto, generación de código de sala, reglas por defecto, selección criptográfica de letras sin repetir, umbrales de reporte, sanitización y `broadcastRoom`.
+- `server/officialRooms.js`: las 5 salas públicas oficiales (`PUB01`–`PUB05`), bots encubiertos, fórmula exacta de escalado, cuenta regresiva de 30s y reinicio tras 10s sin humanos.
+- `server/gameEngine.js`: respuestas de bots, cálculo de puntajes, votación por categoría, temporizadores de ronda/votación/resultados y podio.
+- `server/routes.js`: servidor de estáticos (con `Cache-Control`), `/health`, `/stats`, `/api/analytics`, `/api/presets`, `/api/rooms`.
+- `server/wsHandlers.js`: enrutador completo de mensajes WebSocket y manejo de desconexiones/reconexión.
+- `data/presets.js`, `data/bot_dictionary.js`, `data/analytics.js`: datos de categorías, avatares, diccionario de bots y estadísticas persistentes.
+
+### Frontend JS (ES Modules nativos sin bundler)
+- `public/js/main.js` (**MAIN Frontend**): importa e inicializa todos los módulos, modales y vistas; maneja boot, SW, invite `?room=` y reconexión móvil.
+- `public/js/store.js`: estado global compartido (`state`), constantes de rangos/desbloqueos, `$` y helpers puros (`escapeHtml`, `normalizeText`, `startsWithLetter`, `isHost`, `createDefaultRules`).
+- `public/js/audio.js`: sintetizador WebAudio 8-bit/16-bit + **Modal de Volumen (`modal-sound`)**.
+- `public/js/avatarSprites.js`: renderizado resiliente de sprites + motor de recolor en canvas (solo ropa, cola máx. 3, 144px).
+- `public/js/ui.js`: cambio de vistas, splash con fade suave, banners de fase, modales genéricos, toasts, emotes flotantes, compartir y tema Oscuro/Claro.
+- `public/js/i18nClient.js`: motor cliente de 20 idiomas (`t`, `tCat`, `tAvatarName`, `tPackName`, `tVariantName`) + **Modal de Idiomas (`modal-language`)**.
+- `public/js/profile.js`: persistencia local sin cuentas, niveles/rangos, desbloqueos por personaje + **Modal Desbloqueo de Color (`modal-unlock`)**.
+- `public/js/network.js`: WebSocket, persistencia de sesión, reconexión automática, enrutador de mensajes + **Modal Confirmar Salida (`modal-confirm-leave`)** y emotes.
+- `public/js/modals/avatarModal.js`: **Modal Selector de Personajes y Colores (`modal-avatar`)**.
+- `public/js/modals/pinModal.js`: **Modales de PIN de 4 dígitos (`modal-private-pin`, `modal-enter-pin`)**.
+- `public/js/modals/pwaOffline.js`: **Modal Jugar Offline (`modal-offline`)**, **Modal Instalar App (`modal-install`)** y captura de `beforeinstallprompt`.
+- `public/js/modals/playDrawer.js`: **Modal Drawer en Partida (`modal-play-drawer`)** (Info/Letras, Jugadores, Chat).
+- `public/js/views/rooms.js`: vista **Jugar · Salas** (Pública/Privada, acordeón, refrescar, Partida Rápida, entrar por código).
+- `public/js/views/lobby.js`: vista **Lobby** (3 pestañas, tarjetas de jugadores, temas, reglas, letras, chat).
+- `public/js/views/play.js`: vista **Tablero de Juego** + **Ruleta de Hexágono**.
+- `public/js/views/voting.js`: vista **Validación / Votación** anónima por tema + reportes.
+- `public/js/views/results.js`: vistas **Ranking de Ronda** y **Podio Final** (con empates y compartir).
+- `public/i18n.js`: diccionario puro de datos para los 20 idiomas.
+
+### Frontend CSS (Hojas modulares en `public/css/`)
+- `public/css/base.css`: variables, reset, shell, fondo animado arcade `.arcade-bg`, splash `#loading-overlay`, botones, inputs, toasts, emotes.
+- `public/css/home.css`: pantalla de inicio, logo, avatar showcase, rango, código rápido, marca de agua.
+- `public/css/rooms.css`: navegador de salas, selector Pública/Privada, tarjetas acordeón y estados de sala.
+- `public/css/lobby.css`: lobby, pestañas, tarjetas de jugadores, reglas, temas, caja de tema personalizado, chat.
+- `public/css/game.css`: tablero 2 columnas, ruleta hexágono, banners de fase, votación, ranking de ronda y podio 1-2-3.
+- `public/css/modals.css`: estilos de todos los modales centrados y drawers.
+- `public/css/light-theme.css`: **todas** las reglas de Modo Claro (`html[data-theme="light"]`), cargada siempre al final.
+
+### Otros Archivos Clave
+- `public/index.html`, `public/sw.js`, `public/manifest.json`, `public/stats.html`, `public/icons/`, `public/avatars/`.
+- `fly.toml`, `Dockerfile`, `POLITICAS.md`, `BITACORA.md`.
 
 ---
 
-## 4. Historial de Todo lo Realizado (Hasta `stopix-v39`)
+## 4. Historial de Todo lo Realizado (Hasta `stopix-v40`)
 
 - **Base multijugador y diseño arcade (`v1`–`v18`):**
   - Renombrado completo a **STOPIX** con logo oficial pixel art.
-  - 6 clases de avatares 16-bit con guiños reconocibles (incluyendo Gohan definitivo, Spider-Man, Hawkeye, Dr. Strange, Minato, Itachi, Madara, Hashirama) y recolor inteligente que cambia solo la ropa sin tocar la piel.
-  - Perfil guardado en `localStorage` sin necesidad de cuentas (apodo respetando mayúsculas/minúsculas, personaje, color, idioma, tema, volumen).
-  - Flujo de partida estilo StopotS: ruleta de hexágono con suspenso real (sin letras señuelo), barra de tiempo, animación de `¡STOP!` indicando quién lo gritó, validación individual por categoría (sin mostrar autor para evitar sesgos, badge de conteo en palabras repetidas, reporte/expulsión desde 4+ jugadores), chat lateral, tabla en vivo, podio con soporte para empates de 2, 3 o más jugadores.
-  - Reconexión automática al volver de segundo plano en móvil sin perder puntos ni partida.
+  - 6 clases de avatares 16-bit con guiños reconocibles y recolor inteligente que cambia solo la ropa sin tocar la piel.
+  - Perfil guardado en `localStorage` sin cuentas, flujo completo estilo StopotS (ruleta hexágono, STOP animado, votación anónima por categoría, reportes desde 4+ humanos, empates en podio, reconexión móvil).
 - **Modo Claro/Oscuro, Audio, PIN y 20 Idiomas (`v19`–`v26`):**
-  - Modo Claro y Oscuro completos sin saltos de layout, botón rápido dentro de partida.
-  - Sonidos arcade 8-bit/16-bit sintetizados (clics, alertas, STOP, fanfarria de podio) + deslizador de volumen graduable.
-  - Confirmación al presionar `✕` para no salir por error.
-  - Salas privadas con PIN numérico opcional de 4 dígitos (editable dentro de la sala).
-  - 20 idiomas completos con selector centrado y traducción dinámica de temas y personajes descriptivos.
-  - Categoría predeterminada `Ciudad o País` + caja destacada para escribir temas personalizados.
+  - Modo Claro y Oscuro completos, sonidos arcade sintetizados + volumen graduable, confirmación de salida, PIN de 4 dígitos, 20 idiomas completos, categoría `Ciudad o País` + creador de temas personalizados.
 - **5 Salas Públicas Oficiales, Bots Encubiertos y Navegador de Salas (`v27`–`v31`):**
-  - 5 salas públicas fijas con reglas clásicas y rotación de temas, cuenta regresiva de 30s al entrar el primer humano y llegada sutil del bot extra (2–5s antes de iniciar).
-  - Selector `🌐 Pública` / `🔒 Privada` filtrando correctamente cada lista, tarjetas compactas expandibles al tocar el texto y colores distintos por estado (`Entrar →` verde, `🎮 En juego` azul, `🔑 Entrar` ámbar, `Llena` gris).
-  - Botón `⚡ PARTIDA RÁPIDA` y captura temprana de `beforeinstallprompt` para instalación PWA directa en Android.
+  - 5 salas públicas oficiales con fórmula exacta de bots, tarjetas acordeón expandibles, `⚡ PARTIDA RÁPIDA` y captura temprana PWA.
 - **Progresión Local, Emotes, Analíticas y Estabilidad Móvil (`v32`–`v38`):**
-  - Sistema de niveles (`Nv. 1`, `Nv. 2`…) y rangos (`🌱 Novato` → `💎 Leyenda`) visibles en Home y en todas las tarjetas del lobby.
-  - Desbloqueo progresivo de colores por personaje (`5 / 15 / 30 / 50 / 100` partidas) con modal celebratorio y botón `📤 COMPARTIR LOGRO` + `📤 COMPARTIR RESULTADOS` en podio.
-  - Emotes flotantes en vivo (`🔥 😂 😱 👏 😤 🏆`) con avatar + nombre visibles para todos en Lobby, Votación, Ronda y Podio.
-  - Base de datos de estadísticas agregadas (`/stats` y `/api/analytics`).
-  - Carga fiable de avatares hasta 20 jugadores (diffing DOM `playersSig`, caché-first en SW, reintento `onerror`, cola de recolor 144px).
-  - Corrección de bug de rebote en primer input móvil y sincronización exacta de letra entre ruleta y tablero.
-  - Diccionario real por categoría para bots (`data/bot_dictionary.js`) + reinicio en 10s si todos los humanos salen de sala oficial.
-  - Popups centrados en móvil y PC + confirmación visual (`● Actualizado` + giro) en botón de refrescar `↻`.
-- **Splash sin borde blanco y Fondo Animado Arcade (`v39` — Último cambio):**
-  - Regenerados `icon-512.png` y `icon-192.png` con bordes circulares transparentes y `icon-maskable-512.png` full-bleed `#0B0F17` para eliminar el recuadro blanco en el splash de Android.
-  - Agregado fondo animado arcade GPU (`.arcade-bg`: cuadrícula pixel sutil, aura suave y 14 fichas de letras/rayos flotando) adaptable a Modo Oscuro, Modo Claro y `prefers-reduced-motion`.
-  - Mejorada la pantalla de carga `#loading-overlay` con logo circular sin bordes, anillo orbital neón, barra de carga animada, transición suave al entrar y soporte en los 20 idiomas (`loading_connecting`).
-  - Creados `POLITICAS.md` y `BITACORA.md` en la raíz del proyecto.
+  - Niveles/rangos en Home y Lobby, desbloqueo de colores (`5/15/30/50/100`), compartir resultados/logros, emotes flotantes, dashboard `/stats`, diffing DOM para 20 jugadores, diccionario real de bots por categoría, reinicio en 10s y modales centrados.
+- **Splash sin borde blanco, Fondo Animado y Documentación (`v39`):**
+  - Íconos sin borde blanco (`v4`), fondo animado arcade GPU (`.arcade-bg`) + splash orbital neón, creación de `POLITICAS.md` y `BITACORA.md`.
+- **Reestructuración Modular Completa (`v40` — Último cambio):**
+  - Backend dividido en `server/` (`state.js`, `helpers.js`, `officialRooms.js`, `gameEngine.js`, `routes.js`, `wsHandlers.js`) con `server.js` como MAIN de 48 líneas.
+  - Frontend JS dividido en 17 ES Modules nativos bajo `public/js/` (core + `modals/` + `views/`) con `public/js/main.js` como MAIN.
+  - Frontend CSS dividido sin pérdida en 7 hojas modulares bajo `public/css/` (`base`, `home`, `rooms`, `lobby`, `game`, `modals`, `light-theme`).
+  - Eliminados los monolitos `public/app.js` y `public/styles.css`; actualizado `public/sw.js` (`stopix-v40`) e `index.html`.
 
 ---
 
@@ -126,9 +147,13 @@
 
 ### Prioridad 2 — Modo Offline / Local sin Internet + Monetización STOPIX PRO (Exclusivo App Play Store)
 6. **Servidor local en el celular (Capacitor / plugin nativo):** Permitir que un teléfono cree una sala local en el mismo Wi-Fi o hotspot sin internet y los demás se unan por código o descubrimiento local (mDNS/UDP broadcast).
-7. **Monetización aprobada (Freemium + STOPIX PRO con precios regionales):**
+7. **Monetización aprobada (Freemium + STOPIX PRO con precios regionales y ofertas en festivos grandes):**
    - **App y Web gratis** con anuncios discretos Online (AdMob en App + `app-ads.txt` / AdSense en Web, solo al terminar partidas o recompensados opcionales).
-   - **STOPIX PRO (pago único vía Google Play Billing):** **\$0.99 USD** en LatAm y mercados emergentes (Colombia, México, Brasil, Indonesia, Malasia, etc.) y **\$1.99 USD** en EE. UU., Europa y mercados Tier-1. Quita todos los anuncios de la app + desbloquea **crear salas Offline sin internet**. **Regla clave:** si el anfitrión (host) que crea la sala offline es PRO, **todos los demás amigos pueden unirse y jugar offline gratis** en esa sala. *(Importante: NO usar precios tachados falsos tipo \$9.99 para evitar sanciones por políticas de Google Play; usar copy honesto como "Pago único · Sin suscripciones").*
+   - **STOPIX PRO (pago único vía Google Play Billing):**
+     - **Precio normal:** **\$1.99 USD** en LatAm/emergentes (Colombia, México, Brasil, Indonesia, Malasia, etc.) y **\$2.99 USD** en EE. UU., Europa y Tier-1.
+     - **Ofertas reales en festivos grandes / fechas especiales** (Navidad, Semana Santa, vacaciones, Black Friday — respetando enfriamiento de Play Console): **\$0.99 USD** (LatAm/emergentes) y **\$1.99 USD** (Tier-1).
+     - **Copy aprobado:** *"Paga 1 sola persona → Juegan Offline hasta 20 amigos GRATIS (sin que cada uno tenga que pagar) · Sin anuncios para siempre."* (Nunca usar precios tachados falsos ni ofertas repetidas cada semana).
+   - **Regla clave:** si el anfitrión (host) que crea la sala offline es PRO, **todos los demás amigos pueden unirse y jugar offline gratis** en esa sala.
 
 ### Prioridad 3 — Infraestructura y Mejoras Continuas
 8. **Sincronizar repositorio en GitHub** (resolver token 403 y hacer `git push origin main`).
@@ -142,6 +167,8 @@
 Si eres una IA retomando este proyecto:
 1. **Lee primero `BITACORA.md` y `POLITICAS.md`** antes de tocar código.
 2. Verifica el estado local con `git status` y `git log -n 5`.
-3. Respeta SIEMPRE las **Reglas de Oro** de la Sección 2 (20 idiomas, Dark/Light mode, responsive móvil, cache busting `vNN` en `index.html` y `sw.js`, reglas de bots).
-4. Valida sintaxis con `node --check server.js && node --check public/i18n.js && node --check public/app.js` antes de desplegar.
+3. Respeta SIEMPRE las **Reglas de Oro** de la Sección 2 (arquitectura modular estricta, 20 idiomas, Dark/Light mode, responsive móvil, cache busting `vNN` en `index.html` y `sw.js`, reglas de bots).
+4. Valida sintaxis de todos los módulos antes de desplegar:
+   - Backend: `for f in server.js server/*.js data/*.js; do node --check "$f" || exit 1; done`
+   - Frontend: `node --check public/i18n.js` y verificar todos los ES Modules en `public/js/` con `node --input-type=module --check`.
 5. **Actualiza esta `BITACORA.md`** (y `POLITICAS.md` si corresponde) cada vez que completes un bloque importante de trabajo, registrando versión desplegada, cambios hechos y próximos pasos.

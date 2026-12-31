@@ -1,0 +1,302 @@
+/* =========================================================
+   STOPIX — rooms.css
+   ========================================================= */
+/* Public & Private Rooms */
+.rooms-hero-bar {
+  margin-bottom: 14px;
+}
+
+
+.empty-rooms-msg {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 14px 8px;
+}
+
+
+.vis-option {
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+
+.vis-option span {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+
+.vis-option small {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+
+.vis-option:active {
+  transform: scale(0.96);
+}
+
+
+.vis-option.active[data-vis="public"] {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.18);
+}
+
+
+.vis-option.active[data-vis="private"] {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: #38BDF8;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
+}
+
+
+/* Rich Quick-Info Room Cards (Public & Private Lists) */
+.room-card-rich {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+
+.room-card-rich.is-official {
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+
+.room-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+
+.room-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+
+.room-card-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.room-status-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+
+.room-status-badge.waiting {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6EE7B7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+
+.room-status-badge.countdown {
+  background: rgba(245, 158, 11, 0.18);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+
+.room-status-badge.playing {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+
+.room-status-badge.pin {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FBBF24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+
+.room-rule-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+
+.room-rule-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+
+.room-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+
+.room-topics-preview {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 140px;
+  line-height: 1.35;
+}
+
+
+.room-join-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+
+/* Compact Expandable Accordion Room Cards */
+.room-card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+
+.room-card-toggle {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+
+.room-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+
+.room-card-meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+
+.room-expand-chevron {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--amber);
+  margin-left: 2px;
+}
+
+
+.room-card-details {
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeSlideDown 0.18s ease-out;
+}
+
+
+.room-topics-full {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+
+.room-topics-full strong {
+  color: var(--text-primary);
+}
+
+
+.room-card-rich.expanded {
+  border-color: var(--amber);
+}
+
+
+/* Distinct In-Game & Full Room Card States */
+.room-card-rich.is-playing {
+  border-color: rgba(56, 189, 248, 0.42);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), var(--bg-elevated));
+}
+
+
+.btn-in-game {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7DD3FC;
+  border: 1.5px solid rgba(56, 189, 248, 0.48);
+  cursor: not-allowed;
+  opacity: 0.92;
+}
+
+
+.btn-room-full {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94A3B8;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  cursor: not-allowed;
+}

@@ -1,11 +1,33 @@
-const CACHE_NAME = 'stopix-v39';
+const CACHE_NAME = 'stopix-v40';
 const AVATAR_CACHE = 'stopix-avatars-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=39',
-  '/i18n.js?v=39',
-  '/app.js?v=39',
+  '/css/base.css?v=40',
+  '/css/home.css?v=40',
+  '/css/rooms.css?v=40',
+  '/css/lobby.css?v=40',
+  '/css/game.css?v=40',
+  '/css/modals.css?v=40',
+  '/css/light-theme.css?v=40',
+  '/i18n.js?v=40',
+  '/js/main.js?v=40',
+  '/js/store.js',
+  '/js/audio.js',
+  '/js/avatarSprites.js',
+  '/js/ui.js',
+  '/js/i18nClient.js',
+  '/js/profile.js',
+  '/js/network.js',
+  '/js/modals/avatarModal.js',
+  '/js/modals/pinModal.js',
+  '/js/modals/pwaOffline.js',
+  '/js/modals/playDrawer.js',
+  '/js/views/rooms.js',
+  '/js/views/lobby.js',
+  '/js/views/play.js',
+  '/js/views/voting.js',
+  '/js/views/results.js',
   '/manifest.json?v=4',
   '/icons/icon-192.png?v=4',
   '/icons/icon-512.png?v=4',
@@ -23,7 +45,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((k) => k !== CACHE_NAME && k !== AVATAR_CACHE).map((k) => caches.delete(k))
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== AVATAR_CACHE)
+          .map((k) => caches.delete(k))
       )
     )
   );
@@ -31,22 +55,20 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (url.pathname.startsWith('/api/') || url.pathname === '/health' || url.pathname === '/stats') {
-    return;
-  }
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.pathname.startsWith('/api/') || url.pathname === '/health') return;
 
-  // Cache-first for pixel avatars & icons so 20-player rooms load instantaneously with zero broken images
+  // Cache-first for pixel avatar sprites & icons so 20-player rooms load instantly on mobile
   if (url.pathname.startsWith('/avatars/') || url.pathname.startsWith('/icons/')) {
     event.respondWith(
       caches.open(AVATAR_CACHE).then((cache) =>
-        cache.match(event.request).then((cached) => {
+        cache.match(req).then((cached) => {
           if (cached) return cached;
-          return fetch(event.request).then((resp) => {
-            if (resp && resp.ok) {
-              cache.put(event.request, resp.clone());
-            }
-            return resp;
+          return fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
           });
         })
       )
@@ -54,7 +76,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first for HTML/CSS/JS so updates arrive immediately while keeping offline fallback
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && url.origin === self.location.origin) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
   );
 });

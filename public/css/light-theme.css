@@ -1,0 +1,590 @@
+/* =========================================================
+   STOPIX — light-theme.css
+   ========================================================= */
+/* Complete High-Contrast Light Arcade Theme */
+html[data-theme="light"] {
+  --bg-canvas: #EEF2F8;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F8FAFC;
+  --bg-input: #F1F5F9;
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+
+  --amber: #D97706;
+  --amber-dark: #B45309;
+  --amber-soft: rgba(217, 119, 6, 0.13);
+  --crimson: #DC2626;
+  --crimson-dark: #991B1B;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+  --emerald: #059669;
+  --emerald-dark: #047857;
+  --emerald-soft: rgba(5, 150, 105, 0.13);
+  --cyan: #0284C7;
+  --cyan-dark: #0369A1;
+  --cyan-soft: rgba(2, 132, 199, 0.13);
+}
+
+
+html[data-theme="light"] body {
+  background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #E8EFFA 58%, #DDE6F4 100%);
+  color: var(--text-primary);
+}
+
+
+html[data-theme="light"] .panel,
+html[data-theme="light"] .modal-sheet,
+html[data-theme="light"] .play-stopots-bar,
+html[data-theme="light"] .answer-card,
+html[data-theme="light"] .public-room-card,
+html[data-theme="light"] .player-card-arcade,
+html[data-theme="light"] .ranking-row {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+
+html[data-theme="light"] .stopix-wordmark {
+  color: #0F172A;
+  text-shadow: 0 3px 0 rgba(217, 119, 6, 0.35);
+}
+
+
+html[data-theme="light"] .hex-btn {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+
+html[data-theme="light"] .hex-btn-danger {
+  background: #FEF2F2;
+  color: #DC2626;
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+
+html[data-theme="light"] .arcade-cta-dark {
+  background: linear-gradient(180deg, #334155 0%, #1E293B 100%);
+  color: #FFFFFF;
+  box-shadow: 0 5px 0 #0F172A, 0 8px 18px rgba(15, 23, 42, 0.18);
+}
+
+
+html[data-theme="light"] .arcade-cta-cyan {
+  color: #FFFFFF;
+}
+
+
+html[data-theme="light"] .home-name-input,
+html[data-theme="light"] .home-code-input,
+html[data-theme="light"] .answer-card input,
+html[data-theme="light"] .chat-form input,
+html[data-theme="light"] .custom-cat-row input,
+html[data-theme="light"] .pts-input {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+
+/* Keep inner showcase wrapper transparent & round; style the outer circular button instead */
+html[data-theme="light"] .avatar-showcase-btn {
+  background: radial-gradient(circle at 50% 60%, #FEF3C7 0%, #FFFFFF 75%);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+}
+
+
+html[data-theme="light"] .avatar-showcase-ring {
+  background: transparent;
+  border-radius: 50%;
+}
+
+
+html[data-theme="light"] .character-pedestal,
+html[data-theme="light"] .player-card-sprite-wrap,
+html[data-theme="light"] .podium-avatar-ring,
+html[data-theme="light"] .phase-banner-avatar,
+html[data-theme="light"] .player-avatar-dot {
+  background: #FFFFFF;
+  border-color: rgba(217, 119, 6, 0.55);
+}
+
+
+html[data-theme="light"] .avatar-option {
+  background: #F8FAFC;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+
+html[data-theme="light"] .avatar-option.selected {
+  background: #FFFBEB;
+  border-color: #D97706;
+}
+
+
+html[data-theme="light"] .avatar-edit-hex {
+  background: #FFFFFF;
+  border-color: #D97706;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+}
+
+
+html[data-theme="light"] .character-stage-card {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 65%);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+
+html[data-theme="light"] .lobby-tabs {
+  background: #E2E8F0;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+
+html[data-theme="light"] .lobby-tab.active {
+  background: #FFFFFF;
+  color: #B45309;
+  border-color: #D97706;
+}
+
+
+html[data-theme="light"] .topic-pill,
+html[data-theme="light"] .seg-pill,
+html[data-theme="light"] .vis-option {
+  background: #F8FAFC;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+
+html[data-theme="light"] .topic-pill.active,
+html[data-theme="light"] .seg-pill.active,
+html[data-theme="light"] .vis-option.active {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #D97706;
+}
+
+
+html[data-theme="light"] .letter-hex-inner,
+html[data-theme="light"] .reveal-hex-inner {
+  background: radial-gradient(circle at 50% 45%, #1E293B, #0F172A 85%);
+}
+
+
+html[data-theme="light"] .play-stop-footer,
+html[data-theme="light"] .lobby-sticky-footer {
+  background: linear-gradient(180deg, rgba(238, 242, 248, 0), rgba(238, 242, 248, 0.96) 28%);
+}
+
+
+html[data-theme="light"] .timer-clock-circle {
+  background: #FFFFFF;
+  color: #0F172A;
+}
+
+
+html[data-theme="light"] .timer-bar-wrap {
+  background: #CBD5E1;
+}
+
+
+html[data-theme="light"] .vote-word-pill {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%);
+  border-color: #047857;
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.24);
+}
+
+
+html[data-theme="light"] .vote-word-pill.invalid {
+  background: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
+  border-color: #991B1B;
+  color: #FEE2E2;
+}
+
+
+html[data-theme="light"] .vote-word-pill.locked {
+  background: #E2E8F0;
+  border-color: #CBD5E1;
+  color: #64748B;
+}
+
+
+html[data-theme="light"] .vote-status-tag {
+  color: #047857;
+}
+
+
+html[data-theme="light"] .vote-status-tag.invalid {
+  color: #DC2626;
+}
+
+
+html[data-theme="light"] .vote-dup-badge {
+  border-color: #FFFFFF;
+}
+
+
+html[data-theme="light"] .vote-category-title {
+  color: #B45309;
+  text-shadow: none;
+}
+
+
+html[data-theme="light"] .score-star-pill {
+  background: #FFFBEB;
+  border-color: #F59E0B;
+  color: #B45309;
+}
+
+
+html[data-theme="light"] .ranking-total-pill {
+  background: linear-gradient(180deg, #FEF3C7, #FDE68A);
+  border-color: #D97706;
+  color: #92400E;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.18);
+}
+
+
+html[data-theme="light"] .round-gain-pill {
+  background: #D1FAE5;
+  border-color: #10B981;
+  color: #065F46;
+}
+
+
+html[data-theme="light"] .round-gain-pill.zero {
+  background: #E2E8F0;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+
+
+html[data-theme="light"] .info-letter-chip {
+  background: #F1F5F9;
+  color: #94A3B8;
+  border-color: #CBD5E1;
+}
+
+
+html[data-theme="light"] .info-letter-chip.used {
+  background: #D1FAE5;
+  color: #065F46;
+  border-color: #10B981;
+}
+
+
+html[data-theme="light"] .info-letter-chip.current {
+  background: #059669;
+  color: #FFFFFF;
+}
+
+
+html[data-theme="light"] .phase-banner-overlay,
+html[data-theme="light"] .loading-overlay {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+
+html[data-theme="light"] .phase-banner-card {
+  background: #FFFFFF;
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28);
+}
+
+
+html[data-theme="light"] .phase-banner-highlight {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #D97706;
+}
+
+
+html[data-theme="light"] .phase-banner-card.banner-vote .phase-banner-highlight {
+  background: #D1FAE5;
+  color: #065F46;
+  border-color: #059669;
+}
+
+
+html[data-theme="light"] .toast {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #F59E0B;
+}
+
+
+html[data-theme="light"] .podium-tie-badge {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #D97706;
+}
+
+
+html[data-theme="light"] .brand-watermark {
+  color: rgba(51, 65, 85, 0.65);
+}
+
+
+html[data-theme="light"] .brand-watermark strong {
+  color: #0F172A;
+}
+
+
+html[data-theme="light"] .score-table th {
+  background: #F1F5F9;
+  color: #334155;
+}
+
+
+html[data-theme="light"] .word-pill.unique {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+
+html[data-theme="light"] .word-pill.duplicate {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+
+html[data-theme="light"] .word-pill.invalid {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+
+html[data-theme="light"] .quick-util-btn {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+
+html[data-theme="light"] .pin-code-input {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+
+html[data-theme="light"] .custom-topic-box {
+  background: rgba(5, 150, 105, 0.07);
+  border-color: rgba(5, 150, 105, 0.55);
+}
+
+
+html[data-theme="light"] .custom-topic-label {
+  color: #047857;
+}
+
+
+html[data-theme="light"] .custom-topic-box .cat-add-row input {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+
+html[data-theme="light"] .lang-option-btn {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+
+html[data-theme="light"] .lang-option-btn.active {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: #D97706;
+  color: #B45309;
+  box-shadow: 0 0 0 1px #D97706;
+}
+
+
+/* Light Mode Overrides for Rich Room Cards & Official Countdown */
+html[data-theme="light"] .room-card-rich {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+
+html[data-theme="light"] .room-card-rich.is-official {
+  border-color: rgba(217, 119, 6, 0.42);
+}
+
+
+html[data-theme="light"] .room-rule-pill {
+  background: #F1F5F9;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+
+html[data-theme="light"] .room-status-badge.waiting {
+  background: rgba(5, 150, 105, 0.1);
+  color: #047857;
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+
+html[data-theme="light"] .room-status-badge.countdown {
+  background: rgba(217, 119, 6, 0.12);
+  color: #B45309;
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+
+html[data-theme="light"] .room-status-badge.playing {
+  background: rgba(2, 132, 199, 0.1);
+  color: #0369A1;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+
+html[data-theme="light"] .room-status-badge.pin {
+  background: rgba(217, 119, 6, 0.12);
+  color: #B45309;
+}
+
+
+html[data-theme="light"] .official-countdown-bar {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.14), rgba(5, 150, 105, 0.1));
+  border-color: #D97706;
+  color: #92400E;
+}
+
+
+html[data-theme="light"] .room-card-details {
+  border-top-color: rgba(15, 23, 42, 0.12);
+}
+
+
+html[data-theme="light"] .room-card-rich.expanded {
+  border-color: #D97706;
+}
+
+
+html[data-theme="light"] .home-rank-pill {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #B45309;
+}
+
+
+html[data-theme="light"] .player-rank-tag {
+  background: rgba(2, 132, 199, 0.1);
+  color: #0369A1;
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+
+html[data-theme="light"] .emote-btn {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+
+html[data-theme="light"] .room-card-rich.is-playing {
+  border-color: rgba(2, 132, 199, 0.4);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.06), #FFFFFF);
+}
+
+
+html[data-theme="light"] .btn-in-game {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369A1;
+  border-color: rgba(2, 132, 199, 0.42);
+}
+
+
+html[data-theme="light"] .btn-room-full {
+  background: #E2E8F0;
+  color: #475569;
+  border-color: #CBD5E1;
+}
+
+
+html[data-theme="light"] .offline-note {
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #0F172A;
+}
+
+
+/* Light Mode Adaptation for Animated Arcade Background */
+html[data-theme="light"] .arcade-bg-grid {
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(217, 119, 6, 0.08) 1px, transparent 1px);
+  opacity: 0.65;
+}
+
+
+html[data-theme="light"] .arcade-bg-glow {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(239, 68, 68, 0.07) 0%, transparent 44%),
+    radial-gradient(circle at 80% 22%, rgba(245, 158, 11, 0.09) 0%, transparent 46%),
+    radial-gradient(circle at 50% 86%, rgba(16, 185, 129, 0.07) 0%, transparent 48%);
+}
+
+
+html[data-theme="light"] .arcade-floater {
+  color: rgba(217, 119, 6, 0.16);
+  border-color: rgba(217, 119, 6, 0.15);
+  background: rgba(255, 255, 255, 0.45);
+  text-shadow: none;
+}
+
+
+html[data-theme="light"] .af-2,
+html[data-theme="light"] .af-6,
+html[data-theme="light"] .af-10 {
+  color: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.14);
+}
+
+
+html[data-theme="light"] .af-3,
+html[data-theme="light"] .af-7,
+html[data-theme="light"] .af-12 {
+  color: rgba(5, 150, 105, 0.14);
+  border-color: rgba(5, 150, 105, 0.14);
+}
+
+
+html[data-theme="light"] .af-5,
+html[data-theme="light"] .af-9 {
+  color: rgba(2, 132, 199, 0.15);
+  border-color: rgba(2, 132, 199, 0.15);
+}
+
+
+html[data-theme="light"] .arcade-floater.af-shape {
+  background: transparent;
+  border: none;
+  color: rgba(2, 132, 199, 0.2);
+}
+
+
+html[data-theme="light"] .loading-overlay {
+  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.98) 74%);
+}
+
+
+html[data-theme="light"] .loader-bar {
+  background: rgba(15, 23, 42, 0.10);
+}
+
+
+html[data-theme="light"] .loader-text {
+  color: #334155;
+}

@@ -122,9 +122,12 @@ export function renderRoomsList() {
         <div class="room-rule-pills">
           <span class="room-rule-pill">⏱ ${timeShort}</span>
           <span class="room-rule-pill">🔁 ${r.totalRounds} rondas</span>
-          <span class="room-rule-pill">${valLabel}</span>
-          <span class="room-rule-pill">${formatRoomRuleScore(r.scoringMode)}</span>
-          <span class="room-rule-pill">${formatMinToStop(r.minToStop)}</span>
+          ${r.gameMode === 'draw'
+            ? `<span class="room-rule-pill">🎨 ${escapeHtml(t('mode_draw', 'Adivina'))}</span>
+               <span class="room-rule-pill">⭐ +15/+12/+10/+8</span>`
+            : `<span class="room-rule-pill">${valLabel}</span>
+               <span class="room-rule-pill">${formatRoomRuleScore(r.scoringMode)}</span>
+               <span class="room-rule-pill">${formatMinToStop(r.minToStop)}</span>`}
         </div>
         <div class="room-topics-full">
           <strong>🎯 Temas (${r.categoriesCount}):</strong> ${escapeHtml(allCats.join(' · '))}

@@ -2975,8 +2975,131 @@
     uk: { Famoso: 'Знаменитість' }
   };
 
+  const EXTRA_UI_V43 = {
+    es: {
+      draw_rules_title: '🎨 Reglas de Puntuación · Adivina',
+      draw_rule_guessers: '🥇 1.º: +15 pts · 🥈 2.º: +12 pts · 🥉 3.º: +10 pts · Demás: +8 pts',
+      draw_rule_drawer: '✏️ Quien dibuja gana +5 pts por cada jugador que adivine (máx. +20 pts).',
+      draw_rule_turn: '🔄 En cada ronda se sortea una letra, una categoría y un dibujante distinto.'
+    },
+    en: {
+      draw_rules_title: '🎨 Scoring Rules · Draw & Guess',
+      draw_rule_guessers: '🥇 1st: +15 pts · 🥈 2nd: +12 pts · 🥉 3rd: +10 pts · Others: +8 pts',
+      draw_rule_drawer: '✏️ The drawer earns +5 pts for each player who guesses correctly (max +20 pts).',
+      draw_rule_turn: '🔄 Each round draws a new letter, category, and rotating drawer.'
+    },
+    pt: {
+      draw_rules_title: '🎨 Regras de Pontuação · Adivinhe',
+      draw_rule_guessers: '🥇 1º: +15 pts · 🥈 2º: +12 pts · 🥉 3º: +10 pts · Demais: +8 pts',
+      draw_rule_drawer: '✏️ Quem desenha ganha +5 pts por cada jogador que acertar (máx. +20 pts).',
+      draw_rule_turn: '🔄 A cada rodada sorteia-se uma letra, uma categoria e um desenhista.'
+    },
+    fr: {
+      draw_rules_title: '🎨 Règles de Score · Dessine',
+      draw_rule_guessers: '🥇 1er : +15 pts · 🥈 2e : +12 pts · 🥉 3e : +10 pts · Autres : +8 pts',
+      draw_rule_drawer: '✏️ Le dessinateur gagne +5 pts par bonne réponse (max +20 pts).',
+      draw_rule_turn: '🔄 Chaque manche tire une lettre, une catégorie et un nouveau dessinateur.'
+    },
+    de: {
+      draw_rules_title: '🎨 Punkteregeln · Zeichnen',
+      draw_rule_guessers: '🥇 1.: +15 Pkt · 🥈 2.: +12 Pkt · 🥉 3.: +10 Pkt · Weitere: +8 Pkt',
+      draw_rule_drawer: '✏️ Der Zeichner erhält +5 Pkt pro richtigem Tipp (max. +20 Pkt).',
+      draw_rule_turn: '🔄 Jede Runde lost einen Buchstaben, eine Kategorie und den Zeichner.'
+    },
+    it: {
+      draw_rules_title: '🎨 Regole Punteggio · Disegna',
+      draw_rule_guessers: '🥇 1°: +15 pt · 🥈 2°: +12 pt · 🥉 3°: +10 pt · Altri: +8 pt',
+      draw_rule_drawer: '✏️ Chi disegna guadagna +5 pt per ogni giocatore che indovina (max +20 pt).',
+      draw_rule_turn: '🔄 Ogni round estrae una lettera, una categoria e un nuovo disegnatore.'
+    },
+    ru: {
+      draw_rules_title: '🎨 Правила очков · Рисуй',
+      draw_rule_guessers: '🥇 1-й: +15 · 🥈 2-й: +12 · 🥉 3-й: +10 · Остальные: +8 очков',
+      draw_rule_drawer: '✏️ Художник получает +5 очков за каждого угадавшего (макс. +20).',
+      draw_rule_turn: '🔄 В каждом раунде выпадает буква, категория и новый художник.'
+    },
+    zh: {
+      draw_rules_title: '🎨 计分规则 · 你画我猜',
+      draw_rule_guessers: '🥇 第1名: +15分 · 🥈 第2名: +12分 · 🥉 第3名: +10分 · 其他: +8分',
+      draw_rule_drawer: '✏️ 画家每有一人猜中得 +5分（最高 +20分）。',
+      draw_rule_turn: '🔄 每回合随机抽取字母、类别并轮换画家。'
+    },
+    ja: {
+      draw_rules_title: '🎨 スコアルール · お絵かき',
+      draw_rule_guessers: '🥇 1位: +15 · 🥈 2位: +12 · 🥉 3位: +10 · その他: +8 pts',
+      draw_rule_drawer: '✏️ 描き手は正解者1人につき +5 pts（最大 +20 pts）。',
+      draw_rule_turn: '🔄 ラウンドごとに文字・カテゴリ・描き手が交代します。'
+    },
+    ko: {
+      draw_rules_title: '🎨 점수 규칙 · 그림 퀴즈',
+      draw_rule_guessers: '🥇 1등: +15 · 🥈 2등: +12 · 🥉 3등: +10 · 그 외: +8점',
+      draw_rule_drawer: '✏️ 출제자는 맞힌 사람당 +5점 획득 (최대 +20점).',
+      draw_rule_turn: '🔄 매 라운드 글자, 카테고리, 출제자가 바뀝니다.'
+    },
+    ar: {
+      draw_rules_title: '🎨 قواعد النقاط · ارسم وخمّن',
+      draw_rule_guessers: '🥇 الأول: +15 · 🥈 الثاني: +12 · 🥉 الثالث: +10 · الباقون: +8 نقاط',
+      draw_rule_drawer: '✏️ يحصل الرسام على +5 نقاط عن كل لاعب يخمن بشكل صحيح (بحد أقصى +20).',
+      draw_rule_turn: '🔄 في كل جولة يتم اختيار حرف وفئة ورسام جديد.'
+    },
+    hi: {
+      draw_rules_title: '🎨 स्कोर नियम · ड्रॉ और गेस',
+      draw_rule_guessers: '🥇 पहला: +15 · 🥈 दूसरा: +12 · 🥉 तीसरा: +10 · अन्य: +8 अंक',
+      draw_rule_drawer: '✏️ चित्रकार को हर सही अनुमान पर +5 अंक मिलते हैं (अधिकतम +20)।',
+      draw_rule_turn: '🔄 हर राउंड में नया अक्षर, श्रेणी और चित्रकार चुना जाता है।'
+    },
+    tr: {
+      draw_rules_title: '🎨 Puan Kuralları · Çiz ve Bil',
+      draw_rule_guessers: '🥇 1.: +15 · 🥈 2.: +12 · 🥉 3.: +10 · Diğerleri: +8 puan',
+      draw_rule_drawer: '✏️ Çizen kişi doğru bilen her oyuncu için +5 puan kazanır (maks. +20).',
+      draw_rule_turn: '🔄 Her turda yeni bir harf, kategori ve çizen seçilir.'
+    },
+    nl: {
+      draw_rules_title: '🎨 Puntentelling · Teken & Raad',
+      draw_rule_guessers: '🥇 1e: +15 · 🥈 2e: +12 · 🥉 3e: +10 · Overig: +8 ptn',
+      draw_rule_drawer: '✏️ De tekenaar krijgt +5 ptn per juiste gok (max. +20 ptn).',
+      draw_rule_turn: '🔄 Elke ronde kiest een nieuwe letter, categorie en tekenaar.'
+    },
+    pl: {
+      draw_rules_title: '🎨 Zasady punktów · Rysuj',
+      draw_rule_guessers: '🥇 1.: +15 · 🥈 2.: +12 · 🥉 3.: +10 · Pozostali: +8 pkt',
+      draw_rule_drawer: '✏️ Rysujący dostaje +5 pkt za każdego, kto zgadnie (maks. +20 pkt).',
+      draw_rule_turn: '🔄 W każdej rundzie losowana jest litera, kategoria i nowy rysujący.'
+    },
+    id: {
+      draw_rules_title: '🎨 Aturan Skor · Gambar & Tebak',
+      draw_rule_guessers: '🥇 Ke-1: +15 · 🥈 Ke-2: +12 · 🥉 Ke-3: +10 · Lainnya: +8 poin',
+      draw_rule_drawer: '✏️ Penggambar dapat +5 poin untuk setiap tebakan benar (maks. +20).',
+      draw_rule_turn: '🔄 Tiap ronde mengundi huruf, kategori, dan penggambar baru.'
+    },
+    vi: {
+      draw_rules_title: '🎨 Luật tính điểm · Vẽ & Đoán',
+      draw_rule_guessers: '🥇 Hạng 1: +15 · 🥈 Hạng 2: +12 · 🥉 Hạng 3: +10 · Khác: +8 điểm',
+      draw_rule_drawer: '✏️ Người vẽ nhận +5 điểm cho mỗi người đoán đúng (tối đa +20).',
+      draw_rule_turn: '🔄 Mỗi vòng chọn ngẫu nhiên chữ cái, chủ đề và người vẽ mới.'
+    },
+    th: {
+      draw_rules_title: '🎨 กติกาคะแนน · วาดและทาย',
+      draw_rule_guessers: '🥇 ที่ 1: +15 · 🥈 ที่ 2: +12 · 🥉 ที่ 3: +10 · อื่นๆ: +8 คะแนน',
+      draw_rule_drawer: '✏️ คนวาดได้ +5 คะแนนต่อผู้ทายถูก 1 คน (สูงสุด +20)',
+      draw_rule_turn: '🔄 ทุกรอบจะสุ่มตัวอักษร หมวดหมู่ และสลับคนวาด'
+    },
+    sv: {
+      draw_rules_title: '🎨 Poängregler · Rita & Gissa',
+      draw_rule_guessers: '🥇 1:a: +15 · 🥈 2:a: +12 · 🥉 3:a: +10 · Övriga: +8 poäng',
+      draw_rule_drawer: '✏️ Den som ritar får +5 poäng per rätt gissning (max +20).',
+      draw_rule_turn: '🔄 Varje runda lottar ny bokstav, kategori och ritare.'
+    },
+    uk: {
+      draw_rules_title: '🎨 Правила очок · Малюй',
+      draw_rule_guessers: '🥇 1-й: +15 · 🥈 2-й: +12 · 🥉 3-й: +10 · Інші: +8 очок',
+      draw_rule_drawer: '✏️ Художник отримує +5 очок за кожного, хто вгадав (макс. +20).',
+      draw_rule_turn: '🔄 Щораунду обирається нова літера, категорія та художник.'
+    }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {});
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {});
   });
   Object.keys(EXTRA_CATS_V42).forEach((code) => {
     if (CATS[code]) Object.assign(CATS[code], EXTRA_CATS_V42[code]);

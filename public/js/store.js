@@ -128,7 +128,7 @@ export function createDefaultRules(gameMode = 'classic') {
   const defaultCats = isDraw
     ? (state.drawDefaultCategories.length
         ? [...state.drawDefaultCategories]
-        : ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Comida', 'Deporte'])
+        : ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Deporte'])
     : (state.defaultCategories.length
         ? [...state.defaultCategories]
         : ['Nombre', 'Apellido', 'Animal', 'Ciudad o País', 'Color', 'Fruta o Verdura', 'Objeto / Cosa']);

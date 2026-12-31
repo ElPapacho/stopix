@@ -242,6 +242,13 @@
   color: var(--amber);
 }
 
+/* Keep footer & legal links cleanly above sticky bottom CTA bars on mobile/tablet */
+.app-shell:has(#view-lobby.active) .brand-watermark,
+.app-shell:has(#view-play.active) .brand-watermark,
+.app-shell:has(#view-voting.active) .brand-watermark {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom));
+}
+
 .info-legal-row {
   display: flex;
   flex-wrap: wrap;

@@ -43,7 +43,7 @@ const OFFICIAL_ROOM_CONFIGS = [
     code: 'DRAW01',
     gameMode: 'draw',
     roomName: '🎨 Dibuja y Adivina #1',
-    categories: ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Comida', 'Deporte']
+    categories: ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Deporte']
   },
   {
     code: 'DRAW02',

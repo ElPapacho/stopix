@@ -177,6 +177,35 @@
   border: 1px solid rgba(14, 165, 233, 0.45);
 }
 
+/* Draw Mode Scoring Rules Info Card in Lobby */
+.draw-rules-card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(14, 165, 233, 0.12));
+  border: 1.5px solid rgba(192, 132, 252, 0.45);
+}
+
+.draw-rules-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: #E9D5FF;
+  margin-bottom: 8px;
+}
+
+.draw-rules-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
 /* Draw View Layout */
 .draw-hud {
   display: flex;

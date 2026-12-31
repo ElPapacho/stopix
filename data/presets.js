@@ -34,14 +34,13 @@ const DEFAULT_CATEGORIES = [
   'Objeto / Cosa'
 ];
 
-// Categorías 100% dibujables para el modo ADIVINA (sin Nombre, Apellido ni Adjetivo)
+// Categorías 100% dibujables para el modo ADIVINA (sin Nombre, Apellido, Comida, Ciudad ni Adjetivo)
 const DRAW_DEFAULT_CATEGORIES = [
   'Animal',
   'Personaje',
   'Famoso',
   'País',
   'Objeto / Cosa',
-  'Comida',
   'Deporte'
 ];
 
@@ -51,7 +50,6 @@ const DRAW_SUGGESTED_CATEGORIES = [
   'Famoso',
   'País',
   'Objeto / Cosa',
-  'Comida',
   'Fruta o Verdura',
   'Deporte',
   'Profesión',
@@ -60,8 +58,7 @@ const DRAW_SUGGESTED_CATEGORIES = [
   'Ropa',
   'Parte del Cuerpo',
   'Marca',
-  'Superpoder',
-  'Ciudad'
+  'Superpoder'
 ];
 
 const AVATAR_PACKS = [

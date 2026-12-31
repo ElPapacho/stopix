@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 30 de diciembre de 2026  
-> **Versión actual en código:** `stopix-v42` (Arquitectura Modular + Cumplimiento Play Store + Mejoras Modo Adivina)  
+> **Versión en producción:** `stopix-v43` (Arquitectura Modular + Play Store Readiness + Reglas/Temas propios de Adivina)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -130,6 +130,10 @@
   - **Preparación Android / Play Store:** pantalla dedicada sin conexión `public/offline.html` integrada en `public/sw.js` (`stopix-v42`), nuevo módulo `public/js/androidBack.js` para interceptar el botón Atrás sin cerrar partidas abruptamente, y endpoint `/.well-known/assetlinks.json` configurable vía variables de entorno (`ANDROID_PACKAGE_NAME`, `ANDROID_SHA256_FINGERPRINT`).
   - **Mejoras en `🎨 ADIVINA`:** categorías predeterminadas y sugeridas 100% dibujables (`Animal`, `Personaje`, `Famoso`, `País`, `Objeto / Cosa`, `Comida`, `Deporte`, etc. — eliminados `Nombre` y `Apellido` de Adivina), diccionario A–Z completo para `Famoso` en `data/bot_dictionary.js` y traducción en los 20 idiomas.
   - **Selector de modo en Home rediseñado y animado:** identidad visual diferenciada (Ámbar/Rojo arcade para `📝 CLÁSICO` vs Violeta/Cian creativo para `🎨 ADIVINA`), subtítulos cortos, animaciones al cambiar de opción y banner descriptivo animado explicando la diferencia entre ambos modos en los **20 idiomas** + Modo Claro/Oscuro.
+- **Pulido de Reglas, Categorías de `🎨 ADIVINA` y Footer en Tablet (`v43` — Último cambio):**
+  - En salas `🎨 ADIVINA`, ocultadas en Lobby y tarjetas de salas las reglas exclusivas de Clásico (*Mínimo para gritar STOP*, *Puntuación 10/5*, *Validación de palabras*, *∞ Libre*) y reemplazada por la tarjeta de **Reglas de Puntuación de Adivina** (`+15/+12/+10/+8` + `+5` al dibujante) traducida en los **20 idiomas** + Modo Claro/Oscuro.
+  - Eliminadas `Comida` y `Ciudad` de las categorías predeterminadas y sugeridas de `🎨 ADIVINA` (`Animal`, `Personaje`, `Famoso`, `País`, `Objeto / Cosa`, `Deporte` por defecto).
+  - Corregido el margen inferior del footer (`Privacidad · Términos y Normas` + marca de agua) para que nunca quede tapado por la barra fija `¡INICIAR PARTIDA!` en móvil ni tablet.
 
 ---
 

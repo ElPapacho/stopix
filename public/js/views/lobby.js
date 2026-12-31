@@ -93,18 +93,25 @@ export function renderLobby() {
     }
   }
 
+  const isDraw = room.gameMode === 'draw';
   const modeBadge = $('lobby-mode-badge');
   if (modeBadge) {
-    const isDraw = room.gameMode === 'draw';
     modeBadge.classList.toggle('hidden', !isDraw);
     if (isDraw) modeBadge.textContent = `🎨 ${t('mode_draw', 'Adivina')}`;
   }
+
+  document.querySelectorAll('#lobby-pane-reglas [data-classic-only]').forEach((el) => {
+    el.classList.toggle('hidden', isDraw);
+  });
+  document.querySelectorAll('#lobby-pane-reglas [data-draw-only]').forEach((el) => {
+    el.classList.toggle('hidden', !isDraw);
+  });
 
   $('btn-add-bot')?.classList.toggle('hidden', !host);
   $('btn-start-game').classList.toggle('hidden', !host || !!room.isOfficial);
   $('cat-add-controls').classList.toggle('hidden', !host || !!room.isOfficial);
   $('rules-lock-hint').textContent = room.isOfficial
-    ? 'Reglas oficiales Clásicas'
+    ? (isDraw ? 'Reglas oficiales Adivina' : 'Reglas oficiales Clásicas')
     : (host ? t('tap_to_toggle', 'Toca para activar') : t('host_only_edits', 'Solo el anfitrión edita'));
 
   const cdBar = $('official-countdown-bar');

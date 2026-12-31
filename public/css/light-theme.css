@@ -666,6 +666,15 @@ html[data-theme="light"] .mode-pill-badge {
   border-color: rgba(2, 132, 199, 0.4);
 }
 
+html[data-theme="light"] .draw-rules-card {
+  background: linear-gradient(135deg, #FAF5FF, #EFF6FF);
+  border-color: rgba(147, 51, 234, 0.4);
+}
+
+html[data-theme="light"] .draw-rules-title {
+  color: #6B21A8;
+}
+
 html[data-theme="light"] .draw-word-banner,
 html[data-theme="light"] .draw-pick-stage,
 html[data-theme="light"] .draw-tools-bar,

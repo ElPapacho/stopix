@@ -3098,8 +3098,31 @@
     }
   };
 
+  const EXTRA_UI_V44 = {
+    es: { rounds_all_1: 'Todos 1×', rounds_all_2: 'Todos 2×', rounds_all_3: 'Todos 3×' },
+    en: { rounds_all_1: 'Everyone 1×', rounds_all_2: 'Everyone 2×', rounds_all_3: 'Everyone 3×' },
+    pt: { rounds_all_1: 'Todos 1×', rounds_all_2: 'Todos 2×', rounds_all_3: 'Todos 3×' },
+    fr: { rounds_all_1: 'Tous 1×', rounds_all_2: 'Tous 2×', rounds_all_3: 'Tous 3×' },
+    de: { rounds_all_1: 'Alle 1×', rounds_all_2: 'Alle 2×', rounds_all_3: 'Alle 3×' },
+    it: { rounds_all_1: 'Tutti 1×', rounds_all_2: 'Tutti 2×', rounds_all_3: 'Tutti 3×' },
+    ru: { rounds_all_1: 'Все 1×', rounds_all_2: 'Все 2×', rounds_all_3: 'Все 3×' },
+    zh: { rounds_all_1: '每人 1 轮', rounds_all_2: '每人 2 轮', rounds_all_3: '每人 3 轮' },
+    ja: { rounds_all_1: '全員 1回', rounds_all_2: '全員 2回', rounds_all_3: '全員 3回' },
+    ko: { rounds_all_1: '모두 1회', rounds_all_2: '모두 2회', rounds_all_3: '모두 3회' },
+    ar: { rounds_all_1: 'الجميع 1×', rounds_all_2: 'الجميع 2×', rounds_all_3: 'الجميع 3×' },
+    hi: { rounds_all_1: 'सभी 1×', rounds_all_2: 'सभी 2×', rounds_all_3: 'सभी 3×' },
+    tr: { rounds_all_1: 'Herkes 1×', rounds_all_2: 'Herkes 2×', rounds_all_3: 'Herkes 3×' },
+    nl: { rounds_all_1: 'Iedereen 1×', rounds_all_2: 'Iedereen 2×', rounds_all_3: 'Iedereen 3×' },
+    pl: { rounds_all_1: 'Każdy 1×', rounds_all_2: 'Każdy 2×', rounds_all_3: 'Każdy 3×' },
+    id: { rounds_all_1: 'Semua 1×', rounds_all_2: 'Semua 2×', rounds_all_3: 'Semua 3×' },
+    vi: { rounds_all_1: 'Mỗi người 1×', rounds_all_2: 'Mỗi người 2×', rounds_all_3: 'Mỗi người 3×' },
+    th: { rounds_all_1: 'ทุกคน 1 รอบ', rounds_all_2: 'ทุกคน 2 รอบ', rounds_all_3: 'ทุกคน 3 รอบ' },
+    sv: { rounds_all_1: 'Alla 1×', rounds_all_2: 'Alla 2×', rounds_all_3: 'Alla 3×' },
+    uk: { rounds_all_1: 'Усі 1×', rounds_all_2: 'Усі 2×', rounds_all_3: 'Усі 3×' }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {});
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {});
   });
   Object.keys(EXTRA_CATS_V42).forEach((code) => {
     if (CATS[code]) Object.assign(CATS[code], EXTRA_CATS_V42[code]);

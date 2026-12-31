@@ -178,7 +178,7 @@ export function renderDrawScreen(resetCanvas = false) {
   const iGuessed = (ds.guessedIds || []).includes(state.playerId);
 
   if ($('draw-letter')) $('draw-letter').textContent = room.currentLetter || '?';
-  if ($('draw-round-badge')) $('draw-round-badge').textContent = `R${room.currentRound}/${room.rules.totalRounds}`;
+  if ($('draw-round-badge')) $('draw-round-badge').textContent = `R${room.currentRound}/${room.effectiveTotalRounds || room.rules.totalRounds}`;
   if ($('draw-category-pill')) $('draw-category-pill').textContent = `🎯 ${tCat(ds.category || '')}`;
 
   const wordBanner = $('draw-word-banner');

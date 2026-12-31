@@ -343,7 +343,9 @@ export function initLobbyView() {
       pill.addEventListener('click', () => {
         if (!isHost()) return;
         const raw = pill.dataset.ruleVal;
-        const val = key === 'roundTime' || key === 'totalRounds' ? parseInt(raw, 10) : raw;
+        const val = key === 'roundTime'
+          ? parseInt(raw, 10)
+          : (key === 'totalRounds' && /^\d+$/.test(raw) ? parseInt(raw, 10) : raw);
         playSound('tick');
         if (key === 'scoringMode' && SCORING_PRESETS[val]) {
           updateRules({ scoringMode: val, ...SCORING_PRESETS[val] });

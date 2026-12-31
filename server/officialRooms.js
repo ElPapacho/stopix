@@ -136,6 +136,9 @@ function resetOfficialRoomToLobby(room) {
   room.roundScores = null;
   room.drawState = null;
   room.drawTurnCursor = 0;
+  room.drawTurnBag = [];
+  room.lastDrawerId = null;
+  room.effectiveTotalRounds = null;
   room.lobbyCountdown = null;
   room.extraBotJoinAt = null;
 
@@ -238,7 +241,7 @@ function startOfficialLobbyCountdown(room) {
 function initOfficialRooms() {
   OFFICIAL_ROOM_CONFIGS.forEach((cfg) => {
     if (rooms.has(cfg.code)) return;
-    const rules = defaultRules();
+    const rules = defaultRules(cfg.gameMode || 'classic');
     rules.categories = [...cfg.categories];
     const initialBot = createStealthBot([]);
     const room = {

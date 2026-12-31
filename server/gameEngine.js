@@ -153,7 +153,8 @@ function clearVotingTimers(room) {
 function advanceFromResults(room) {
   if (room.phase !== 'results') return;
   clearVotingTimers(room);
-  if (room.currentRound >= room.rules.totalRounds) {
+  const maxRounds = Number(room.effectiveTotalRounds || room.rules.totalRounds) || 5;
+  if (room.currentRound >= maxRounds) {
     room.phase = 'gameover';
     analytics.recordMatchCompleted();
     broadcastRoom(room, 'game_over');

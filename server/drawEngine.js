@@ -6,13 +6,22 @@
 const crypto = require('crypto');
 const analytics = require('../data/analytics');
 const { getPoolForCategory } = require('../data/bot_dictionary');
+const { recordGuessedHumanDrawing } = require('../data/learned_drawings');
 const {
   normalizeText,
   startsWithLetter,
   broadcastRoom,
-  pickLetter
+  pickLetter,
+  cryptoShuffle,
+  resolveTotalRounds
 } = require('./helpers');
 const { sanitizeUGCText } = require('./moderation');
+const {
+  clearDrawBotTimers,
+  pickBotDrawingForRoom,
+  scheduleBotDrawingTurn,
+  scheduleBotGuesses
+} = require('./drawBots');
 
 const DRAW_PICK_SECONDS = 12;
 const DRAW_DEFAULT_SECONDS = 60;
@@ -40,6 +49,7 @@ function clearDrawTimers(room) {
     clearTimeout(room.startDelayTimeout);
     room.startDelayTimeout = null;
   }
+  clearDrawBotTimers(room);
 }
 
 // Levenshtein distance for "close guess" private feedback
@@ -68,21 +78,33 @@ function pickWordSuggestions(letter, category) {
 function pickCategoryForDraw(room, letter) {
   const cats = (room.rules && room.rules.categories && room.rules.categories.length)
     ? room.rules.categories
-    : ['Animal', 'Objeto / Cosa', 'Fruta o Verdura', 'Ciudad o País'];
+    : ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Deporte'];
   // Prefer categories that actually have drawable dictionary words for this letter
   const withWords = cats.filter((c) => getPoolForCategory(letter, c).length > 0);
   const pool = withWords.length > 0 ? withWords : cats;
   return pool[crypto.randomInt(0, pool.length)];
 }
 
+// Fair shuffled bag: random order, guaranteeing EVERY player draws before anyone repeats
 function pickNextDrawer(room) {
-  const humans = room.players.filter((p) => !p.isBot && p.connected);
-  const candidates = humans.length > 0 ? humans : room.players;
+  const active = room.players.filter((p) => p.isBot || p.connected);
+  const candidates = active.length > 0 ? active : room.players;
   if (!candidates.length) return null;
-  room.drawTurnCursor = (room.drawTurnCursor || 0) % candidates.length;
-  const drawer = candidates[room.drawTurnCursor];
-  room.drawTurnCursor = (room.drawTurnCursor + 1) % candidates.length;
-  return drawer;
+
+  const activeIds = new Set(candidates.map((p) => p.id));
+  room.drawTurnBag = (room.drawTurnBag || []).filter((id) => activeIds.has(id));
+
+  if (room.drawTurnBag.length === 0) {
+    room.drawTurnBag = cryptoShuffle(candidates.map((p) => p.id));
+    // Avoid back-to-back same drawer across bag boundaries when >1 player
+    if (room.lastDrawerId && room.drawTurnBag.length > 1 && room.drawTurnBag[0] === room.lastDrawerId) {
+      room.drawTurnBag.push(room.drawTurnBag.shift());
+    }
+  }
+
+  const nextId = room.drawTurnBag.shift();
+  room.lastDrawerId = nextId;
+  return candidates.find((p) => p.id === nextId) || candidates[0];
 }
 
 function buildMaskedHint(word) {
@@ -116,13 +138,31 @@ function startDrawRound(room) {
 
   room.currentRound = (room.currentRound || 0) + 1;
   if (room.currentRound === 1) {
+    room.effectiveTotalRounds = resolveTotalRounds(room);
+    room.drawTurnBag = [];
+    room.lastDrawerId = null;
     analytics.recordMatchStarted(room.rules);
   }
 
-  const letter = pickLetter(room);
-  const category = pickCategoryForDraw(room, letter);
   const drawer = pickNextDrawer(room);
-  const suggestions = pickWordSuggestions(letter, category);
+  let letter;
+  let category;
+  let suggestions = [];
+  let botDrawing = null;
+
+  if (drawer && drawer.isBot) {
+    botDrawing = pickBotDrawingForRoom(room);
+    letter = botDrawing ? botDrawing.letter : pickLetter(room);
+    category = botDrawing ? botDrawing.category : pickCategoryForDraw(room, letter);
+    if (letter && !room.usedLetters.includes(letter)) {
+      room.usedLetters.push(letter);
+    }
+    suggestions = botDrawing ? [botDrawing.word] : pickWordSuggestions(letter, category);
+  } else {
+    letter = pickLetter(room);
+    category = pickCategoryForDraw(room, letter);
+    suggestions = pickWordSuggestions(letter, category);
+  }
 
   room.currentLetter = letter;
   room.phase = 'draw_pick';
@@ -144,6 +184,12 @@ function startDrawRound(room) {
 
   // Send room_updated/draw_pick_started (drawer receives suggestions; others do not need secret)
   broadcastRoom(room, 'draw_pick_started');
+
+  // If the drawer is a stealth bot, schedule its realistic word pick + stroke playback
+  if (drawer && drawer.isBot && botDrawing) {
+    scheduleBotDrawingTurn(room, drawer, botDrawing, { selectDrawWord, handleDrawStroke });
+    return;
+  }
 
   // Delay pick countdown slightly so the 3.4s hexagon letter roulette finishes first
   room.startDelayTimeout = setTimeout(() => {
@@ -214,6 +260,9 @@ function selectDrawWord(room, playerId, rawWord) {
       broadcastRoom(room, 'draw_timer_tick');
     }
   }, 1000);
+
+  // Schedule realistic stealth bot guesses (never guesses on empty canvas)
+  scheduleBotGuesses(room, { handleDrawGuess });
 
   return { ok: true };
 }
@@ -355,6 +404,18 @@ function finishDrawTurn(room, reason = 'timeout') {
   const secretWord = room.drawState.secretWord;
   const drawerId = room.drawState.drawerId;
   const guessOrder = room.drawState.guessOrder || [];
+  const drawerPlayer = room.players.find((p) => p.id === drawerId);
+
+  // Anonymously learn real human drawings that at least 1 player guessed!
+  if (drawerPlayer && !drawerPlayer.isBot && guessOrder.length > 0 && secretWord) {
+    recordGuessedHumanDrawing({
+      letter: room.currentLetter,
+      category: room.drawState.category,
+      word: secretWord,
+      strokes: room.drawState.strokes
+    });
+  }
+
   const roundScores = {};
 
   for (const p of room.players) {

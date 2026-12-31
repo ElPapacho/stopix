@@ -38,7 +38,7 @@ function defaultRules(gameMode = 'classic') {
     categories: gameMode === 'draw' ? [...DRAW_DEFAULT_CATEGORIES] : [...DEFAULT_CATEGORIES],
     minToStop: 'all', // '0' = libre, 'half' = mitad, 'all' = todas
     roundTime: 60, // seconds, 0 = sin límite
-    totalRounds: 5,
+    totalRounds: gameMode === 'draw' ? 'all1' : 5,
     scoringMode: 'classic', // 'classic' | 'arcade' | 'strict' | 'custom'
     ptsUnique: 10,
     ptsDuplicate: 5,
@@ -47,6 +47,19 @@ function defaultRules(gameMode = 'classic') {
     validationMode: 'vote', // 'auto' | 'vote'
     excludedLetters: [...DEFAULT_EXCLUDED_LETTERS]
   };
+}
+
+function resolveTotalRounds(room) {
+  const raw = room?.rules?.totalRounds;
+  const activeCount = Math.max(
+    1,
+    (room?.players || []).filter((p) => p.isBot || p.connected).length
+  );
+  if (raw === 'all1') return activeCount;
+  if (raw === 'all2') return activeCount * 2;
+  if (raw === 'all3') return activeCount * 3;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? Math.round(num) : 5;
 }
 
 function getReportThreshold(room) {
@@ -82,6 +95,7 @@ function sanitizeRoomState(room, viewerId = null) {
     phase: room.phase, // 'lobby' | 'playing' | 'voting' | 'draw_pick' | 'drawing' | 'results' | 'gameover'
     rules: room.rules,
     currentRound: room.currentRound,
+    effectiveTotalRounds: room.effectiveTotalRounds || resolveTotalRounds(room),
     currentLetter: room.currentLetter,
     usedLetters: room.usedLetters,
     timeLeft: room.timeLeft,
@@ -198,6 +212,7 @@ module.exports = {
   startsWithLetter,
   generateRoomCode,
   defaultRules,
+  resolveTotalRounds,
   getReportThreshold,
   serializeReports,
   sanitizeRoomState,

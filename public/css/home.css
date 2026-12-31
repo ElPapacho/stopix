@@ -167,6 +167,94 @@
   gap: 12px;
 }
 
+#btn-quick-match,
+#btn-open-public {
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+}
+
+#btn-quick-match {
+  animation: ctaEnergyBreath 2.8s ease-in-out infinite;
+}
+
+#btn-quick-match::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 34%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  animation: ctaShimmerSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+#btn-quick-match .cta-hex {
+  animation: ctaIconZap 2.2s ease-in-out infinite;
+}
+
+#btn-open-public {
+  animation: ctaAmberBreath 3.4s ease-in-out infinite;
+}
+
+#btn-open-public::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 28%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  animation: ctaShimmerSweep 4.4s cubic-bezier(0.4, 0, 0.2, 1) 1.5s infinite;
+  pointer-events: none;
+}
+
+#btn-open-public .cta-hex {
+  animation: ctaIconBounce 2.6s ease-in-out 0.6s infinite;
+}
+
+@keyframes ctaShimmerSweep {
+  0%, 58% { left: -45%; opacity: 0; }
+  66% { opacity: 1; }
+  100% { left: 125%; opacity: 0; }
+}
+
+@keyframes ctaEnergyBreath {
+  0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 5px 0 #047857, 0 8px 20px rgba(16, 185, 129, 0.26); }
+  50% { transform: translateY(-2px) scale(1.012); box-shadow: 0 7px 0 #047857, 0 12px 26px rgba(16, 185, 129, 0.42); }
+}
+
+@keyframes ctaAmberBreath {
+  0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 5px 0 #B45309, 0 8px 18px rgba(245, 158, 11, 0.22); }
+  50% { transform: translateY(-1.5px) scale(1.008); box-shadow: 0 6.5px 0 #B45309, 0 11px 24px rgba(245, 158, 11, 0.36); }
+}
+
+@keyframes ctaIconZap {
+  0%, 72%, 100% { transform: scale(1) rotate(0deg); }
+  80% { transform: scale(1.18) rotate(-10deg); }
+  88% { transform: scale(1.12) rotate(8deg); }
+}
+
+@keyframes ctaIconBounce {
+  0%, 74%, 100% { transform: translateY(0) scale(1); }
+  84% { transform: translateY(-3px) scale(1.12); }
+  92% { transform: translateY(1px) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #btn-quick-match,
+  #btn-quick-match::after,
+  #btn-quick-match .cta-hex,
+  #btn-open-public,
+  #btn-open-public::after,
+  #btn-open-public .cta-hex {
+    animation: none !important;
+  }
+}
+
 
 /* Home Direct Join-by-Code Bar */
 .home-code-bar {

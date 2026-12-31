@@ -136,7 +136,7 @@ export function createDefaultRules(gameMode = 'classic') {
     categories: defaultCats,
     minToStop: 'all',
     roundTime: 60,
-    totalRounds: 5,
+    totalRounds: isDraw ? 'all1' : 5,
     scoringMode: 'classic',
     ptsUnique: 10,
     ptsDuplicate: 5,

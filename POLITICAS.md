@@ -155,5 +155,6 @@ Antes de subir a Play Console preparar:
 ---
 
 ### Historial de Actualizaciones de `POLITICAS.md`
+- **2026-12-30 (`v44`):** Actualizada `public/privacy.html` a v1.1 transparentando el guardado estrictamente anónimo de trazos vectoriales adivinados (`data/learned_drawings.js`, sin apodos ni identificadores personales).
 - **2026-12-30 (`v42`):** Implementadas páginas legales `/privacy` y `/terms`, filtro de groserías en servidor (`server/moderation.js`), Reportar/Silenciar en chat, pantalla `/offline.html`, manejador de botón Atrás (`androidBack.js`) y endpoint `/.well-known/assetlinks.json`.
 - **2026-12-30:** Creación inicial con políticas vigentes de Google Play Store 2026 (API 36, 16 KB, 12 testers × 14 días, UGC, Seguridad Infantil julio 2026, Copyright/IP, TWA/WebView y Data Safety).

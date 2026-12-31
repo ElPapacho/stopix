@@ -121,7 +121,7 @@ export function renderRoomsList() {
       <div class="room-card-details ${isExpanded ? '' : 'hidden'}">
         <div class="room-rule-pills">
           <span class="room-rule-pill">⏱ ${timeShort}</span>
-          <span class="room-rule-pill">🔁 ${r.totalRounds} rondas</span>
+          <span class="room-rule-pill">🔁 ${r.totalRounds === 'all1' ? t('rounds_all_1', 'Todos 1×') : r.totalRounds === 'all2' ? t('rounds_all_2', 'Todos 2×') : r.totalRounds === 'all3' ? t('rounds_all_3', 'Todos 3×') : `${r.totalRounds} rondas`}</span>
           ${r.gameMode === 'draw'
             ? `<span class="room-rule-pill">🎨 ${escapeHtml(t('mode_draw', 'Adivina'))}</span>
                <span class="room-rule-pill">⭐ +15/+12/+10/+8</span>`

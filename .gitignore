@@ -3,3 +3,4 @@ node_modules/
 *.log
 .env
 data/analytics.json
+data/learned_drawings.json

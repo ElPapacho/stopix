@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 30 de diciembre de 2026  
-> **Versión en producción:** `stopix-v43` (Arquitectura Modular + Play Store Readiness + Reglas/Temas propios de Adivina)  
+> **Versión en producción:** `stopix-v44` (Bots Dibujantes + Aprendizaje Anónimo + Rondas Todos 1×/2×/3× + CTA Animados)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -130,10 +130,15 @@
   - **Preparación Android / Play Store:** pantalla dedicada sin conexión `public/offline.html` integrada en `public/sw.js` (`stopix-v42`), nuevo módulo `public/js/androidBack.js` para interceptar el botón Atrás sin cerrar partidas abruptamente, y endpoint `/.well-known/assetlinks.json` configurable vía variables de entorno (`ANDROID_PACKAGE_NAME`, `ANDROID_SHA256_FINGERPRINT`).
   - **Mejoras en `🎨 ADIVINA`:** categorías predeterminadas y sugeridas 100% dibujables (`Animal`, `Personaje`, `Famoso`, `País`, `Objeto / Cosa`, `Comida`, `Deporte`, etc. — eliminados `Nombre` y `Apellido` de Adivina), diccionario A–Z completo para `Famoso` en `data/bot_dictionary.js` y traducción en los 20 idiomas.
   - **Selector de modo en Home rediseñado y animado:** identidad visual diferenciada (Ámbar/Rojo arcade para `📝 CLÁSICO` vs Violeta/Cian creativo para `🎨 ADIVINA`), subtítulos cortos, animaciones al cambiar de opción y banner descriptivo animado explicando la diferencia entre ambos modos en los **20 idiomas** + Modo Claro/Oscuro.
-- **Pulido de Reglas, Categorías de `🎨 ADIVINA` y Footer en Tablet (`v43` — Último cambio):**
+- **Pulido de Reglas, Categorías de `🎨 ADIVINA` y Footer en Tablet (`v43`):**
   - En salas `🎨 ADIVINA`, ocultadas en Lobby y tarjetas de salas las reglas exclusivas de Clásico (*Mínimo para gritar STOP*, *Puntuación 10/5*, *Validación de palabras*, *∞ Libre*) y reemplazada por la tarjeta de **Reglas de Puntuación de Adivina** (`+15/+12/+10/+8` + `+5` al dibujante) traducida en los **20 idiomas** + Modo Claro/Oscuro.
   - Eliminadas `Comida` y `Ciudad` de las categorías predeterminadas y sugeridas de `🎨 ADIVINA` (`Animal`, `Personaje`, `Famoso`, `País`, `Objeto / Cosa`, `Deporte` por defecto).
   - Corregido el margen inferior del footer (`Privacidad · Términos y Normas` + marca de agua) para que nunca quede tapado por la barra fija `¡INICIAR PARTIDA!` en móvil ni tablet.
+- **Bots Encubiertos Dibujantes + Aprendizaje Anónimo + Rondas Justas + CTA Dinámicos (`v44` — Último cambio):**
+  - **Rondas garantizadas en `🎨 ADIVINA`:** agregadas las opciones **`Todos 1×`**, **`Todos 2×`** y **`Todos 3×`** (en los 20 idiomas) junto a las rondas fijas (`3 / 5 / 7 / 10`), usando bolsa aleatoria justa (`drawTurnBag`) que garantiza que todos dibujen antes de repetir.
+  - **Bots encubiertos en `🎨 ADIVINA`:** nuevos módulos `data/bot_drawings.js` (26 dibujos vectoriales reconocibles), `data/learned_drawings.js` (aprendizaje estrictamente anónimo de dibujos humanos adivinados, sin apodos ni IDs) y `server/drawBots.js` (reproducción trazo a trazo con pausas y micro-temblor humano + adivinanzas realistas solo cuando hay trazos en el lienzo).
+  - **Botones Home dinámicos:** animaciones GPU (shimmer sweep, respiración sutil y micro-movimiento en íconos `⚡` y `🎮`) en `⚡ PARTIDA RÁPIDA` y `🎮 JUGAR · SALAS`, respetando `prefers-reduced-motion`.
+  - **Privacidad actualizada (`v1.1`):** `public/privacy.html` y `POLITICAS.md` actualizados transparentando el aprendizaje anónimo de trazos adivinados.
 
 ---
 

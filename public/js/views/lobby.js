@@ -55,6 +55,13 @@ export function renderLobby() {
     }
   }
 
+  const modeBadge = $('lobby-mode-badge');
+  if (modeBadge) {
+    const isDraw = room.gameMode === 'draw';
+    modeBadge.classList.toggle('hidden', !isDraw);
+    if (isDraw) modeBadge.textContent = `🎨 ${t('mode_draw', 'Adivina')}`;
+  }
+
   $('btn-add-bot')?.classList.toggle('hidden', !host);
   $('btn-start-game').classList.toggle('hidden', !host || !!room.isOfficial);
   $('cat-add-controls').classList.toggle('hidden', !host || !!room.isOfficial);

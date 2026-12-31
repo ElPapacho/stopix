@@ -35,8 +35,21 @@ const OFFICIAL_ROOM_CONFIGS = [
   },
   {
     code: 'PUB05',
+    gameMode: 'classic',
     roomName: '🌟 Sala Variada Pop',
     categories: ['Nombre', 'Animal', 'Ciudad o País', 'Profesión', 'Marca', 'Videojuego', 'Personaje', 'Deporte']
+  },
+  {
+    code: 'DRAW01',
+    gameMode: 'draw',
+    roomName: '🎨 Dibuja y Adivina #1',
+    categories: ['Animal', 'Objeto / Cosa', 'Fruta o Verdura', 'Comida', 'Deporte', 'Profesión']
+  },
+  {
+    code: 'DRAW02',
+    gameMode: 'draw',
+    roomName: '🎨 Dibuja y Adivina #2',
+    categories: ['Animal', 'Objeto / Cosa', 'Ciudad o País', 'Personaje', 'Videojuego', 'Película o Serie']
   }
 ];
 
@@ -121,6 +134,8 @@ function resetOfficialRoomToLobby(room) {
   room.resolvingVoteStep = false;
   room.roundAnswers = {};
   room.roundScores = null;
+  room.drawState = null;
+  room.drawTurnCursor = 0;
   room.lobbyCountdown = null;
   room.extraBotJoinAt = null;
 
@@ -229,6 +244,7 @@ function initOfficialRooms() {
     const room = {
       code: cfg.code,
       hostId: initialBot.id,
+      gameMode: cfg.gameMode || 'classic',
       isPublic: true,
       isOfficial: true,
       pin: '',
@@ -241,6 +257,8 @@ function initOfficialRooms() {
       previousMatchLetters: [],
       timeLeft: rules.roundTime,
       stoppedBy: null,
+      drawState: null,
+      drawTurnCursor: 0,
       chat: [],
       players: [initialBot],
       roundAnswers: {},

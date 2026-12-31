@@ -24,9 +24,11 @@ function formatMinToStop(val) {
 
 export function createOnlineRoom(isPublic, pin = '') {
   readProfile();
+  const mode = state.selectedGameMode === 'draw' ? 'draw' : 'classic';
   connectWS(() => {
     sendWS({
       type: 'create_room',
+      gameMode: mode,
       name: state.playerName,
       avatarId: state.selectedAvatar,
       avatarVariant: state.selectedVariant,
@@ -44,13 +46,16 @@ export function renderRoomsList() {
   if (!listEl) return;
 
   const isPub = state.selectedRoomsFilter === 'public';
+  const mode = state.selectedGameMode === 'draw' ? 'draw' : 'classic';
+  const modeTag = mode === 'draw' ? ` · 🎨 ${t('mode_draw', 'Adivina')}` : '';
   if (titleEl) {
-    titleEl.textContent = isPub
+    titleEl.textContent = (isPub
       ? t('open_rooms_title', 'Salas públicas abiertas')
-      : t('open_private_rooms', 'Salas privadas abiertas');
+      : t('open_private_rooms', 'Salas privadas abiertas')) + modeTag;
   }
 
-  const rooms = isPub ? state.cachedPublicRooms : state.cachedPrivateRooms;
+  const rawRooms = isPub ? state.cachedPublicRooms : state.cachedPrivateRooms;
+  const rooms = rawRooms.filter((r) => (r.gameMode || 'classic') === mode);
   if (!rooms.length) {
     const emptyMsg = isPub
       ? t('empty_rooms', 'No hay salas públicas abiertas. ¡Crea la primera arriba!')
@@ -266,8 +271,9 @@ export function initRoomsView() {
     try {
       const res = await fetch('/api/rooms', { cache: 'no-store' });
       const data = await res.json();
+      const mode = state.selectedGameMode === 'draw' ? 'draw' : 'classic';
       const pubs = (data.publicRooms || data.rooms || []).filter(
-        (r) => r.phase === 'lobby' && r.playerCount < r.maxPlayers
+        (r) => r.phase === 'lobby' && r.playerCount < r.maxPlayers && (r.gameMode || 'classic') === mode
       );
       pubs.sort((a, b) => {
         const aCd = typeof a.lobbyCountdown === 'number' ? 1 : 0;

@@ -34,6 +34,16 @@ import { renderPlayDrawer, initPlayDrawer } from './modals/playDrawer.js';
 import { renderRoomsList, fetchPublicRooms, createOnlineRoom, initRoomsView } from './views/rooms.js';
 import { renderLobby, renderChat, initLobbyView } from './views/lobby.js';
 import { renderPlayScreen, runLetterReveal, updateTimerDisplay, initPlayView } from './views/play.js';
+import {
+  renderDrawScreen,
+  updateDrawTimer,
+  applyRemoteStroke,
+  clearDrawCanvas,
+  syncAllStrokes,
+  appendDrawGuessEntry,
+  showCloseGuessToast,
+  initDrawView
+} from './views/draw.js';
 import { renderVoting, updateVotingTimer, initVotingView } from './views/voting.js';
 import { renderResults, updateResultsTimer, renderGameOver, initResultsViews } from './views/results.js';
 
@@ -47,6 +57,7 @@ setI18nHooks({
     if (state.room) {
       if (state.room.phase === 'lobby') renderLobby();
       else if (state.room.phase === 'playing') renderPlayScreen(false);
+      else if (state.room.phase === 'draw_pick' || state.room.phase === 'drawing') renderDrawScreen(false);
       else if (state.room.phase === 'voting') renderVoting(false);
       else if (state.room.phase === 'results') renderResults();
     }
@@ -65,8 +76,34 @@ bindNetworkCallbacks({
   renderResults,
   updateResultsTimer,
   renderGameOver,
-  openEnterPinModal
+  openEnterPinModal,
+  renderDrawScreen,
+  updateDrawTimer,
+  applyRemoteStroke,
+  clearDrawCanvas,
+  syncAllStrokes,
+  appendDrawGuessEntry,
+  showCloseGuessToast
 });
+
+function initHomeModeSelector() {
+  const btns = document.querySelectorAll('.mode-tab-btn');
+  const syncModeUI = () => {
+    btns.forEach((b) => {
+      const active = b.dataset.mode === state.selectedGameMode;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    renderRoomsList();
+  };
+  btns.forEach((b) => {
+    b.addEventListener('click', () => {
+      state.selectedGameMode = b.dataset.mode === 'draw' ? 'draw' : 'classic';
+      syncModeUI();
+    });
+  });
+  syncModeUI();
+}
 
 // 2. Main Application Boot
 async function init() {
@@ -104,9 +141,11 @@ async function init() {
   initPwaAndOfflineModals({ fetchPublicRooms });
   initPlayDrawer();
   initLeaveAndEmotes();
+  initHomeModeSelector();
   initRoomsView();
   initLobbyView();
   initPlayView();
+  initDrawView();
   initVotingView();
   initResultsViews();
 

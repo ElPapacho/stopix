@@ -588,3 +588,90 @@ html[data-theme="light"] .loader-bar {
 html[data-theme="light"] .loader-text {
   color: #334155;
 }
+
+/* Light Mode — Home Mode Selector & Draw & Guess View */
+html[data-theme="light"] .home-mode-selector {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .mode-tab-btn {
+  color: #475569;
+}
+
+html[data-theme="light"] .mode-tab-btn.active[data-mode="classic"] {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+html[data-theme="light"] .mode-tab-btn.active[data-mode="draw"] {
+  background: #E0F2FE;
+  border-color: #0284C7;
+  color: #0369A1;
+}
+
+html[data-theme="light"] .mode-pill-badge {
+  background: #E0F2FE;
+  color: #0369A1;
+  border-color: rgba(2, 132, 199, 0.4);
+}
+
+html[data-theme="light"] .draw-word-banner,
+html[data-theme="light"] .draw-pick-stage,
+html[data-theme="light"] .draw-tools-bar,
+html[data-theme="light"] .draw-guesses-panel {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0F172A;
+}
+
+html[data-theme="light"] .draw-word-banner.is-secret {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+html[data-theme="light"] .draw-word-banner.is-guessed {
+  background: #D1FAE5;
+  border-color: #059669;
+  color: #065F46;
+}
+
+html[data-theme="light"] .draw-sugg-btn,
+html[data-theme="light"] .draw-tool-btn {
+  background: #F8FAFC;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+html[data-theme="light"] .draw-sugg-btn:hover,
+html[data-theme="light"] .draw-tool-btn.active {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+html[data-theme="light"] .draw-color-btn {
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="light"] .draw-guess-item {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+html[data-theme="light"] .draw-guess-item.is-correct {
+  background: #D1FAE5;
+  border-color: #059669;
+  color: #065F46;
+}
+
+html[data-theme="light"] .draw-custom-word-form input,
+html[data-theme="light"] .draw-guess-form input {
+  background: #F8FAFC;
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.2);
+}
+

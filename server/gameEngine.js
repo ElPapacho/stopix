@@ -10,9 +10,17 @@ const {
 } = require('./helpers');
 
 let resetOfficialRoomHook = null;
+let drawEngineHooks = {
+  startDrawRound: null,
+  clearDrawTimers: null
+};
 
 function setOfficialResetHook(fn) {
   resetOfficialRoomHook = fn;
+}
+
+function setDrawHooks(h) {
+  drawEngineHooks = { ...drawEngineHooks, ...h };
 }
 
 function generateBotAnswers(letter, categories) {
@@ -136,6 +144,9 @@ function clearVotingTimers(room) {
   if (room.resultsInterval) {
     clearInterval(room.resultsInterval);
     room.resultsInterval = null;
+  }
+  if (drawEngineHooks.clearDrawTimers) {
+    drawEngineHooks.clearDrawTimers(room);
   }
 }
 
@@ -350,6 +361,10 @@ function finalizeRound(room, stoppedById) {
 }
 
 function startRound(room) {
+  if (room.gameMode === 'draw' && drawEngineHooks.startDrawRound) {
+    drawEngineHooks.startDrawRound(room);
+    return;
+  }
   if (room.timerInterval) {
     clearInterval(room.timerInterval);
     room.timerInterval = null;
@@ -407,6 +422,7 @@ function startRound(room) {
 
 module.exports = {
   setOfficialResetHook,
+  setDrawHooks,
   generateBotAnswers,
   computeScores,
   clearVotingTimers,

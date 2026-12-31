@@ -62,6 +62,7 @@ export const state = {
   lastUnlockedInfo: null,
 
   // Rooms browser cache
+  selectedGameMode: 'classic', // 'classic' | 'draw'
   selectedRoomsFilter: 'public',
   cachedPublicRooms: [],
   cachedPrivateRooms: [],
@@ -84,6 +85,7 @@ export const views = {
   private: $('view-private'),
   lobby: $('view-lobby'),
   play: $('view-play'),
+  draw: $('view-draw'),
   voting: $('view-voting'),
   results: $('view-results'),
   gameover: $('view-gameover')

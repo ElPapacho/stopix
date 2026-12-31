@@ -21,13 +21,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/base.css?v=40" />
-  <link rel="stylesheet" href="css/home.css?v=40" />
-  <link rel="stylesheet" href="css/rooms.css?v=40" />
-  <link rel="stylesheet" href="css/lobby.css?v=40" />
-  <link rel="stylesheet" href="css/game.css?v=40" />
-  <link rel="stylesheet" href="css/modals.css?v=40" />
-  <link rel="stylesheet" href="css/light-theme.css?v=40" />
+  <link rel="stylesheet" href="css/base.css?v=41" />
+  <link rel="stylesheet" href="css/home.css?v=41" />
+  <link rel="stylesheet" href="css/rooms.css?v=41" />
+  <link rel="stylesheet" href="css/lobby.css?v=41" />
+  <link rel="stylesheet" href="css/game.css?v=41" />
+  <link rel="stylesheet" href="css/draw.css?v=41" />
+  <link rel="stylesheet" href="css/modals.css?v=41" />
+  <link rel="stylesheet" href="css/light-theme.css?v=41" />
 </head>
 <body>
   <!-- Ambient Animated Arcade Background (GPU-accelerated, Dark & Light Mode adaptive) -->
@@ -139,6 +140,18 @@
           <button id="btn-join-online" class="btn btn-emerald home-code-btn" type="button" data-i18n="btn_enter">Entrar →</button>
         </div>
 
+        <!-- Game Mode Selector (Clásico vs Adivina) -->
+        <div class="home-mode-selector" role="group" aria-label="Modo de juego">
+          <button type="button" id="mode-opt-classic" class="mode-tab-btn active" data-mode="classic" aria-pressed="true">
+            <span>📝</span>
+            <span data-i18n="mode_classic">CLÁSICO</span>
+          </button>
+          <button type="button" id="mode-opt-draw" class="mode-tab-btn" data-mode="draw" aria-pressed="false">
+            <span>🎨</span>
+            <span data-i18n="mode_draw">ADIVINA</span>
+          </button>
+        </div>
+
         <!-- Giant Tactile Arcade Action Buttons -->
         <div class="home-arcade-actions">
           <button id="btn-quick-match" class="arcade-cta arcade-cta-emerald" type="button">
@@ -210,6 +223,7 @@
         <button id="btn-leave-lobby" class="hex-btn" type="button" aria-label="Salir de la sala">←</button>
         <div class="lobby-center-stack">
           <div class="lobby-meta-pills">
+            <span id="lobby-mode-badge" class="mode-pill-badge hidden">🎨 Adivina</span>
             <button id="btn-toggle-public" class="vis-pill-top" type="button" title="Toca para cambiar entre Pública y Privada">🌐 Pública</button>
             <button id="btn-lobby-pin" class="vis-pill-top pin-pill-top hidden" type="button" title="Configurar contraseña numérica de 4 dígitos">🔑 Sin clave</button>
           </div>
@@ -427,6 +441,82 @@
           <span class="timer-clock-badge" id="play-timer">60s</span>
         </div>
       </div>
+    </main>
+
+    <!-- VIEW 5B: DRAW & GUESS MODE (Canvas + Word Pick + Live Guesses) -->
+    <main id="view-draw" class="view">
+      <div class="draw-hud">
+        <div class="draw-hud-top">
+          <div class="play-hud-left">
+            <button type="button" class="hex-btn" data-drawer="info" aria-label="Información y letras">ℹ️</button>
+            <button type="button" class="hex-btn" data-drawer="players" aria-label="Jugadores">👥</button>
+          </div>
+          <div class="draw-hud-center">
+            <span id="draw-letter" class="draw-letter-badge">P</span>
+            <div class="draw-meta-stack">
+              <span id="draw-category-pill" class="draw-category-pill">🎯 Animal</span>
+              <span id="draw-round-badge" class="round-chip">R1/5</span>
+            </div>
+          </div>
+          <div class="play-hud-right">
+            <span id="draw-timer" class="timer-pill">60s</span>
+            <button type="button" class="hex-btn" data-open-sound aria-label="Sonido"><span class="sound-icon-sync">🔊</span></button>
+            <button type="button" class="hex-btn" data-toggle-theme aria-label="Tema"><span class="theme-icon-sync">☀️</span></button>
+            <button type="button" class="hex-btn hex-btn-danger" data-leave-room aria-label="Salir">✕</button>
+          </div>
+        </div>
+        <div class="timer-bar-track">
+          <div id="draw-timer-bar-fill" class="timer-bar-fill" style="width: 100%"></div>
+        </div>
+        <div id="draw-word-banner" class="draw-word-banner">P _ _ _</div>
+      </div>
+
+      <!-- Phase 1: Word Pick Stage -->
+      <section id="draw-pick-stage" class="draw-pick-stage hidden">
+        <div id="draw-picker-controls" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <span class="draw-pick-timer-pill">⏳ <span id="draw-pick-timer">12s</span></span>
+          <h2 id="draw-pick-meta" style="font-family:var(--font-display);font-size:1.2rem;">Letra P · Animal</h2>
+          <p class="muted-text" data-i18n="draw_pick_prompt">Elige qué dibujar</p>
+          <div id="draw-suggestions-list" class="draw-suggestions-list"></div>
+          <p class="muted-text-sm" data-i18n="draw_pick_or_write">O escribe tu propia palabra:</p>
+          <form id="draw-custom-word-form" class="draw-custom-word-form" autocomplete="off">
+            <input type="text" id="draw-custom-word-input" maxlength="28" placeholder="P…" />
+            <button type="submit" class="btn btn-emerald" data-i18n="draw_btn_use">Dibujar</button>
+          </form>
+        </div>
+        <div id="draw-waiter-box" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div style="font-size:2.4rem;">🎨</div>
+          <h3 id="draw-waiter-title" style="font-family:var(--font-display);">El dibujante está eligiendo palabra…</h3>
+          <p id="draw-waiter-sub" class="muted-text">Letra P · Animal</p>
+        </div>
+      </section>
+
+      <!-- Phase 2: Active Canvas & Guesses -->
+      <section id="draw-active-stage" class="draw-active-stage hidden">
+        <div class="draw-canvas-wrap">
+          <canvas id="draw-canvas"></canvas>
+        </div>
+
+        <div id="draw-tools-bar" class="draw-tools-bar hidden">
+          <div id="draw-palette" class="draw-palette"></div>
+          <div class="draw-tool-actions">
+            <button type="button" class="draw-tool-btn active" data-brush-size="5" title="Fino">●</button>
+            <button type="button" class="draw-tool-btn" data-brush-size="11" title="Medio">⬤</button>
+            <button type="button" class="draw-tool-btn" data-brush-size="19" title="Grueso">⚫</button>
+            <button type="button" id="btn-draw-eraser" class="draw-tool-btn" title="Borrador">🧹</button>
+            <button type="button" id="btn-draw-undo" class="draw-tool-btn" title="Deshacer">↩️</button>
+            <button type="button" id="btn-draw-clear" class="draw-tool-btn" title="Limpiar">🗑️</button>
+          </div>
+        </div>
+
+        <div class="draw-guesses-panel">
+          <div id="draw-guesses-list" class="draw-guesses-list"></div>
+          <form id="draw-guess-form" class="draw-guess-form" autocomplete="off">
+            <input type="text" id="draw-guess-input" maxlength="60" placeholder="Adivina la palabra…" />
+            <button type="submit" class="btn btn-emerald" data-i18n="draw_btn_send">Enviar</button>
+          </form>
+        </div>
+      </section>
     </main>
 
     <!-- VIEW 6: VOTING PHASE (Stopots Category-by-Category) -->
@@ -823,7 +913,7 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=40"></script>
-  <script type="module" src="js/main.js?v=40"></script>
+  <script src="i18n.js?v=41"></script>
+  <script type="module" src="js/main.js?v=41"></script>
 </body>
 </html>

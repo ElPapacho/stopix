@@ -23,6 +23,14 @@ const {
   finalizeRound,
   startRound
 } = require('./gameEngine');
+const {
+  selectDrawWord,
+  handleDrawStroke,
+  handleDrawClear,
+  handleDrawUndo,
+  handleDrawGuess,
+  finishDrawTurn
+} = require('./drawEngine');
 
 function attachWebSocketHandlers(wss) {
   wss.on('connection', (ws) => {
@@ -46,15 +54,17 @@ function attachWebSocketHandlers(wss) {
         const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
         const playerName = (msg.name || 'Jugador 1').slice(0, 18);
         const isPublic = msg.isPublic !== false;
+        const gameMode = msg.gameMode === 'draw' ? 'draw' : 'classic';
         const cleanPin = !isPublic && typeof msg.pin === 'string' && /^\d{4}$/.test(msg.pin.trim())
           ? msg.pin.trim()
           : '';
         const room = {
           code,
           hostId: playerId,
+          gameMode,
           isPublic,
           pin: cleanPin,
-          roomName: (msg.roomName || `Sala de ${playerName}`).slice(0, 32),
+          roomName: (msg.roomName || (gameMode === 'draw' ? `🎨 Sala de ${playerName}` : `Sala de ${playerName}`)).slice(0, 32),
           phase: 'lobby',
           rules: msg.rules ? { ...defaultRules(), ...msg.rules } : defaultRules(),
           currentRound: 0,
@@ -62,6 +72,8 @@ function attachWebSocketHandlers(wss) {
           usedLetters: [],
           timeLeft: 0,
           stoppedBy: null,
+          drawState: null,
+          drawTurnCursor: 0,
           chat: [],
           players: [
             {
@@ -91,7 +103,7 @@ function attachWebSocketHandlers(wss) {
           JSON.stringify({
             type: 'room_joined',
             playerId,
-            room: sanitizeRoomState(room)
+            room: sanitizeRoomState(room, playerId)
           })
         );
         return;
@@ -132,7 +144,8 @@ function attachWebSocketHandlers(wss) {
               playerId: returningPlayer.id,
               reconnected: true,
               myAnswers: (room.roundAnswers && room.roundAnswers[returningPlayer.id]) || {},
-              room: sanitizeRoomState(room)
+              drawStrokes: room.phase === 'drawing' && room.drawState ? room.drawState.strokes : undefined,
+              room: sanitizeRoomState(room, returningPlayer.id)
             })
           );
           broadcastRoom(room, 'room_updated');
@@ -244,7 +257,8 @@ function attachWebSocketHandlers(wss) {
             playerId: existing.id,
             reconnected: true,
             myAnswers: (room.roundAnswers && room.roundAnswers[existing.id]) || {},
-            room: sanitizeRoomState(room)
+            drawStrokes: room.phase === 'drawing' && room.drawState ? room.drawState.strokes : undefined,
+            room: sanitizeRoomState(room, existing.id)
           })
         );
         broadcastRoom(room, 'room_updated');
@@ -532,12 +546,44 @@ function attachWebSocketHandlers(wss) {
         clearVotingTimers(room);
         room.phase = 'lobby';
         room.currentRound = 0;
+        room.drawState = null;
+        room.drawTurnCursor = 0;
         if (room.usedLetters && room.usedLetters.length > 0) {
           room.previousMatchLetters = [...room.usedLetters];
         }
         room.usedLetters = [];
         for (const p of room.players) p.score = 0;
         broadcastRoom(room, 'room_updated');
+        return;
+      }
+
+      // Draw & Guess Mode WS Events
+      if (type === 'draw_pick_word' && room.phase === 'draw_pick') {
+        const res = selectDrawWord(room, currentPlayerId, msg.word);
+        if (!res.ok && res.error) {
+          ws.send(JSON.stringify({ type: 'error_msg', message: res.error }));
+        }
+        return;
+      }
+
+      if (type === 'draw_stroke' && room.phase === 'drawing') {
+        handleDrawStroke(room, currentPlayerId, msg.stroke);
+        return;
+      }
+
+      if (type === 'draw_clear' && room.phase === 'drawing') {
+        handleDrawClear(room, currentPlayerId);
+        return;
+      }
+
+      if (type === 'draw_undo' && room.phase === 'drawing') {
+        handleDrawUndo(room, currentPlayerId);
+        return;
+      }
+
+      if (type === 'draw_guess' && room.phase === 'drawing') {
+        handleDrawGuess(room, currentPlayerId, msg.text, ws);
+        return;
       }
     });
 
@@ -552,7 +598,6 @@ function attachWebSocketHandlers(wss) {
       const humansLeft = room.players.filter((p) => !p.isBot && p.connected);
       if (humansLeft.length === 0) {
         if (room.isOfficial) {
-          // Reset official server room cleanly back to 1 initial bot after 10s if no human reconnects
           if (!room.cleanupTimeout) {
             room.cleanupTimeout = setTimeout(() => {
               room.cleanupTimeout = null;
@@ -564,7 +609,6 @@ function attachWebSocketHandlers(wss) {
           }
           return;
         }
-        // Keep user room alive for 5 min so mobile users switching to WhatsApp/tabs don't lose their room
         if (!room.cleanupTimeout) {
           room.cleanupTimeout = setTimeout(() => {
             const stillEmpty = room.players.every((p) => p.isBot || !p.connected);
@@ -585,6 +629,8 @@ function attachWebSocketHandlers(wss) {
         checkAllHumansValidated(room);
       } else if (room.phase === 'results') {
         checkAllHumansReadyForNext(room);
+      } else if (room.phase === 'drawing' && room.drawState && room.drawState.drawerId === currentPlayerId) {
+        finishDrawTurn(room, 'drawer_left');
       }
     });
   });

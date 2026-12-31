@@ -5,7 +5,7 @@ import { state, $, escapeHtml, isHost } from '../store.js';
 import { playSound } from '../audio.js';
 import { renderAvatarImg } from '../avatarSprites.js';
 import { shareTextOrCopy } from '../ui.js';
-import { tCat } from '../i18nClient.js';
+import { t, tCat } from '../i18nClient.js';
 import { sendWS, leaveCurrentRoom } from '../network.js';
 
 export function updateResultsTimer(timeLeft, totalTime) {
@@ -28,9 +28,13 @@ export function renderResults() {
   if (!room) return;
   $('results-title').textContent = `RANKING DE LA RONDA ${room.currentRound}/${room.rules.totalRounds}`;
   const stopper = room.players.find((p) => p.id === room.stoppedBy);
-  $('results-subtitle').textContent = stopper
-    ? `Letra ${room.currentLetter} · ${stopper.name} presionó STOP`
-    : `Letra ${room.currentLetter} · Tiempo terminado`;
+  if (room.gameMode === 'draw' && room.lastRevealedWord) {
+    $('results-subtitle').textContent = `Letra ${room.currentLetter} · 🎨 ${t('draw_word_was', 'La palabra era')}: ${room.lastRevealedWord.toUpperCase()}`;
+  } else {
+    $('results-subtitle').textContent = stopper
+      ? `Letra ${room.currentLetter} · ${stopper.name} presionó STOP`
+      : `Letra ${room.currentLetter} · Tiempo terminado`;
+  }
 
   const roundRanked = [...room.players].sort((a, b) => {
     const ra = (room.roundScores && room.roundScores[a.id]?.total) || 0;

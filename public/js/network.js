@@ -32,7 +32,14 @@ let netCallbacks = {
   renderResults: () => {},
   updateResultsTimer: () => {},
   renderGameOver: () => {},
-  openEnterPinModal: () => {}
+  openEnterPinModal: () => {},
+  renderDrawScreen: () => {},
+  updateDrawTimer: () => {},
+  applyRemoteStroke: () => {},
+  clearDrawCanvas: () => {},
+  syncAllStrokes: () => {},
+  appendDrawGuessEntry: () => {},
+  showCloseGuessToast: () => {}
 };
 
 export function bindNetworkCallbacks(cbs) {
@@ -194,6 +201,11 @@ export function syncViewWithRoomPhase() {
       netCallbacks.renderPlayScreen(false);
       showView('play');
     }
+  } else if ((phase === 'draw_pick' || phase === 'drawing') && !views.draw?.classList.contains('active')) {
+    hidePhaseBanner();
+    closeModal('modal-play-drawer');
+    netCallbacks.renderDrawScreen(false);
+    showView('draw');
   } else if (phase === 'voting' && !views.voting?.classList.contains('active')) {
     hidePhaseBanner();
     closeModal('modal-play-drawer');
@@ -263,6 +275,12 @@ function handleWSMessage(msg) {
         state.lastRenderedLetter = state.room.currentLetter;
         netCallbacks.renderPlayScreen(false);
         showView('play');
+      } else if (state.room.phase === 'draw_pick' || state.room.phase === 'drawing') {
+        netCallbacks.renderDrawScreen(false);
+        if (Array.isArray(msg.drawStrokes)) {
+          netCallbacks.syncAllStrokes(msg.drawStrokes);
+        }
+        showView('draw');
       } else if (state.room.phase === 'voting') {
         netCallbacks.renderVoting(false);
         showView('voting');
@@ -435,6 +453,76 @@ function handleWSMessage(msg) {
       netCallbacks.renderGameOver();
       showView('gameover');
       recordLocalMatchFinished();
+      break;
+
+    // Draw & Guess Mode live events
+    case 'draw_pick_started':
+      hideLoading();
+      hidePhaseBanner();
+      closeModal('modal-play-drawer');
+      netCallbacks.renderDrawScreen(true);
+      showView('draw');
+      netCallbacks.runLetterReveal(state.room.currentLetter, state.room.currentRound);
+      break;
+
+    case 'draw_pick_tick':
+      netCallbacks.renderDrawScreen(false);
+      break;
+
+    case 'draw_turn_started':
+      hidePhaseBanner();
+      if (msg.secretWord && state.room?.draw) {
+        state.room.draw.secretWord = msg.secretWord;
+      }
+      playSound('start');
+      netCallbacks.renderDrawScreen(true);
+      showView('draw');
+      break;
+
+    case 'draw_timer_tick':
+      syncViewWithRoomPhase();
+      netCallbacks.updateDrawTimer(state.room.timeLeft, state.room.rules.roundTime || 60);
+      break;
+
+    case 'draw_stroke':
+      netCallbacks.applyRemoteStroke(msg.stroke);
+      break;
+
+    case 'draw_clear':
+      netCallbacks.clearDrawCanvas(true);
+      break;
+
+    case 'draw_sync_strokes':
+      netCallbacks.syncAllStrokes(msg.strokes || []);
+      break;
+
+    case 'draw_guess_msg':
+      if (msg.entry) netCallbacks.appendDrawGuessEntry(msg.entry);
+      break;
+
+    case 'draw_correct':
+      playSound('vote');
+      if (msg.entry) netCallbacks.appendDrawGuessEntry(msg.entry);
+      netCallbacks.renderDrawScreen(false);
+      break;
+
+    case 'draw_close_hint':
+      if (msg.guess) netCallbacks.showCloseGuessToast(msg.guess);
+      break;
+
+    case 'draw_turn_ended':
+      closeModal('modal-play-drawer');
+      playSound('win');
+      showPhaseBanner({
+        theme: 'vote',
+        badge: '🎨 ¡FIN DEL DIBUJO!',
+        highlight: (msg.secretWord || '').toUpperCase(),
+        title: `Dibujó ${msg.drawerName || ''}`,
+        sub: 'Calculando puntajes de la ronda…',
+        durationMs: 2100
+      });
+      netCallbacks.renderResults();
+      showView('results');
       break;
   }
 }

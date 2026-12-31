@@ -1,0 +1,428 @@
+// =========================================================
+// STOPIX — Draw & Guess Mode Engine (server/drawEngine.js)
+// Handles turn rotation, word suggestions, live canvas strokes,
+// progressive guessing points, and round results handoff.
+// =========================================================
+const crypto = require('crypto');
+const analytics = require('../data/analytics');
+const { getPoolForCategory } = require('../data/bot_dictionary');
+const {
+  normalizeText,
+  startsWithLetter,
+  broadcastRoom,
+  pickLetter
+} = require('./helpers');
+
+const DRAW_PICK_SECONDS = 12;
+const DRAW_DEFAULT_SECONDS = 60;
+const DRAW_RESULTS_SECONDS = 10;
+
+let hooks = {
+  clearVotingTimers: null,
+  advanceFromResults: null
+};
+
+function bindDrawEngineHooks(h) {
+  hooks = { ...hooks, ...h };
+}
+
+function clearDrawTimers(room) {
+  if (room.drawPickInterval) {
+    clearInterval(room.drawPickInterval);
+    room.drawPickInterval = null;
+  }
+  if (room.timerInterval) {
+    clearInterval(room.timerInterval);
+    room.timerInterval = null;
+  }
+  if (room.startDelayTimeout) {
+    clearTimeout(room.startDelayTimeout);
+    room.startDelayTimeout = null;
+  }
+}
+
+// Levenshtein distance for "close guess" private feedback
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function pickWordSuggestions(letter, category) {
+  const pool = getPoolForCategory(letter, category);
+  if (!pool || pool.length === 0) return [];
+  const shuffled = [...pool].sort(() => crypto.randomInt(-1, 2));
+  return shuffled.slice(0, 3);
+}
+
+function pickCategoryForDraw(room, letter) {
+  const cats = (room.rules && room.rules.categories && room.rules.categories.length)
+    ? room.rules.categories
+    : ['Animal', 'Objeto / Cosa', 'Fruta o Verdura', 'Ciudad o País'];
+  // Prefer categories that actually have drawable dictionary words for this letter
+  const withWords = cats.filter((c) => getPoolForCategory(letter, c).length > 0);
+  const pool = withWords.length > 0 ? withWords : cats;
+  return pool[crypto.randomInt(0, pool.length)];
+}
+
+function pickNextDrawer(room) {
+  const humans = room.players.filter((p) => !p.isBot && p.connected);
+  const candidates = humans.length > 0 ? humans : room.players;
+  if (!candidates.length) return null;
+  room.drawTurnCursor = (room.drawTurnCursor || 0) % candidates.length;
+  const drawer = candidates[room.drawTurnCursor];
+  room.drawTurnCursor = (room.drawTurnCursor + 1) % candidates.length;
+  return drawer;
+}
+
+function buildMaskedHint(word) {
+  if (!word) return '';
+  const trimmed = word.trim();
+  let firstShown = false;
+  return trimmed
+    .split('')
+    .map((ch) => {
+      if (ch === ' ') return '  ';
+      if (!firstShown) {
+        firstShown = true;
+        return ch.toUpperCase();
+      }
+      return '_';
+    })
+    .join(' ');
+}
+
+function getGuessPoints(orderIndex) {
+  // 1st guesser gets highest points, scaling down progressively
+  if (orderIndex === 0) return 15;
+  if (orderIndex === 1) return 12;
+  if (orderIndex === 2) return 10;
+  return 8;
+}
+
+function startDrawRound(room) {
+  clearDrawTimers(room);
+  if (hooks.clearVotingTimers) hooks.clearVotingTimers(room);
+
+  room.currentRound = (room.currentRound || 0) + 1;
+  if (room.currentRound === 1) {
+    analytics.recordMatchStarted(room.rules);
+  }
+
+  const letter = pickLetter(room);
+  const category = pickCategoryForDraw(room, letter);
+  const drawer = pickNextDrawer(room);
+  const suggestions = pickWordSuggestions(letter, category);
+
+  room.currentLetter = letter;
+  room.phase = 'draw_pick';
+  room.drawState = {
+    drawerId: drawer ? drawer.id : null,
+    drawerName: drawer ? drawer.name : 'Jugador',
+    category,
+    suggestions,
+    secretWord: '',
+    maskedHint: '',
+    pickTimeLeft: DRAW_PICK_SECONDS,
+    guessedIds: [],
+    guessOrder: [],
+    strokes: [],
+    guessesLog: []
+  };
+  room.timeLeft = room.rules.roundTime > 0 ? room.rules.roundTime : DRAW_DEFAULT_SECONDS;
+  room.roundScores = null;
+
+  // Send room_updated/draw_pick_started (drawer receives suggestions; others do not need secret)
+  broadcastRoom(room, 'draw_pick_started');
+
+  // Delay pick countdown slightly so the 3.4s hexagon letter roulette finishes first
+  room.startDelayTimeout = setTimeout(() => {
+    if (room.phase !== 'draw_pick') return;
+    room.drawPickInterval = setInterval(() => {
+      if (room.phase !== 'draw_pick' || !room.drawState) {
+        clearDrawTimers(room);
+        return;
+      }
+      room.drawState.pickTimeLeft -= 1;
+      if (room.drawState.pickTimeLeft <= 0) {
+        const autoWord = (room.drawState.suggestions && room.drawState.suggestions[0])
+          || `${room.currentLetter}unto`;
+        selectDrawWord(room, room.drawState.drawerId, autoWord);
+      } else {
+        broadcastRoom(room, 'draw_pick_tick');
+      }
+    }, 1000);
+  }, 3600);
+}
+
+function selectDrawWord(room, playerId, rawWord) {
+  if (!room || room.phase !== 'draw_pick' || !room.drawState) return { ok: false, error: 'No es momento de elegir palabra.' };
+  if (room.drawState.drawerId && playerId !== room.drawState.drawerId) {
+    return { ok: false, error: 'Solo el dibujante puede elegir la palabra.' };
+  }
+
+  const word = String(rawWord || '').trim().slice(0, 28);
+  if (word.length < 2) {
+    return { ok: false, error: 'Escribe una palabra de al menos 2 letras.' };
+  }
+  if (!startsWithLetter(word, room.currentLetter)) {
+    return { ok: false, error: `La palabra debe empezar con la letra ${room.currentLetter}.` };
+  }
+
+  clearDrawTimers(room);
+  room.phase = 'drawing';
+  room.drawState.secretWord = word;
+  room.drawState.maskedHint = buildMaskedHint(word);
+  room.drawState.strokes = [];
+  room.drawState.guessedIds = [];
+  room.drawState.guessOrder = [];
+  room.drawState.guessesLog = [];
+  room.timeLeft = room.rules.roundTime > 0 ? room.rules.roundTime : DRAW_DEFAULT_SECONDS;
+
+  // Send personalized draw_turn_started so ONLY the drawer sees secretWord
+  for (const p of room.players) {
+    if (!p.isBot && p.ws && p.ws.readyState === 1) {
+      const payload = {
+        type: 'draw_turn_started',
+        secretWord: p.id === room.drawState.drawerId ? word : undefined,
+        room: require('./helpers').sanitizeRoomState(room)
+      };
+      p.ws.send(JSON.stringify(payload));
+    }
+  }
+
+  room.timerInterval = setInterval(() => {
+    if (room.phase !== 'drawing') {
+      clearDrawTimers(room);
+      return;
+    }
+    room.timeLeft -= 1;
+    if (room.timeLeft <= 0) {
+      room.timeLeft = 0;
+      finishDrawTurn(room, 'timeout');
+    } else {
+      broadcastRoom(room, 'draw_timer_tick');
+    }
+  }, 1000);
+
+  return { ok: true };
+}
+
+function handleDrawStroke(room, playerId, stroke) {
+  if (!room || room.phase !== 'drawing' || !room.drawState) return;
+  if (playerId !== room.drawState.drawerId) return;
+  if (!stroke || typeof stroke !== 'object') return;
+
+  // Store bounded normalized stroke (0..1 coordinates) for reconnect replay & undo
+  const cleanStroke = {
+    id: String(stroke.id || Date.now()).slice(0, 20),
+    color: String(stroke.color || '#F8FAFC').slice(0, 16),
+    size: Math.max(2, Math.min(28, Number(stroke.size) || 5)),
+    erase: !!stroke.erase,
+    x0: Math.max(0, Math.min(1, Number(stroke.x0) || 0)),
+    y0: Math.max(0, Math.min(1, Number(stroke.y0) || 0)),
+    x1: Math.max(0, Math.min(1, Number(stroke.x1) || 0)),
+    y1: Math.max(0, Math.min(1, Number(stroke.y1) || 0)),
+    seq: Boolean(stroke.seq)
+  };
+  if (room.drawState.strokes.length < 3500) {
+    room.drawState.strokes.push(cleanStroke);
+  }
+
+  const payload = JSON.stringify({ type: 'draw_stroke', stroke: cleanStroke });
+  for (const p of room.players) {
+    if (!p.isBot && p.id !== playerId && p.ws && p.ws.readyState === 1) {
+      p.ws.send(payload);
+    }
+  }
+}
+
+function handleDrawClear(room, playerId) {
+  if (!room || room.phase !== 'drawing' || !room.drawState) return;
+  if (playerId !== room.drawState.drawerId) return;
+  room.drawState.strokes = [];
+  const payload = JSON.stringify({ type: 'draw_clear' });
+  for (const p of room.players) {
+    if (!p.isBot && p.ws && p.ws.readyState === 1) {
+      p.ws.send(payload);
+    }
+  }
+}
+
+function handleDrawUndo(room, playerId) {
+  if (!room || room.phase !== 'drawing' || !room.drawState) return;
+  if (playerId !== room.drawState.drawerId) return;
+  const strokes = room.drawState.strokes;
+  if (!strokes.length) return;
+  const lastId = strokes[strokes.length - 1].id;
+  room.drawState.strokes = strokes.filter((s) => s.id !== lastId);
+  const payload = JSON.stringify({ type: 'draw_sync_strokes', strokes: room.drawState.strokes });
+  for (const p of room.players) {
+    if (!p.isBot && p.ws && p.ws.readyState === 1) {
+      p.ws.send(payload);
+    }
+  }
+}
+
+function handleDrawGuess(room, playerId, rawText, ws) {
+  if (!room || room.phase !== 'drawing' || !room.drawState) return;
+  if (playerId === room.drawState.drawerId) return; // Drawer cannot guess own word
+  const text = String(rawText || '').trim().slice(0, 60);
+  if (!text) return;
+
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player) return;
+
+  // Already guessed players just chat normally without spoilers
+  const alreadyGuessed = room.drawState.guessedIds.includes(playerId);
+  const normGuess = normalizeText(text);
+  const normSecret = normalizeText(room.drawState.secretWord);
+
+  if (!alreadyGuessed && normSecret && normGuess === normSecret) {
+    const orderIdx = room.drawState.guessedIds.length;
+    const pts = getGuessPoints(orderIdx);
+    room.drawState.guessedIds.push(playerId);
+    room.drawState.guessOrder.push({ playerId, name: player.name, pts, order: orderIdx + 1 });
+
+    const entry = {
+      id: 'g_' + Date.now() + Math.random().toString(36).slice(2, 5),
+      type: 'correct',
+      playerId: player.id,
+      name: player.name,
+      avatarId: player.avatarId,
+      avatarVariant: player.avatarVariant || 'base',
+      pts,
+      order: orderIdx + 1
+    };
+    room.drawState.guessesLog.push(entry);
+    if (room.drawState.guessesLog.length > 40) room.drawState.guessesLog = room.drawState.guessesLog.slice(-40);
+
+    broadcastRoom(room, 'draw_correct', { guesserId: player.id, guesserName: player.name, pts, order: orderIdx + 1, entry });
+
+    // Check if ALL connected human guessers have guessed!
+    const otherHumans = room.players.filter((p) => !p.isBot && p.connected && p.id !== room.drawState.drawerId);
+    const allGuessed = otherHumans.length > 0 && otherHumans.every((p) => room.drawState.guessedIds.includes(p.id));
+    if (allGuessed) {
+      setTimeout(() => {
+        if (room.phase === 'drawing') {
+          finishDrawTurn(room, 'all_guessed');
+        }
+      }, 900);
+    }
+    return;
+  }
+
+  // Prevent leaking the secret word in public chat if already guessed or contained verbatim
+  if (alreadyGuessed && normSecret && normGuess.includes(normSecret)) {
+    return;
+  }
+
+  // Check for "very close!" private hint
+  if (!alreadyGuessed && normSecret && normSecret.length >= 4 && levenshtein(normGuess, normSecret) === 1) {
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ type: 'draw_close_hint', guess: text }));
+    }
+  }
+
+  const entry = {
+    id: 'g_' + Date.now() + Math.random().toString(36).slice(2, 5),
+    type: 'guess',
+    playerId: player.id,
+    name: player.name,
+    avatarId: player.avatarId,
+    avatarVariant: player.avatarVariant || 'base',
+    text
+  };
+  room.drawState.guessesLog.push(entry);
+  if (room.drawState.guessesLog.length > 40) room.drawState.guessesLog = room.drawState.guessesLog.slice(-40);
+  broadcastRoom(room, 'draw_guess_msg', { entry });
+}
+
+function finishDrawTurn(room, reason = 'timeout') {
+  if (!room || room.phase !== 'drawing' || !room.drawState) return;
+  clearDrawTimers(room);
+
+  const secretWord = room.drawState.secretWord;
+  const drawerId = room.drawState.drawerId;
+  const guessOrder = room.drawState.guessOrder || [];
+  const roundScores = {};
+
+  for (const p of room.players) {
+    roundScores[p.id] = { total: 0, byCategory: {} };
+  }
+
+  // Award points to guessers
+  guessOrder.forEach((g) => {
+    if (roundScores[g.playerId]) {
+      roundScores[g.playerId].total += g.pts;
+      roundScores[g.playerId].byCategory[room.drawState.category] = {
+        word: secretWord,
+        pts: g.pts,
+        status: 'unique'
+      };
+    }
+  });
+
+  // Drawer earns +5 pts per player who guessed correctly (capped at +20)
+  if (drawerId && roundScores[drawerId] && guessOrder.length > 0) {
+    const drawerPts = Math.min(20, guessOrder.length * 5);
+    roundScores[drawerId].total += drawerPts;
+    roundScores[drawerId].byCategory[room.drawState.category] = {
+      word: `🎨 ${secretWord}`,
+      pts: drawerPts,
+      status: 'unique'
+    };
+  }
+
+  for (const p of room.players) {
+    p.score += roundScores[p.id].total;
+  }
+
+  room.roundScores = roundScores;
+  room.lastRevealedWord = secretWord;
+  room.phase = 'results';
+  room.resultsTimeLeft = DRAW_RESULTS_SECONDS;
+  room.resultsReady = new Set();
+
+  broadcastRoom(room, 'draw_turn_ended', {
+    secretWord,
+    reason,
+    drawerName: room.drawState.drawerName,
+    category: room.drawState.category
+  });
+
+  room.resultsInterval = setInterval(() => {
+    if (room.phase !== 'results') {
+      if (hooks.clearVotingTimers) hooks.clearVotingTimers(room);
+      return;
+    }
+    room.resultsTimeLeft -= 1;
+    if (room.resultsTimeLeft <= 0) {
+      room.resultsTimeLeft = 0;
+      if (hooks.advanceFromResults) hooks.advanceFromResults(room);
+    } else {
+      broadcastRoom(room, 'results_tick');
+    }
+  }, 1000);
+}
+
+module.exports = {
+  bindDrawEngineHooks,
+  clearDrawTimers,
+  startDrawRound,
+  selectDrawWord,
+  handleDrawStroke,
+  handleDrawClear,
+  handleDrawUndo,
+  handleDrawGuess,
+  finishDrawTurn
+};

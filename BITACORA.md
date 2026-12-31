@@ -114,11 +114,16 @@
   - Niveles/rangos en Home y Lobby, desbloqueo de colores (`5/15/30/50/100`), compartir resultados/logros, emotes flotantes, dashboard `/stats`, diffing DOM para 20 jugadores, diccionario real de bots por categoría, reinicio en 10s y modales centrados.
 - **Splash sin borde blanco, Fondo Animado y Documentación (`v39`):**
   - Íconos sin borde blanco (`v4`), fondo animado arcade GPU (`.arcade-bg`) + splash orbital neón, creación de `POLITICAS.md` y `BITACORA.md`.
-- **Reestructuración Modular Completa (`v40` — Último cambio):**
+- **Reestructuración Modular Completa (`v40`):**
   - Backend dividido en `server/` (`state.js`, `helpers.js`, `officialRooms.js`, `gameEngine.js`, `routes.js`, `wsHandlers.js`) con `server.js` como MAIN de 48 líneas.
   - Frontend JS dividido en 17 ES Modules nativos bajo `public/js/` (core + `modals/` + `views/`) con `public/js/main.js` como MAIN.
   - Frontend CSS dividido sin pérdida en 7 hojas modulares bajo `public/css/` (`base`, `home`, `rooms`, `lobby`, `game`, `modals`, `light-theme`).
-  - Eliminados los monolitos `public/app.js` y `public/styles.css`; actualizado `public/sw.js` (`stopix-v40`) e `index.html`.
+  - Creada regla de workspace `AGENTS.md` + skill global `modular-architecture`.
+- **Nuevo Modo de Juego `🎨 ADIVINA` — Dibuja y Adivina (`v41` — Último cambio):**
+  - Selector de modo principal en Home (`📝 CLÁSICO` vs `🎨 ADIVINA`) filtrando salas públicas/privadas y Partida Rápida.
+  - 2 salas públicas oficiales adicionales (`DRAW01`, `DRAW02`) junto a las 5 Clásicas (`PUB01`–`PUB05`).
+  - Módulos nuevos independientes: `server/drawEngine.js`, `public/js/views/draw.js` y `public/css/draw.css` + reglas en `light-theme.css` + 15 claves nuevas en los **20 idiomas** (`public/i18n.js`).
+  - Flujo completo: misma ruleta hexágono para la letra + categoría aleatoria + dibujante rotativo → elección de palabra (3 sugerencias del diccionario o palabra propia) → Canvas táctil en vivo con 10 colores, 3 grosores, borrador, deshacer y limpiar → adivinanzas en tiempo real con puntaje progresivo (`15 / 12 / 10 / 8` pts al adivinar + `+5` pts al dibujante por acierto) + pista privada *"¡Muy cerca!"* → Ranking de ronda y Podio Final.
 
 ---
 

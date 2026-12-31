@@ -63,11 +63,14 @@ function serializeReports(room) {
   return out;
 }
 
-function sanitizeRoomState(room) {
+function sanitizeRoomState(room, viewerId = null) {
   const maxPlayers = room.isPublic ? 10 : 20;
+  const ds = room.drawState;
+  const isDrawPhase = room.phase === 'draw_pick' || room.phase === 'drawing';
   return {
     code: room.code,
     hostId: room.hostId,
+    gameMode: room.gameMode || 'classic', // 'classic' | 'draw'
     isPublic: !!room.isPublic,
     isOfficial: !!room.isOfficial,
     lobbyCountdown: room.phase === 'lobby' ? (room.lobbyCountdown ?? null) : null,
@@ -75,13 +78,32 @@ function sanitizeRoomState(room) {
     pin: room.pin || '',
     maxPlayers,
     roomName: room.roomName || '',
-    phase: room.phase, // 'lobby' | 'playing' | 'voting' | 'results' | 'gameover'
+    phase: room.phase, // 'lobby' | 'playing' | 'voting' | 'draw_pick' | 'drawing' | 'results' | 'gameover'
     rules: room.rules,
     currentRound: room.currentRound,
     currentLetter: room.currentLetter,
     usedLetters: room.usedLetters,
     timeLeft: room.timeLeft,
     stoppedBy: room.stoppedBy,
+    lastRevealedWord: room.phase === 'results' ? room.lastRevealedWord : undefined,
+    draw: isDrawPhase && ds
+      ? {
+          drawerId: ds.drawerId,
+          drawerName: ds.drawerName,
+          category: ds.category,
+          pickTimeLeft: ds.pickTimeLeft,
+          maskedHint: ds.maskedHint || '',
+          guessedIds: ds.guessedIds || [],
+          guessOrder: ds.guessOrder || [],
+          guessesLog: (ds.guessesLog || []).slice(-30),
+          suggestions: room.phase === 'draw_pick' && viewerId && viewerId === ds.drawerId
+            ? (ds.suggestions || [])
+            : undefined,
+          secretWord: room.phase === 'drawing' && viewerId && viewerId === ds.drawerId
+            ? ds.secretWord
+            : undefined
+        }
+      : undefined,
     chat: (room.chat || []).slice(-30),
     players: room.players.map((p) => ({
       id: p.id,
@@ -112,14 +134,30 @@ function sanitizeRoomState(room) {
 }
 
 function broadcastRoom(room, type, extra = {}) {
-  const payload = JSON.stringify({
-    type,
-    room: sanitizeRoomState(room),
-    ...extra
-  });
+  const isDrawPhase = room.phase === 'draw_pick' || room.phase === 'drawing';
+  if (!isDrawPhase) {
+    const payload = JSON.stringify({
+      type,
+      room: sanitizeRoomState(room),
+      ...extra
+    });
+    for (const p of room.players) {
+      if (!p.isBot && p.ws && p.ws.readyState === 1) {
+        p.ws.send(payload);
+      }
+    }
+    return;
+  }
+  // In draw phases, personalize per viewer so only the drawer sees suggestions/secretWord
   for (const p of room.players) {
     if (!p.isBot && p.ws && p.ws.readyState === 1) {
-      p.ws.send(payload);
+      p.ws.send(
+        JSON.stringify({
+          type,
+          room: sanitizeRoomState(room, p.id),
+          ...extra
+        })
+      );
     }
   }
 }

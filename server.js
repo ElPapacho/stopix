@@ -15,14 +15,23 @@ const {
 } = require('./server/officialRooms');
 const {
   setOfficialResetHook,
+  setDrawHooks,
   clearVotingTimers,
+  advanceFromResults,
   startRound
 } = require('./server/gameEngine');
+const {
+  bindDrawEngineHooks,
+  clearDrawTimers,
+  startDrawRound
+} = require('./server/drawEngine');
 const { attachWebSocketHandlers } = require('./server/wsHandlers');
 
 // Wire cross-module hooks cleanly (zero circular dependency issues)
 bindEngineHooks({ startRound, clearVotingTimers });
 setOfficialResetHook(resetOfficialRoomToLobby);
+setDrawHooks({ startDrawRound, clearDrawTimers });
+bindDrawEngineHooks({ clearVotingTimers, advanceFromResults });
 
 // Create HTTP + WebSocket servers
 const server = http.createServer(handleHttpRequest);

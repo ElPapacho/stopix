@@ -42,6 +42,7 @@ function handleHttpRequest(req, res) {
       if (activePlayers === 0 && !room.isOfficial) continue;
       const summary = {
         code: room.code,
+        gameMode: room.gameMode || 'classic',
         name: room.roomName || `Sala de ${room.players[0]?.name || 'Jugador'}`,
         isPublic: !!room.isPublic,
         isOfficial: !!room.isOfficial,

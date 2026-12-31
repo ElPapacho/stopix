@@ -1,0 +1,361 @@
+/* =========================================================
+   STOPIX — draw.css (Home Mode Selector + Draw & Guess View)
+   ========================================================= */
+
+/* Home Game Mode Selector (Clásico vs Adivina) */
+.home-mode-selector {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+}
+
+.mode-tab-btn {
+  min-height: 46px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mode-tab-btn:active {
+  transform: scale(0.97);
+}
+
+.mode-tab-btn.active[data-mode="classic"] {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(239, 68, 68, 0.18));
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.18);
+}
+
+.mode-tab-btn.active[data-mode="draw"] {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(16, 185, 129, 0.2));
+  border-color: var(--cyan);
+  color: #7DD3FC;
+  box-shadow: 0 3px 12px rgba(14, 165, 233, 0.2);
+}
+
+/* Mode Badge inside Lobby & Rooms */
+.mode-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: var(--cyan-soft);
+  color: #7DD3FC;
+  border: 1px solid rgba(14, 165, 233, 0.45);
+}
+
+/* Draw View Layout */
+.draw-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.draw-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.draw-hud-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.draw-letter-badge {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--amber), var(--crimson));
+  color: #0B0F17;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+}
+
+.draw-meta-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.draw-category-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.draw-word-banner {
+  text-align: center;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: clamp(0.95rem, 3.4vw, 1.2rem);
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+}
+
+.draw-word-banner.is-secret {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+  letter-spacing: 0.05em;
+}
+
+.draw-word-banner.is-guessed {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  letter-spacing: 0.03em;
+}
+
+/* Word Pick Stage */
+.draw-pick-stage {
+  margin: auto 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.draw-pick-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-weight: 800;
+}
+
+.draw-suggestions-list {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 10px;
+}
+
+.draw-sugg-btn {
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--amber);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.draw-sugg-btn:hover {
+  background: var(--amber-soft);
+}
+
+.draw-sugg-btn:active {
+  transform: scale(0.97);
+}
+
+.draw-custom-word-form {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+
+.draw-custom-word-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  font-size: max(16px, 1rem);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+
+/* Active Drawing Stage */
+.draw-active-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.draw-canvas-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 44dvh;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  position: relative;
+}
+
+#draw-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.draw-tools-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.draw-palette {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.draw-color-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.draw-color-btn.active {
+  transform: scale(1.16);
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.38);
+}
+
+.draw-tool-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.draw-tool-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.draw-tool-btn.active {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* Guesses Feed & Input */
+.draw-guesses-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.draw-guesses-list {
+  max-height: 130px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.draw-guess-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.draw-guess-item.is-correct {
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #6EE7B7;
+  justify-content: space-between;
+}
+
+.draw-guess-form {
+  display: flex;
+  gap: 8px;
+}
+
+.draw-guess-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  font-size: max(16px, 1rem);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+}

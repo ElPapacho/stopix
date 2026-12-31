@@ -2773,7 +2773,7 @@
     $('btn-playstore-soon')?.addEventListener('click', () => {
       playSound('tick');
       closeModal('modal-offline');
-      showToast('🚀 La app de STOPIX llegará pronto a Google Play Store para jugar sin internet.');
+      showToast(t('offline_toast', '🚀 ¡Muy pronto disponible en Google Play Store!'));
     });
 
     $('btn-rooms-back')?.addEventListener('click', () => showView('home'));

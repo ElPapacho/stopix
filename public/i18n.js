@@ -2124,5 +2124,112 @@
     uk: { base: 'Оригінал', azul: 'Крижаний', carmesi: 'Багряний', esmeralda: 'Смарагд', dorado: 'Золотий', sombra: 'Тінь' }
   };
 
+  const EXTRA_UI = {
+    es: {
+      btn_quick_match: 'PARTIDA RÁPIDA',
+      offline_msg: '📱 El modo Offline (Sin Wi-Fi) estará disponible muy pronto en la app oficial de STOPIX en Google Play Store.',
+      offline_toast: '🚀 ¡Muy pronto disponible en Google Play Store!'
+    },
+    en: {
+      btn_quick_match: 'QUICK MATCH',
+      offline_msg: '📱 Offline Mode (No Wi-Fi) will be available very soon on the official STOPIX app on Google Play Store.',
+      offline_toast: '🚀 Coming very soon to Google Play Store!'
+    },
+    pt: {
+      btn_quick_match: 'PARTIDA RÁPIDA',
+      offline_msg: '📱 O modo Offline (Sem Wi-Fi) estará disponível muito em breve no app oficial do STOPIX na Google Play Store.',
+      offline_toast: '🚀 Em breve disponível na Google Play Store!'
+    },
+    fr: {
+      btn_quick_match: 'PARTIE RAPIDE',
+      offline_msg: '📱 Le mode Hors ligne (Sans Wi-Fi) sera bientôt disponible dans l’application officielle STOPIX sur Google Play Store.',
+      offline_toast: '🚀 Bientôt disponible sur Google Play Store !'
+    },
+    de: {
+      btn_quick_match: 'SCHNELLES SPIEL',
+      offline_msg: '📱 Der Offline-Modus (ohne WLAN) ist bald in der offiziellen STOPIX-App im Google Play Store verfügbar.',
+      offline_toast: '🚀 Bald im Google Play Store verfügbar!'
+    },
+    it: {
+      btn_quick_match: 'PARTITA RAPIDA',
+      offline_msg: '📱 La modalità Offline (Senza Wi-Fi) sarà presto disponibile nell’app ufficiale STOPIX su Google Play Store.',
+      offline_toast: '🚀 Presto disponibile su Google Play Store!'
+    },
+    ru: {
+      btn_quick_match: 'БЫСТРАЯ ИГРА',
+      offline_msg: '📱 Офлайн-режим (без Wi-Fi) скоро появится в официальном приложении STOPIX в Google Play Store.',
+      offline_toast: '🚀 Скоро в Google Play Store!'
+    },
+    zh: {
+      btn_quick_match: '快速开始',
+      offline_msg: '📱 离线模式（无 Wi-Fi）即将上线 Google Play 商店的 STOPIX 官方应用。',
+      offline_toast: '🚀 即将上线 Google Play 商店！'
+    },
+    ja: {
+      btn_quick_match: 'クイックマッチ',
+      offline_msg: '📱 オフラインモード（Wi-Fiなし）はGoogle PlayストアのSTOPIX公式アプリで近日公開予定です。',
+      offline_toast: '🚀 Google Playストアで近日公開！'
+    },
+    ko: {
+      btn_quick_match: '빠른 시작',
+      offline_msg: '📱 오프라인 모드(Wi-Fi 없음)는 Google Play 스토어 공식 STOPIX 앱에서 곧 출시됩니다.',
+      offline_toast: '🚀 Google Play 스토어에서 곧 만나요!'
+    },
+    ar: {
+      btn_quick_match: 'لعب سريع',
+      offline_msg: '📱 سيتوفر وضع اللعب بدون إنترنت قريباً جداً في تطبيق STOPIX الرسمي على Google Play Store.',
+      offline_toast: '🚀 قريباً جداً على Google Play Store!'
+    },
+    hi: {
+      btn_quick_match: 'क्विक मैच',
+      offline_msg: '📱 ऑफ़लाइन मोड (बिना Wi-Fi) बहुत जल्द Google Play Store पर आधिकारिक STOPIX ऐप में उपलब्ध होगा।',
+      offline_toast: '🚀 जल्द ही Google Play Store पर उपलब्ध!'
+    },
+    tr: {
+      btn_quick_match: 'HIZLI OYUN',
+      offline_msg: '📱 Çevrimdışı Mod (Wi-Fi olmadan) çok yakında Google Play Store’daki resmi STOPIX uygulamasında olacak.',
+      offline_toast: '🚀 Çok yakında Google Play Store’da!'
+    },
+    nl: {
+      btn_quick_match: 'SNEL SPEL',
+      offline_msg: '📱 De Offline-modus (zonder Wi-Fi) is binnenkort beschikbaar in de officiële STOPIX-app in Google Play Store.',
+      offline_toast: '🚀 Binnenkort in de Google Play Store!'
+    },
+    pl: {
+      btn_quick_match: 'SZYBKA GRA',
+      offline_msg: '📱 Tryb Offline (bez Wi-Fi) będzie wkrótce dostępny w oficjalnej aplikacji STOPIX w Google Play Store.',
+      offline_toast: '🚀 Wkrótce w Google Play Store!'
+    },
+    id: {
+      btn_quick_match: 'MAIN CEPAT',
+      offline_msg: '📱 Mode Offline (Tanpa Wi-Fi) akan segera hadir di aplikasi resmi STOPIX di Google Play Store.',
+      offline_toast: '🚀 Segera hadir di Google Play Store!'
+    },
+    vi: {
+      btn_quick_match: 'CHƠI NHANH',
+      offline_msg: '📱 Chế độ Offline (Không Wi-Fi) sẽ sớm có mặt trên ứng dụng STOPIX chính thức tại Google Play Store.',
+      offline_toast: '🚀 Sắp ra mắt trên Google Play Store!'
+    },
+    th: {
+      btn_quick_match: 'เล่นด่วน',
+      offline_msg: '📱 โหมดออฟไลน์ (ไม่ใช้ Wi-Fi) จะพร้อมให้ใช้งานเร็วๆ นี้บนแอป STOPIX อย่างเป็นทางการใน Google Play Store',
+      offline_toast: '🚀 เร็วๆ นี้บน Google Play Store!'
+    },
+    sv: {
+      btn_quick_match: 'SNABBSPEL',
+      offline_msg: '📱 Offline-läget (utan Wi-Fi) kommer snart i den officiella STOPIX-appen på Google Play Store.',
+      offline_toast: '🚀 Kommer snart på Google Play Store!'
+    },
+    uk: {
+      btn_quick_match: 'ШВИДКА ГРА',
+      offline_msg: '📱 Офлайн-режим (без Wi-Fi) незабаром з’явиться в офіційному додатку STOPIX у Google Play Store.',
+      offline_toast: '🚀 Незабаром у Google Play Store!'
+    }
+  };
+
+  Object.keys(EXTRA_UI).forEach((code) => {
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code]);
+  });
+
   window.STOPIX_I18N = { LANGUAGES, UI, CATS, AVATAR_NAMES, PACK_NAMES, VARIANT_NAMES };
 })();

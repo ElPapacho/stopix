@@ -549,47 +549,54 @@ html[data-theme="light"][data-game-mode="draw"] .arcade-bg-glow {
     radial-gradient(circle at 50% 86%, rgba(14, 165, 233, 0.16) 0%, transparent 50%);
 }
 
-html[data-theme="light"][data-game-mode="draw"] .arcade-floater {
-  color: rgba(124, 58, 237, 0.22);
-  border-color: rgba(124, 58, 237, 0.20);
-}
-
-
 html[data-theme="light"] .arcade-floater {
-  color: rgba(217, 119, 6, 0.16);
-  border-color: rgba(217, 119, 6, 0.15);
-  background: rgba(255, 255, 255, 0.45);
+  color: rgba(217, 119, 6, 0.20);
+  border-color: rgba(217, 119, 6, 0.18);
+  background: rgba(255, 255, 255, 0.52);
   text-shadow: none;
 }
 
 
 html[data-theme="light"] .af-2,
 html[data-theme="light"] .af-6,
-html[data-theme="light"] .af-10 {
-  color: rgba(220, 38, 38, 0.14);
-  border-color: rgba(220, 38, 38, 0.14);
+html[data-theme="light"] .af-10,
+html[data-theme="light"] .af-16 {
+  color: rgba(220, 38, 38, 0.18);
+  border-color: rgba(220, 38, 38, 0.16);
 }
 
 
 html[data-theme="light"] .af-3,
 html[data-theme="light"] .af-7,
-html[data-theme="light"] .af-12 {
-  color: rgba(5, 150, 105, 0.14);
-  border-color: rgba(5, 150, 105, 0.14);
+html[data-theme="light"] .af-12,
+html[data-theme="light"] .af-18,
+html[data-theme="light"] .af-20 {
+  color: rgba(5, 150, 105, 0.18);
+  border-color: rgba(5, 150, 105, 0.16);
 }
 
 
 html[data-theme="light"] .af-5,
-html[data-theme="light"] .af-9 {
-  color: rgba(2, 132, 199, 0.15);
-  border-color: rgba(2, 132, 199, 0.15);
+html[data-theme="light"] .af-9,
+html[data-theme="light"] .af-15 {
+  color: rgba(2, 132, 199, 0.19);
+  border-color: rgba(2, 132, 199, 0.17);
 }
 
 
 html[data-theme="light"] .arcade-floater.af-shape {
   background: transparent;
   border: none;
-  color: rgba(2, 132, 199, 0.2);
+  color: rgba(2, 132, 199, 0.24);
+}
+
+html[data-theme="light"][data-game-mode="draw"] .arcade-floater {
+  color: rgba(124, 58, 237, 0.24);
+  border-color: rgba(124, 58, 237, 0.22);
+}
+
+html[data-theme="light"][data-game-mode="draw"] .arcade-floater.af-shape {
+  color: rgba(124, 58, 237, 0.28);
 }
 
 

@@ -1482,10 +1482,10 @@ html[data-game-mode="draw"] .arcade-bg-glow {
   font-family: var(--font-display);
   font-weight: 800;
   user-select: none;
-  color: rgba(245, 158, 11, 0.10);
-  text-shadow: 0 0 18px rgba(245, 158, 11, 0.12);
-  border: 1.5px solid rgba(245, 158, 11, 0.10);
-  background: rgba(19, 27, 42, 0.25);
+  color: rgba(251, 191, 36, 0.28);
+  text-shadow: 0 0 14px rgba(245, 158, 11, 0.24);
+  border: 1.5px solid rgba(251, 191, 36, 0.24);
+  background: rgba(30, 41, 59, 0.46);
   border-radius: 12px;
   width: var(--sz, 44px);
   height: var(--sz, 44px);
@@ -1501,8 +1501,18 @@ html[data-game-mode="draw"] .arcade-bg-glow {
 .arcade-floater.af-shape {
   border: none;
   background: transparent;
-  color: rgba(14, 165, 233, 0.16);
-  text-shadow: 0 0 16px rgba(14, 165, 233, 0.18);
+  color: rgba(56, 189, 248, 0.34);
+  text-shadow: 0 0 16px rgba(14, 165, 233, 0.32);
+}
+
+html[data-game-mode="draw"] .arcade-floater {
+  color: rgba(192, 132, 252, 0.30);
+  border-color: rgba(168, 85, 247, 0.28);
+  text-shadow: 0 0 14px rgba(168, 85, 247, 0.28);
+}
+
+html[data-game-mode="draw"] .arcade-floater.af-shape {
+  color: rgba(56, 189, 248, 0.36);
 }
 
 
@@ -1515,7 +1525,7 @@ html[data-game-mode="draw"] .arcade-bg-glow {
     opacity: 1;
   }
   85% {
-    opacity: 0.9;
+    opacity: 0.92;
   }
   100% {
     transform: translate3d(var(--drift, 18px), -122vh, 0) rotate(var(--r1, 14deg)) scale(1.06);
@@ -1526,31 +1536,45 @@ html[data-game-mode="draw"] .arcade-bg-glow {
 
 .af-1  { left: 4%;  --sz: 42px; --dur: 20s; --delay: -2s;  --drift: 16px;  --r0: -12deg; --r1: 14deg; }
 
-.af-2  { left: 13%; --sz: 34px; --dur: 17s; --delay: -9s;  --drift: -18px; --r0: 8deg;   --r1: -14deg; color: rgba(239, 68, 68, 0.11); border-color: rgba(239, 68, 68, 0.11); }
+.af-2  { left: 13%; --sz: 34px; --dur: 17s; --delay: -9s;  --drift: -18px; --r0: 8deg;   --r1: -14deg; color: rgba(248, 113, 113, 0.28); border-color: rgba(239, 68, 68, 0.25); }
 
-.af-3  { left: 23%; --sz: 50px; --dur: 24s; --delay: -15s; --drift: 22px;  --r0: -8deg;  --r1: 16deg;  color: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.10); }
+.af-3  { left: 23%; --sz: 50px; --dur: 24s; --delay: -15s; --drift: 22px;  --r0: -8deg;  --r1: 16deg;  color: rgba(52, 211, 153, 0.26); border-color: rgba(16, 185, 129, 0.24); }
 
 .af-4  { left: 34%; --sz: 38px; --dur: 19s; --delay: -5s;  --drift: -14px; --r0: 10deg;  --r1: -10deg; }
 
-.af-5  { left: 45%; --sz: 44px; --dur: 22s; --delay: -12s; --drift: 18px;  --r0: -14deg; --r1: 10deg;  color: rgba(14, 165, 233, 0.11); border-color: rgba(14, 165, 233, 0.11); }
+.af-5  { left: 45%; --sz: 44px; --dur: 22s; --delay: -12s; --drift: 18px;  --r0: -14deg; --r1: 10deg;  color: rgba(56, 189, 248, 0.28); border-color: rgba(14, 165, 233, 0.25); }
 
-.af-6  { left: 56%; --sz: 48px; --dur: 21s; --delay: -18s; --drift: -20px; --r0: 6deg;   --r1: -18deg; color: rgba(239, 68, 68, 0.11); border-color: rgba(239, 68, 68, 0.11); }
+.af-6  { left: 56%; --sz: 48px; --dur: 21s; --delay: -18s; --drift: -20px; --r0: 6deg;   --r1: -18deg; color: rgba(248, 113, 113, 0.28); border-color: rgba(239, 68, 68, 0.25); }
 
-.af-7  { left: 67%; --sz: 36px; --dur: 18s; --delay: -4s;  --drift: 14px;  --r0: -10deg; --r1: 12deg;  color: rgba(16, 185, 129, 0.11); border-color: rgba(16, 185, 129, 0.11); }
+.af-7  { left: 67%; --sz: 36px; --dur: 18s; --delay: -4s;  --drift: 14px;  --r0: -10deg; --r1: 12deg;  color: rgba(52, 211, 153, 0.27); border-color: rgba(16, 185, 129, 0.24); }
 
 .af-8  { left: 77%; --sz: 46px; --dur: 25s; --delay: -11s; --drift: -16px; --r0: 12deg;  --r1: -12deg; }
 
-.af-9  { left: 86%; --sz: 38px; --dur: 19s; --delay: -7s;  --drift: -12px; --r0: -6deg;  --r1: 14deg;  color: rgba(14, 165, 233, 0.11); border-color: rgba(14, 165, 233, 0.11); }
+.af-9  { left: 86%; --sz: 38px; --dur: 19s; --delay: -7s;  --drift: -12px; --r0: -6deg;  --r1: 14deg;  color: rgba(56, 189, 248, 0.28); border-color: rgba(14, 165, 233, 0.25); }
 
-.af-10 { left: 92%; --sz: 42px; --dur: 23s; --delay: -16s; --drift: -18px; --r0: 8deg;   --r1: -16deg; color: rgba(239, 68, 68, 0.10); border-color: rgba(239, 68, 68, 0.10); }
+.af-10 { left: 92%; --sz: 42px; --dur: 23s; --delay: -16s; --drift: -18px; --r0: 8deg;   --r1: -16deg; color: rgba(248, 113, 113, 0.26); border-color: rgba(239, 68, 68, 0.24); }
 
 .af-11 { left: 19%; --sz: 32px; --dur: 16s; --delay: -13s; --drift: 12px;  --r0: -15deg; --r1: 12deg; }
 
-.af-12 { left: 62%; --sz: 34px; --dur: 17s; --delay: -1s;  --drift: -14px; --r0: 14deg;  --r1: -8deg;  color: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.10); }
+.af-12 { left: 62%; --sz: 34px; --dur: 17s; --delay: -1s;  --drift: -14px; --r0: 14deg;  --r1: -8deg;  color: rgba(52, 211, 153, 0.26); border-color: rgba(16, 185, 129, 0.24); }
 
 .af-13 { left: 38%; --sz: 30px; --dur: 15s; --delay: -6s;  --drift: 20px;  --r0: 0deg;   --r1: 90deg; }
 
-.af-14 { left: 81%; --sz: 30px; --dur: 14s; --delay: -10s; --drift: -16px; --r0: -12deg; --r1: 18deg;  color: rgba(245, 158, 11, 0.18); }
+.af-14 { left: 81%; --sz: 30px; --dur: 14s; --delay: -10s; --drift: -16px; --r0: -12deg; --r1: 18deg;  color: rgba(251, 191, 36, 0.36); }
+
+.af-15 { left: 8%;  --sz: 40px; --dur: 21s; --delay: -14s; --drift: 18px;  --r0: -11deg; --r1: 15deg;  color: rgba(56, 189, 248, 0.28); border-color: rgba(14, 165, 233, 0.25); }
+
+.af-16 { left: 28%; --sz: 36px; --dur: 18s; --delay: -3s;  --drift: -16px; --r0: 9deg;   --r1: -12deg; color: rgba(248, 113, 113, 0.27); border-color: rgba(239, 68, 68, 0.24); }
+
+.af-17 { left: 49%; --sz: 44px; --dur: 23s; --delay: -19s; --drift: 14px;  --r0: -7deg;  --r1: 13deg; }
+
+.af-18 { left: 72%; --sz: 38px; --dur: 16s; --delay: -8s;  --drift: -20px; --r0: 12deg;  --r1: -15deg; color: rgba(52, 211, 153, 0.27); border-color: rgba(16, 185, 129, 0.24); }
+
+.af-19 { left: 89%; --sz: 46px; --dur: 22s; --delay: -17s; --drift: -14px; --r0: -9deg;  --r1: 16deg;  color: rgba(251, 191, 36, 0.28); border-color: rgba(245, 158, 11, 0.25); }
+
+.af-20 { left: 15%; --sz: 34px; --dur: 19s; --delay: -6s;  --drift: 15px;  --r0: 11deg;  --r1: -11deg; color: rgba(52, 211, 153, 0.26); border-color: rgba(16, 185, 129, 0.23); }
+
+.af-21 { left: 53%; --sz: 32px; --dur: 15s; --delay: -12s; --drift: -12px; --r0: 0deg;   --r1: 72deg;  color: rgba(251, 191, 36, 0.36); }
 
 
 /* Upgraded Borderless STOPIX Splash / Loading Overlay */

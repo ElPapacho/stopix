@@ -1885,7 +1885,7 @@
 
     let step = 0;
     let lastRand = '';
-    const delays = [60, 65, 70, 80, 95, 115, 145, 185, 240, 320, 420, 540];
+    const delays = [50, 55, 65, 75, 90, 110, 130, 160, 195, 235, 280];
     const schedule = (fn, ms) => {
       const id = setTimeout(() => {
         if (myToken !== letterRevealToken) return;
@@ -1909,9 +1909,8 @@
         }
         lastRand = nextChar;
         charEl.textContent = nextChar;
-        // Stop motion blur on the last 4 slow suspenseful ticks so each letter is readable
-        if (step >= delays.length - 4) {
-          charEl.classList.remove('spinning');
+        // Keep spinning motion until final lock so decoy letters are never mistaken for the chosen letter
+        if (step >= delays.length - 3) {
           playSound('tick');
         } else if (step % 2 === 0) {
           playSound('tick');
@@ -1935,10 +1934,8 @@
             overlay.classList.add('hidden');
             overlay.classList.remove('exiting');
             frame.classList.remove('locked', 'fly-up');
-            const firstInput = $('answers-form')?.querySelector('input');
-            if (firstInput) firstInput.focus();
           }, 380);
-        }, 950);
+        }, 1050);
       }
     };
     tick();

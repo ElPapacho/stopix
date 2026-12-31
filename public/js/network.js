@@ -14,7 +14,7 @@ import {
   showToast,
   spawnFloatingEmote
 } from './ui.js';
-import { tCat } from './i18nClient.js';
+import { t, tCat } from './i18nClient.js';
 import { recordLocalMatchFinished } from './profile.js';
 
 let reconnectTimer = null;
@@ -452,6 +452,43 @@ function handleWSMessage(msg) {
     case 'player_reported':
       if (state.room.phase === 'voting') netCallbacks.renderVoting(false);
       showToast(`🚩 Reporte registrado (${msg.count}/${msg.threshold})`);
+      break;
+
+    case 'you_were_reported': {
+      playSound('stop');
+      const reporterName = msg.reporterName || 'Alguien';
+      if (msg.warnOnly || !msg.threshold || msg.threshold >= 99) {
+        const tpl = t(
+          'you_were_reported_warn',
+          '⚠️ {name} te reportó por conducta inapropiada. Respeta las reglas de la sala.'
+        );
+        showToast(tpl.replace('{name}', reporterName));
+      } else {
+        const tpl = t(
+          'you_were_reported_toast',
+          '⚠️ {name} te reportó por conducta inapropiada ({count}/{threshold}). Respeta las reglas para evitar ser expulsado.'
+        );
+        showToast(
+          tpl
+            .replace('{name}', reporterName)
+            .replace('{count}', String(msg.count || 1))
+            .replace('{threshold}', String(msg.threshold))
+        );
+      }
+      break;
+    }
+
+    case 'report_rate_limited':
+      if (msg.reason === 'cooldown') {
+        const tpl = t('report_cooldown_toast', '⏳ Espera {sec}s antes de enviar otro reporte.');
+        showToast(tpl.replace('{sec}', String(msg.waitSec || 30)));
+      } else {
+        showToast(t('report_limit_toast', '⛔ Alcanzaste el límite de 2 reportes en esta partida.'));
+      }
+      break;
+
+    case 'report_host_protected':
+      showToast(t('report_host_protected', '🛡️ Aviso enviado al anfitrión (no puede ser expulsado en sala privada).'));
       break;
 
     case 'chat_report_ack':

@@ -8,6 +8,7 @@ const {
   broadcastRoom,
   pickLetter
 } = require('./helpers');
+const { recordInvalidVoteAnswer } = require('./moderation');
 
 let resetOfficialRoomHook = null;
 let drawEngineHooks = {
@@ -248,6 +249,9 @@ function resolveCurrentVotingCategory(room) {
         else invalidVotes++;
       }
       room.votes[key] = validVotes >= invalidVotes;
+      if (!room.votes[key] && !p.isBot) {
+        recordInvalidVoteAnswer(room, p.id);
+      }
     }
   }
 

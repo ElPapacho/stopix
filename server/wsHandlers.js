@@ -31,7 +31,15 @@ const {
   handleDrawGuess,
   finishDrawTurn
 } = require('./drawEngine');
-const { sanitizeUGCText, sanitizeNickname } = require('./moderation');
+const {
+  sanitizeUGCText,
+  sanitizeNickname,
+  trackChatBehavior,
+  checkSabotageStop,
+  getSmartReportThreshold,
+  checkReporterRateLimit,
+  recordReporterUsed
+} = require('./moderation');
 
 function attachWebSocketHandlers(wss) {
   wss.on('connection', (ws) => {
@@ -328,6 +336,7 @@ function attachWebSocketHandlers(wss) {
       }
 
       if (type === 'chat_message') {
+        trackChatBehavior(room, currentPlayerId, msg.text);
         const text = sanitizeUGCText(msg.text, 140);
         if (!text) return;
         const sender = room.players.find((p) => p.id === currentPlayerId);
@@ -443,6 +452,7 @@ function attachWebSocketHandlers(wss) {
           return;
         }
 
+        checkSabotageStop(room, currentPlayerId, room.roundAnswers[currentPlayerId]);
         room.stoppingRound = true;
         if (room.timerInterval) {
           clearInterval(room.timerInterval);
@@ -499,13 +509,21 @@ function attachWebSocketHandlers(wss) {
       }
 
       if (type === 'report_player') {
-        const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
-        if (connectedHumans < 4) {
+        const reporter = room.players.find((p) => p.id === currentPlayerId);
+        if (!reporter) return;
+
+        const rateCheck = checkReporterRateLimit(room, currentPlayerId);
+        if (!rateCheck.ok) {
           if (ws && ws.readyState === 1) {
-            ws.send(JSON.stringify({ type: 'chat_report_ack', targetId: msg.targetId || '' }));
+            ws.send(JSON.stringify({
+              type: 'report_rate_limited',
+              reason: rateCheck.reason,
+              waitSec: rateCheck.waitSec || 0
+            }));
           }
           return;
         }
+
         const rawTargets = Array.isArray(msg.targetIds) && msg.targetIds.length
           ? msg.targetIds
           : msg.targetId
@@ -515,15 +533,45 @@ function attachWebSocketHandlers(wss) {
         if (!validTargets.length) return;
 
         room.reports = room.reports || {};
-        const threshold = getReportThreshold(room);
+        let usedQuota = false;
 
         for (const tid of validTargets) {
           const target = room.players.find((p) => p.id === tid);
           if (!target) continue;
-          if (!room.reports[target.id]) room.reports[target.id] = new Set();
-          room.reports[target.id].add(currentPlayerId);
 
-          if (room.reports[target.id].size >= threshold) {
+          // Private room host protection: warn host directly, never kick by prank
+          if (!room.isPublic && target.id === room.hostId) {
+            if (!usedQuota) {
+              recordReporterUsed(room, currentPlayerId);
+              usedQuota = true;
+            }
+            if (!target.isBot && target.ws && target.ws.readyState === 1) {
+              target.ws.send(JSON.stringify({
+                type: 'you_were_reported',
+                reporterName: reporter.name,
+                count: 1,
+                threshold: 99,
+                warnOnly: true
+              }));
+            }
+            if (ws && ws.readyState === 1) {
+              ws.send(JSON.stringify({ type: 'report_host_protected' }));
+            }
+            continue;
+          }
+
+          if (!room.reports[target.id]) room.reports[target.id] = new Set();
+          if (room.reports[target.id].has(currentPlayerId)) continue;
+          room.reports[target.id].add(currentPlayerId);
+          if (!usedQuota) {
+            recordReporterUsed(room, currentPlayerId);
+            usedQuota = true;
+          }
+
+          const threshold = getSmartReportThreshold(room, target);
+          const count = room.reports[target.id].size;
+
+          if (count >= threshold) {
             const kickedName = target.name;
             if (!target.isBot && target.ws && target.ws.readyState === 1) {
               target.ws.send(
@@ -546,11 +594,27 @@ function attachWebSocketHandlers(wss) {
               checkAllHumansValidated(room);
             }
           } else {
-            broadcastRoom(room, 'player_reported', {
-              targetId: target.id,
-              count: room.reports[target.id].size,
-              threshold
-            });
+            // Directly warn the reported human player with the reporter's name so they can correct behavior
+            if (!target.isBot && target.ws && target.ws.readyState === 1) {
+              target.ws.send(JSON.stringify({
+                type: 'you_were_reported',
+                reporterName: reporter.name,
+                count,
+                threshold,
+                warnOnly: threshold >= 99
+              }));
+            }
+            if (threshold >= 99) {
+              if (ws && ws.readyState === 1) {
+                ws.send(JSON.stringify({ type: 'chat_report_ack', targetId: target.id }));
+              }
+            } else {
+              broadcastRoom(room, 'player_reported', {
+                targetId: target.id,
+                count,
+                threshold
+              });
+            }
           }
         }
         return;

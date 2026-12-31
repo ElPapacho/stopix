@@ -1081,10 +1081,14 @@
           showToast(`✅ Reconectado a la sala ${state.room.code}`);
         }
         if (state.room.phase === 'lobby') {
+          state.lastRenderedRound = 0;
+          state.lastRenderedLetter = '';
           renderLobby();
           showView('lobby');
         } else if (state.room.phase === 'playing') {
-          renderPlayScreen();
+          state.lastRenderedRound = state.room.currentRound;
+          state.lastRenderedLetter = state.room.currentLetter;
+          renderPlayScreen(false);
           showView('play');
         } else if (state.room.phase === 'voting') {
           renderVoting(false);
@@ -1124,13 +1128,17 @@
         hidePhaseBanner();
         state.answers = {};
         state.lastRenderedRound = state.room.currentRound;
-        renderPlayScreen();
+        state.lastRenderedLetter = state.room.currentLetter;
+        renderPlayScreen(true);
         showView('play');
         runLetterReveal(state.room.currentLetter, state.room.currentRound);
         break;
 
       case 'timer_tick':
         syncViewWithRoomPhase();
+        if (state.room?.currentLetter && $('play-letter')) {
+          $('play-letter').textContent = state.room.currentLetter;
+        }
         updateTimerDisplay(state.room.timeLeft, state.room.rules.roundTime);
         break;
 
@@ -1265,15 +1273,16 @@
     const phase = room.phase;
     if (phase === 'playing') {
       const notOnPlay = !views.play?.classList.contains('active');
-      const roundChanged = state.lastRenderedRound !== room.currentRound;
+      const roundChanged = state.lastRenderedRound !== room.currentRound || state.lastRenderedLetter !== room.currentLetter;
       if (notOnPlay || roundChanged) {
         hidePhaseBanner();
         closeModal('modal-play-drawer');
         if (roundChanged) {
           state.answers = {};
           state.lastRenderedRound = room.currentRound;
+          state.lastRenderedLetter = room.currentLetter;
         }
-        renderPlayScreen();
+        renderPlayScreen(false);
         showView('play');
       }
     } else if (phase === 'voting' && !views.voting?.classList.contains('active')) {
@@ -1762,7 +1771,7 @@
   }
 
   // Play Screen (Stopots 2-Column Compact Grid!)
-  function renderPlayScreen() {
+  function renderPlayScreen(withRoulette = false) {
     const room = state.room;
     const badge = $('letter-octagon-badge');
     if (badge) {
@@ -1775,6 +1784,7 @@
     updateTimerDisplay(room.timeLeft, room.rules.roundTime);
 
     const form = $('answers-form');
+    form.onsubmit = (e) => e.preventDefault();
     form.innerHTML = '';
 
     room.rules.categories.forEach((cat, idx) => {
@@ -1783,9 +1793,18 @@
       const inputId = `ans-input-${idx}`;
       card.innerHTML = `
         <label for="${inputId}">${escapeHtml(tCat(cat))}</label>
-        <input type="text" id="${inputId}" placeholder="${room.currentLetter}…" value="${escapeHtml(state.answers[cat] || '')}" />
+        <input type="text" id="${inputId}" enterkeyhint="next" placeholder="${room.currentLetter}…" value="${escapeHtml(state.answers[cat] || '')}" />
       `;
       const input = card.querySelector('input');
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const allInputs = Array.from(form.querySelectorAll('input'));
+          const next = allInputs[idx + 1];
+          if (next) next.focus();
+          else input.blur();
+        }
+      });
       input.addEventListener('input', () => {
         state.answers[cat] = input.value;
         const val = input.value.trim();
@@ -1799,8 +1818,10 @@
       form.appendChild(card);
     });
 
-    const firstInput = form.querySelector('input');
-    if (firstInput) firstInput.focus();
+    if (!withRoulette) {
+      const firstInput = form.querySelector('input');
+      if (firstInput) firstInput.focus();
+    }
     updateStopButtonState();
   }
 

@@ -1215,21 +1215,15 @@ table.score-table th {
   background: rgba(6, 9, 15, 0.78);
   backdrop-filter: blur(4px);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 12px;
-}
-
-@media (min-width: 600px) {
-  .modal-backdrop {
-    align-items: center;
-  }
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)) 14px;
 }
 
 .modal-sheet {
   width: 100%;
   max-width: 560px;
-  max-height: 88dvh;
+  max-height: 85dvh;
   overflow-y: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
@@ -4285,6 +4279,22 @@ html[data-theme="light"] .btn-room-full {
   color: #475569;
   border-color: #CBD5E1;
 }
+
+html[data-theme="light"] .offline-note {
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #0F172A;
+}
+
+.hex-btn.is-spinning {
+  animation: spinRefreshBtn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes spinRefreshBtn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 
 
 

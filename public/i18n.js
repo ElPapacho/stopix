@@ -2227,8 +2227,151 @@
     }
   };
 
+  const EXTRA_UI_2 = {
+    es: {
+      btn_share_results: 'COMPARTIR RESULTADOS', unlock_title: '🎉 ¡NUEVO COLOR DESBLOQUEADO!',
+      btn_equip_now: 'EQUIPAR AHORA', btn_share_achievement: 'COMPARTIR LOGRO',
+      open_private_rooms: 'Salas privadas abiertas', empty_private_rooms: 'No hay salas privadas activas ahora. ¡Crea una arriba!',
+      loading_rooms: '⏳ Cargando salas…', status_waiting: '🟢 En espera', status_in_game: '🎮 En juego',
+      status_full: 'Llena', refreshed_badge: '● Actualizado', matches_unit: 'partidas'
+    },
+    en: {
+      btn_share_results: 'SHARE RESULTS', unlock_title: '🎉 NEW COLOR UNLOCKED!',
+      btn_equip_now: 'EQUIP NOW', btn_share_achievement: 'SHARE ACHIEVEMENT',
+      open_private_rooms: 'Open private rooms', empty_private_rooms: 'No active private rooms right now. Create one above!',
+      loading_rooms: '⏳ Loading rooms…', status_waiting: '🟢 Waiting', status_in_game: '🎮 In game',
+      status_full: 'Full', refreshed_badge: '● Updated', matches_unit: 'matches'
+    },
+    pt: {
+      btn_share_results: 'COMPARTILHAR RESULTADOS', unlock_title: '🎉 NOVA COR DESBLOQUEADA!',
+      btn_equip_now: 'EQUIPAR AGORA', btn_share_achievement: 'COMPARTILHAR CONQUISTA',
+      open_private_rooms: 'Salas privadas abertas', empty_private_rooms: 'Nenhuma sala privada ativa agora. Crie uma acima!',
+      loading_rooms: '⏳ Carregando salas…', status_waiting: '🟢 Aguardando', status_in_game: '🎮 Em jogo',
+      status_full: 'Cheia', refreshed_badge: '● Atualizado', matches_unit: 'partidas'
+    },
+    fr: {
+      btn_share_results: 'PARTAGER LES RÉSULTATS', unlock_title: '🎉 NOUVELLE COULEUR DÉBLOQUÉE !',
+      btn_equip_now: 'ÉQUIPER', btn_share_achievement: 'PARTAGER',
+      open_private_rooms: 'Salles privées ouvertes', empty_private_rooms: 'Aucune salle privée active. Créez-en une ci-dessus !',
+      loading_rooms: '⏳ Chargement…', status_waiting: '🟢 En attente', status_in_game: '🎮 En cours',
+      status_full: 'Pleine', refreshed_badge: '● Mis à jour', matches_unit: 'parties'
+    },
+    de: {
+      btn_share_results: 'ERGEBNISSE TEILEN', unlock_title: '🎉 NEUE FARBE FREIGESCHALTET!',
+      btn_equip_now: 'JETZT AUSWÄHLEN', btn_share_achievement: 'ERFOLG TEILEN',
+      open_private_rooms: 'Offene private Räume', empty_private_rooms: 'Keine aktiven privaten Räume. Erstelle oben einen!',
+      loading_rooms: '⏳ Räume laden…', status_waiting: '🟢 Wartet', status_in_game: '🎮 Im Spiel',
+      status_full: 'Voll', refreshed_badge: '● Aktualisiert', matches_unit: 'Spiele'
+    },
+    it: {
+      btn_share_results: 'CONDIVIDI RISULTATI', unlock_title: '🎉 NUOVO COLORE SBLOCCATO!',
+      btn_equip_now: 'EQUIPAGGIA ORA', btn_share_achievement: 'CONDIVIDI',
+      open_private_rooms: 'Stanze private aperte', empty_private_rooms: 'Nessuna stanza privata attiva ora. Creane una sopra!',
+      loading_rooms: '⏳ Caricamento…', status_waiting: '🟢 In attesa', status_in_game: '🎮 In gioco',
+      status_full: 'Piena', refreshed_badge: '● Aggiornato', matches_unit: 'partite'
+    },
+    ru: {
+      btn_share_results: 'ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ', unlock_title: '🎉 НОВЫЙ ЦВЕТ ОТКРЫТ!',
+      btn_equip_now: 'НАДЕТЬ СЕЙЧАС', btn_share_achievement: 'ПОДЕЛИТЬСЯ',
+      open_private_rooms: 'Открытые приватные комнаты', empty_private_rooms: 'Нет активных приватных комнат. Создайте выше!',
+      loading_rooms: '⏳ Загрузка комнат…', status_waiting: '🟢 Ожидание', status_in_game: '🎮 В игре',
+      status_full: 'Заполнена', refreshed_badge: '● Обновлено', matches_unit: 'игр'
+    },
+    zh: {
+      btn_share_results: '分享成绩', unlock_title: '🎉 解锁新配色！',
+      btn_equip_now: '立即装备', btn_share_achievement: '分享成就',
+      open_private_rooms: '私密房间列表', empty_private_rooms: '暂无活跃私密房间，快来创建一个！',
+      loading_rooms: '⏳ 正在加载房间…', status_waiting: '🟢 等待中', status_in_game: '🎮 游戏中',
+      status_full: '已满', refreshed_badge: '● 已刷新', matches_unit: '场'
+    },
+    ja: {
+      btn_share_results: '結果をシェア', unlock_title: '🎉 新カラー解放！',
+      btn_equip_now: '今すぐ装備', btn_share_achievement: '実績をシェア',
+      open_private_rooms: '非公開ルーム一覧', empty_private_rooms: '現在非公開ルームはありません。上で作成しよう！',
+      loading_rooms: '⏳ ルーム読込中…', status_waiting: '🟢 待機中', status_in_game: '🎮 プレイ中',
+      status_full: '満員', refreshed_badge: '● 更新済', matches_unit: '戦'
+    },
+    ko: {
+      btn_share_results: '결과 공유', unlock_title: '🎉 새 색상 잠금 해제!',
+      btn_equip_now: '지금 장착', btn_share_achievement: '업적 공유',
+      open_private_rooms: '열린 비공개 방', empty_private_rooms: '현재 활성 비공개 방이 없습니다. 위에서 만들어 보세요!',
+      loading_rooms: '⏳ 방 불러오는 중…', status_waiting: '🟢 대기 중', status_in_game: '🎮 게임 중',
+      status_full: '만원', refreshed_badge: '● 업데이트됨', matches_unit: '판'
+    },
+    ar: {
+      btn_share_results: 'مشاركة النتائج', unlock_title: '🎉 تم فتح لون جديد!',
+      btn_equip_now: 'تجهيز الآن', btn_share_achievement: 'مشاركة الإنجاز',
+      open_private_rooms: 'الغرف الخاصة المفتوحة', empty_private_rooms: 'لا توجد غرف خاصة نشطة الآن. أنشئ واحدة أعلاه!',
+      loading_rooms: '⏳ جاري التحميل…', status_waiting: '🟢 بانتظار اللاعبين', status_in_game: '🎮 قيد اللعب',
+      status_full: 'ممتلئة', refreshed_badge: '● تم التحديث', matches_unit: 'مباريات'
+    },
+    hi: {
+      btn_share_results: 'परिणाम साझा करें', unlock_title: '🎉 नया रंग अनलॉक!',
+      btn_equip_now: 'अभी चुनें', btn_share_achievement: 'उपलब्धि साझा करें',
+      open_private_rooms: 'खुले प्राइवेट रूम', empty_private_rooms: 'अभी कोई प्राइवेट रूम नहीं है। ऊपर बनाएं!',
+      loading_rooms: '⏳ रूम लोड हो रहे हैं…', status_waiting: '🟢 प्रतीक्षा', status_in_game: '🎮 खेल जारी',
+      status_full: 'भरा है', refreshed_badge: '● अपडेटेड', matches_unit: 'मैच'
+    },
+    tr: {
+      btn_share_results: 'SONUÇLARI PAYLAŞ', unlock_title: '🎉 YENİ RENK AÇILDI!',
+      btn_equip_now: 'HEMEN KULLAN', btn_share_achievement: 'BAŞARIYI PAYLAŞ',
+      open_private_rooms: 'Açık özel odalar', empty_private_rooms: 'Şu an aktif özel oda yok. Yukarıdan oluştur!',
+      loading_rooms: '⏳ Odalar yükleniyor…', status_waiting: '🟢 Bekliyor', status_in_game: '🎮 Oyunda',
+      status_full: 'Dolu', refreshed_badge: '● Güncellendi', matches_unit: 'maç'
+    },
+    nl: {
+      btn_share_results: 'DEEL RESULTATEN', unlock_title: '🎉 NIEUWE KLEUR ONTGRENDELD!',
+      btn_equip_now: 'NU GEBRUIKEN', btn_share_achievement: 'DEEL PRESTATIE',
+      open_private_rooms: 'Open privékamers', empty_private_rooms: 'Geen actieve privékamers. Maak er boven een aan!',
+      loading_rooms: '⏳ Kamers laden…', status_waiting: '🟢 Wachten', status_in_game: '🎮 Bezig',
+      status_full: 'Vol', refreshed_badge: '● Bijgewerkt', matches_unit: 'potjes'
+    },
+    pl: {
+      btn_share_results: 'UDOSTĘPNIJ WYNIKI', unlock_title: '🎉 ODBLOKOWANO NOWY KOLOR!',
+      btn_equip_now: 'ZAŁÓŻ TERAZ', btn_share_achievement: 'UDOSTĘPNIJ',
+      open_private_rooms: 'Otwarte pokoje prywatne', empty_private_rooms: 'Brak aktywnych pokoi prywatnych. Utwórz powyżej!',
+      loading_rooms: '⏳ Ładowanie pokoi…', status_waiting: '🟢 Oczekuje', status_in_game: '🎮 W grze',
+      status_full: 'Pełny', refreshed_badge: '● Odświeżono', matches_unit: 'gier'
+    },
+    id: {
+      btn_share_results: 'BAGIKAN HASIL', unlock_title: '🎉 WARNA BARU TERBUKA!',
+      btn_equip_now: 'PAKAI SEKARANG', btn_share_achievement: 'BAGIKAN',
+      open_private_rooms: 'Ruang privat terbuka', empty_private_rooms: 'Belum ada ruang privat aktif. Buat di atas!',
+      loading_rooms: '⏳ Memuat ruang…', status_waiting: '🟢 Menunggu', status_in_game: '🎮 Bermain',
+      status_full: 'Penuh', refreshed_badge: '● Diperbarui', matches_unit: 'main'
+    },
+    vi: {
+      btn_share_results: 'CHIA SẺ KẾT QUẢ', unlock_title: '🎉 MỞ KHÓA MÀU MỚI!',
+      btn_equip_now: 'TRANG BỊ NGAY', btn_share_achievement: 'CHIA SẺ THÀNH TÍCH',
+      open_private_rooms: 'Phòng riêng tư đang mở', empty_private_rooms: 'Chưa có phòng riêng tư nào. Tạo ngay ở trên!',
+      loading_rooms: '⏳ Đang tải phòng…', status_waiting: '🟢 Đang chờ', status_in_game: '🎮 Đang chơi',
+      status_full: 'Đầy', refreshed_badge: '● Đã cập nhật', matches_unit: 'trận'
+    },
+    th: {
+      btn_share_results: 'แชร์ผลคะแนน', unlock_title: '🎉 ปลดล็อกสีใหม่แล้ว!',
+      btn_equip_now: 'ใช้งานเลย', btn_share_achievement: 'แชร์ความสำเร็จ',
+      open_private_rooms: 'ห้องส่วนตัวที่เปิดอยู่', empty_private_rooms: 'ยังไม่มีห้องส่วนตัวที่เปิดอยู่ สร้างด้านบนเลย!',
+      loading_rooms: '⏳ กำลังโหลดห้อง…', status_waiting: '🟢 รอผู้เล่น', status_in_game: '🎮 กำลังเล่น',
+      status_full: 'เต็ม', refreshed_badge: '● อัปเดตแล้ว', matches_unit: 'เกม'
+    },
+    sv: {
+      btn_share_results: 'DELA RESULTAT', unlock_title: '🎉 NY FÄRG UPPLÅST!',
+      btn_equip_now: 'ANVÄND NU', btn_share_achievement: 'DELA',
+      open_private_rooms: 'Öppna privata rum', empty_private_rooms: 'Inga aktiva privata rum just nu. Skapa ett ovan!',
+      loading_rooms: '⏳ Laddar rum…', status_waiting: '🟢 Väntar', status_in_game: '🎮 Pågår',
+      status_full: 'Fullt', refreshed_badge: '● Uppdaterad', matches_unit: 'matcher'
+    },
+    uk: {
+      btn_share_results: 'ПОДІЛИТИСЯ РЕЗУЛЬТАТОМ', unlock_title: '🎉 ВІДКРИТО НОВИЙ КОЛІР!',
+      btn_equip_now: 'ОБРАТИ ЗАРАЗ', btn_share_achievement: 'ПОДІЛИТИСЯ',
+      open_private_rooms: 'Відкриті приватні кімнати', empty_private_rooms: 'Немає активних приватних кімнат. Створіть вище!',
+      loading_rooms: '⏳ Завантаження кімнат…', status_waiting: '🟢 Очікування', status_in_game: '🎮 У грі',
+      status_full: 'Заповнена', refreshed_badge: '● Оновлено', matches_unit: 'ігор'
+    }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code]);
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {});
   });
 
   window.STOPIX_I18N = { LANGUAGES, UI, CATS, AVATAR_NAMES, PACK_NAMES, VARIANT_NAMES };

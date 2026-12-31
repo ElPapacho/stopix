@@ -583,6 +583,8 @@
     });
 
     renderAvatarPicker();
+    if (typeof renderRoomsList === 'function') renderRoomsList();
+    if (typeof updateHomeRankUI === 'function') updateHomeRankUI();
 
     // Re-render dynamic views so translated categories and rules reflect immediately
     if (state.room) {
@@ -1333,20 +1335,16 @@
 
     const isPub = selectedRoomsFilter === 'public';
     if (titleEl) {
-      if (isPub) {
-        titleEl.textContent = t('open_rooms_title', 'Salas públicas abiertas');
-      } else {
-        titleEl.textContent = currentLang === 'en' ? 'Open private rooms' : 'Salas privadas abiertas';
-      }
+      titleEl.textContent = isPub
+        ? t('open_rooms_title', 'Salas públicas abiertas')
+        : t('open_private_rooms', 'Salas privadas abiertas');
     }
 
     const rooms = isPub ? cachedPublicRooms : cachedPrivateRooms;
     if (!rooms.length) {
       const emptyMsg = isPub
         ? t('empty_rooms', 'No hay salas públicas abiertas. ¡Crea la primera arriba!')
-        : (currentLang === 'en'
-          ? 'No open private rooms right now. Create one above!'
-          : 'No hay salas privadas activas ahora. ¡Crea una arriba!');
+        : t('empty_private_rooms', 'No hay salas privadas activas ahora. ¡Crea una arriba!');
       listEl.innerHTML = `<div class="empty-rooms-msg">${escapeHtml(emptyMsg)}</div>`;
       return;
     }
@@ -1365,7 +1363,7 @@
         if (typeof r.lobbyCountdown === 'number' && r.lobbyCountdown > 0) {
           statusHtml = `<span class="room-status-badge countdown">⏳ ${r.lobbyCountdown}s</span>`;
         } else {
-          statusHtml = `<span class="room-status-badge waiting">🟢 En espera</span>`;
+          statusHtml = `<span class="room-status-badge waiting">${escapeHtml(t('status_waiting', '🟢 En espera'))}</span>`;
         }
       } else {
         statusHtml = `<span class="room-status-badge playing">🎮 R${r.currentRound}/${r.totalRounds}</span>`;
@@ -1375,7 +1373,7 @@
         ? `<span class="room-status-badge pin">🔑 PIN</span>`
         : '';
 
-      const valLabel = r.validationMode === 'auto' ? '🤖 Automática' : '🗳️ Votación';
+      const valLabel = r.validationMode === 'auto' ? t('val_auto', '🤖 Automática') : t('val_vote', '🗳️ Votación');
       const timeShort = r.roundTime > 0 ? `${r.roundTime}s` : '∞';
       const allCats = (r.categories && r.categories.length ? r.categories : r.categoriesPreview || []).map((c) => tCat(c));
 
@@ -1385,9 +1383,9 @@
           ? 'btn-room-full'
           : (r.hasPin ? 'btn-amber' : 'btn-emerald');
       const btnLabel = isPlaying
-        ? '🎮 En juego'
+        ? t('status_in_game', '🎮 En juego')
         : isFull
-          ? 'Llena'
+          ? t('status_full', 'Llena')
           : (r.hasPin ? `🔑 ${t('btn_enter', 'Entrar')}` : t('btn_enter', 'Entrar →'));
 
       card.innerHTML = `
@@ -2778,7 +2776,23 @@
 
     $('btn-rooms-back')?.addEventListener('click', () => showView('home'));
     $('btn-private-back')?.addEventListener('click', () => showView('home'));
-    $('btn-refresh-rooms')?.addEventListener('click', fetchPublicRooms);
+    $('btn-refresh-rooms')?.addEventListener('click', async () => {
+      const btn = $('btn-refresh-rooms');
+      const badge = $('live-rooms-badge');
+      playSound('tick');
+      if (btn) {
+        btn.classList.remove('is-spinning');
+        void btn.offsetWidth;
+        btn.classList.add('is-spinning');
+      }
+      await fetchPublicRooms();
+      if (badge) {
+        badge.textContent = t('refreshed_badge', '● Actualizado');
+        setTimeout(() => {
+          badge.textContent = t('live_badge', '● En vivo');
+        }, 1600);
+      }
+    });
 
     let createAsPublic = true;
     const updateCreateVisUI = () => {

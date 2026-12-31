@@ -112,7 +112,7 @@ export function renderDrawGuesses() {
   const box = $('draw-guesses-list');
   const ds = state.room && state.room.draw;
   if (!box || !ds) return;
-  const logs = ds.guessesLog || [];
+  const logs = (ds.guessesLog || []).filter((m) => m.type === 'correct' || !state.mutedPlayerIds.has(m.playerId));
   if (!logs.length) {
     box.innerHTML = `<div class="muted-text-sm">${escapeHtml(t('draw_guess_empty', 'Escribe tus intentos para adivinar el dibujo…'))}</div>`;
     return;
@@ -126,12 +126,37 @@ export function renderDrawGuesses() {
           <span>${escapeHtml(t('draw_guessed_word', '¡Adivinó!'))} +${m.pts} pts</span>
         </div>`;
       }
+      const isOther = m.playerId && m.playerId !== state.playerId;
+      const actions = isOther
+        ? `<span class="chat-msg-actions">
+            <button type="button" class="chat-mod-btn" data-mute-pid="${escapeHtml(m.playerId)}" data-mute-name="${escapeHtml(m.name)}" title="${escapeHtml(t('chat_mute', 'Silenciar'))}">🔇</button>
+            <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" title="${escapeHtml(t('chat_report', 'Reportar'))}">🚩</button>
+          </span>`
+        : '';
       return `<div class="draw-guess-item">
-        <strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong>
-        <span>${escapeHtml(m.text)}</span>
+        <span class="chat-msg-body"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong> <span>${escapeHtml(m.text)}</span></span>${actions}
       </div>`;
     })
     .join('');
+
+  box.querySelectorAll('[data-mute-pid]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pid = btn.dataset.mutePid;
+      if (!pid) return;
+      state.mutedPlayerIds.add(pid);
+      playSound('tick');
+      showToast(`🔇 ${btn.dataset.muteName || ''} ${t('chat_muted_toast', 'silenciado')}`);
+      renderDrawGuesses();
+    });
+  });
+  box.querySelectorAll('[data-report-pid]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pid = btn.dataset.reportPid;
+      if (!pid) return;
+      playSound('tick');
+      sendWS({ type: 'report_player', targetId: pid, source: 'chat' });
+    });
+  });
   box.scrollTop = box.scrollHeight;
 }
 

@@ -12,6 +12,7 @@ const {
   broadcastRoom,
   pickLetter
 } = require('./helpers');
+const { sanitizeUGCText } = require('./moderation');
 
 const DRAW_PICK_SECONDS = 12;
 const DRAW_DEFAULT_SECONDS = 60;
@@ -170,7 +171,7 @@ function selectDrawWord(room, playerId, rawWord) {
     return { ok: false, error: 'Solo el dibujante puede elegir la palabra.' };
   }
 
-  const word = String(rawWord || '').trim().slice(0, 28);
+  const word = sanitizeUGCText(rawWord, 28);
   if (word.length < 2) {
     return { ok: false, error: 'Escribe una palabra de al menos 2 letras.' };
   }
@@ -276,7 +277,7 @@ function handleDrawUndo(room, playerId) {
 function handleDrawGuess(room, playerId, rawText, ws) {
   if (!room || room.phase !== 'drawing' || !room.drawState) return;
   if (playerId === room.drawState.drawerId) return; // Drawer cannot guess own word
-  const text = String(rawText || '').trim().slice(0, 60);
+  const text = sanitizeUGCText(rawText, 60);
   if (!text) return;
 
   const player = room.players.find((p) => p.id === playerId);

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Política de Privacidad · STOPIX</title>
+  <meta name="description" content="Política de Privacidad oficial de STOPIX (DECJ GROUP · TECH GROUP)." />
+  <meta name="theme-color" content="#0B0F17" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png?v=4" />
+  <link rel="stylesheet" href="/css/base.css?v=42" />
+  <link rel="stylesheet" href="/css/light-theme.css?v=42" />
+  <style>
+    .legal-shell { max-width: 780px; margin: 0 auto; padding: 24px 16px 48px; position: relative; z-index: 2; }
+    .legal-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .legal-card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 18px; padding: clamp(18px, 4vw, 30px); box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+    .legal-card h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2rem); color: var(--amber); margin: 0 0 8px; }
+    .legal-meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .legal-card h2 { font-family: var(--font-display); font-size: 1.12rem; color: var(--cyan); margin: 22px 0 8px; }
+    .legal-card p, .legal-card li { color: var(--text-primary); font-size: 0.94rem; line-height: 1.65; }
+    .legal-card ul { padding-left: 20px; margin: 8px 0 12px; }
+    .legal-card li { margin-bottom: 6px; }
+    .legal-nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .legal-pill-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--bg-elevated); color: var(--text-primary); font-weight: 700; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .legal-pill-btn.active { border-color: var(--amber); color: var(--amber); }
+    .legal-footer { text-align: center; margin-top: 24px; font-size: 0.78rem; color: var(--text-secondary); }
+    html[data-theme="light"] .legal-card { background: #FFFFFF; border-color: rgba(15,23,42,0.14); box-shadow: 0 8px 24px rgba(15,23,42,0.08); }
+    html[data-theme="light"] .legal-card h1 { color: #B45309; }
+    html[data-theme="light"] .legal-card h2 { color: #0369A1; }
+    html[data-theme="light"] .legal-pill-btn { background: #FFFFFF; color: #0F172A; border-color: rgba(15,23,42,0.2); }
+  </style>
+</head>
+<body>
+  <div class="legal-shell">
+    <header class="legal-topbar">
+      <a href="/" class="legal-pill-btn">← STOPIX</a>
+      <div class="legal-nav-links">
+        <button type="button" id="btn-lang-es" class="legal-pill-btn active">🇪🇸 Español</button>
+        <button type="button" id="btn-lang-en" class="legal-pill-btn">🇺🇸 English</button>
+        <a href="/terms" class="legal-pill-btn">📜 Términos / Terms</a>
+      </div>
+    </header>
+
+    <article class="legal-card" id="legal-es">
+      <h1>Política de Privacidad de STOPIX</h1>
+      <div class="legal-meta">
+        <span>Versión: 1.0 (stopix-v42)</span>
+        <span>Última actualización: 30 de diciembre de 2026</span>
+        <span>Responsable: DECJ GROUP · TECH GROUP</span>
+      </div>
+
+      <p>En <strong>STOPIX</strong> respetamos tu privacidad. Esta política describe de forma transparente qué datos maneja la aplicación web (PWA) y la aplicación móvil de STOPIX, cómo se utilizan y qué opciones tienes como usuario. Actualizaremos este documento cada vez que incorporemos nuevas funciones.</p>
+
+      <h2>1. Datos que NO recopilamos</h2>
+      <ul>
+        <li>No solicitamos ni almacenamos correo electrónico, contraseñas, número de teléfono, ubicación GPS, contactos, fotos personales ni información bancaria en nuestros servidores.</li>
+        <li>No requerimos creación de cuentas para jugar.</li>
+      </ul>
+
+      <h2>2. Datos almacenados localmente en tu dispositivo</h2>
+      <p>STOPIX guarda únicamente en el almacenamiento local de tu navegador o dispositivo (<code>localStorage</code> / <code>sessionStorage</code>):</p>
+      <ul>
+        <li>Tu apodo temporal, personaje 16-bit, color elegido, idioma, tema visual (oscuro/claro) y nivel de volumen.</li>
+        <li>Tu progreso local (partidas jugadas, victorias, podios y desbloqueo de variantes de color por personaje).</li>
+        <li>Tu identificador temporal de sesión para reconectarte automáticamente si cambias de app durante una partida.</li>
+      </ul>
+      <p>Puedes borrar estos datos en cualquier momento limpiando los datos del sitio o desinstalando la aplicación.</p>
+
+      <h2>3. Datos en tránsito durante partidas en línea</h2>
+      <ul>
+        <li>Para las partidas en tiempo real (modos <strong>Clásico</strong> y <strong>Adivina</strong>), transmitimos mediante conexión cifrada (<code>HTTPS</code> / <code>WSS</code>) tu apodo elegido, respuestas de juego, trazos de dibujo, emotes y mensajes efímeros del chat de sala.</li>
+        <li>Los mensajes del chat y trazos se mantienen únicamente en memoria mientras la sala está activa y se descartan al cerrarse la sala.</li>
+      </ul>
+
+      <h2>4. Estadísticas agregadas anónimas</h2>
+      <p>Registramos contadores agregados y totalmente anónimos (sin asociarlos a identidad personal, IP ni dispositivo) sobre personajes más usados, temas populares y cantidad de partidas, con el único fin de mejorar el balance y la experiencia del juego.</p>
+
+      <h2>5. Moderación de contenido generado por usuarios (UGC)</h2>
+      <p>Para proteger a la comunidad, STOPIX aplica filtrado automático de lenguaje ofensivo en apodos, chat, temas personalizados e intentos de adivinanza, además de permitir silenciar o reportar jugadores dentro de la sala.</p>
+
+      <h2>6. Público objetivo y menores de edad</h2>
+      <p>Debido a que STOPIX incluye interacción en tiempo real y chat entre jugadores en salas públicas, el servicio está dirigido a usuarios mayores de <strong>13 años</strong>. No recopilamos intencionalmente datos personales de menores de 13 años.</p>
+
+      <h2>7. Anuncios y compras futuras (App móvil)</h2>
+      <p>La versión futura en Google Play Store podrá incluir anuncios discretos y la mejora opcional <strong>STOPIX PRO</strong> procesada exclusivamente mediante <strong>Google Play Billing</strong>. Cuando estas funciones se activen, actualizaremos esta política y el formulario de Seguridad de Datos con el detalle de los proveedores correspondientes.</p>
+
+      <h2>8. Contacto y cambios a esta política</h2>
+      <p>Si tienes dudas sobre privacidad o deseas solicitar revisión de contenido, puedes contactarnos a través de los canales oficiales de <strong>DECJ GROUP · TECH GROUP</strong> publicados en la ficha de Google Play Store o en el repositorio oficial de STOPIX.</p>
+    </article>
+
+    <article class="legal-card hidden" id="legal-en">
+      <h1>STOPIX Privacy Policy</h1>
+      <div class="legal-meta">
+        <span>Version: 1.0 (stopix-v42)</span>
+        <span>Last updated: December 30, 2026</span>
+        <span>Developer: DECJ GROUP · TECH GROUP</span>
+      </div>
+
+      <p>At <strong>STOPIX</strong>, we respect your privacy. This policy transparently explains what data the STOPIX web app (PWA) and mobile app handle, how it is used, and your choices. We will update this document whenever new features are introduced.</p>
+
+      <h2>1. Data We Do NOT Collect</h2>
+      <ul>
+        <li>We do not ask for or store email addresses, passwords, phone numbers, GPS location, contacts, personal photos, or payment details on our servers.</li>
+        <li>No account registration is required to play.</li>
+      </ul>
+
+      <h2>2. Data Stored Locally on Your Device</h2>
+      <p>STOPIX stores preferences exclusively in your browser or device local storage (<code>localStorage</code> / <code>sessionStorage</code>):</p>
+      <ul>
+        <li>Your chosen nickname, 16-bit character, color variant, language, light/dark theme, and volume level.</li>
+        <li>Your local progression (matches played, wins, podiums, and per-character color unlocks).</li>
+        <li>A temporary session token to automatically reconnect you if your connection drops mid-match.</li>
+      </ul>
+      <p>You can erase this data at any time by clearing site data or uninstalling the app.</p>
+
+      <h2>3. Data in Transit During Online Matches</h2>
+      <ul>
+        <li>For real-time multiplayer (<strong>Classic</strong> and <strong>Draw &amp; Guess</strong> modes), we transmit over encrypted connections (<code>HTTPS</code> / <code>WSS</code>) your nickname, game answers, live drawing strokes, emotes, and ephemeral room chat messages.</li>
+        <li>Room chat messages and drawing strokes exist only in volatile server memory while the room is active and are discarded when the room closes.</li>
+      </ul>
+
+      <h2>4. Anonymous Aggregate Analytics</h2>
+      <p>We record strictly anonymous aggregate counts (never linked to a personal identity, IP address, or device) of popular characters, categories, and match totals to improve gameplay balance.</p>
+
+      <h2>5. User-Generated Content (UGC) Moderation</h2>
+      <p>To keep rooms safe, STOPIX applies automated profanity filtering to nicknames, chat messages, custom topics, and guesses, and provides in-room Mute and Report tools.</p>
+
+      <h2>6. Age Rating &amp; Children's Privacy</h2>
+      <p>Because STOPIX includes live player interaction and public room chat, the service is intended for users aged <strong>13 and older</strong>. We do not knowingly collect personal information from children under 13.</p>
+
+      <h2>7. Future Ads &amp; In-App Purchases (Mobile App)</h2>
+      <p>The upcoming Google Play Store release may include non-intrusive ads and an optional one-time <strong>STOPIX PRO</strong> upgrade processed solely through <strong>Google Play Billing</strong>. This policy and Google Play Data Safety disclosures will be updated as those features launch.</p>
+
+      <h2>8. Contact &amp; Updates</h2>
+      <p>For privacy inquiries or moderation requests, contact <strong>DECJ GROUP · TECH GROUP</strong> via the support contact listed on the official Google Play Store listing.</p>
+    </article>
+
+    <footer class="legal-footer">
+      Creado por <strong>DECJ GROUP</strong> · Desarrollado por <strong>TECH GROUP</strong>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        const raw = localStorage.getItem('stopix_profile_v1');
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.theme === 'light') document.documentElement.dataset.theme = 'light';
+          if (p.lang && p.lang !== 'es') setLang('en');
+        }
+      } catch {}
+      function setLang(l) {
+        const isEn = l === 'en';
+        document.getElementById('legal-es').classList.toggle('hidden', isEn);
+        document.getElementById('legal-en').classList.toggle('hidden', !isEn);
+        document.getElementById('btn-lang-es').classList.toggle('active', !isEn);
+        document.getElementById('btn-lang-en').classList.toggle('active', isEn);
+      }
+      document.getElementById('btn-lang-es').addEventListener('click', () => setLang('es'));
+      document.getElementById('btn-lang-en').addEventListener('click', () => setLang('en'));
+    })();
+  </script>
+</body>
+</html>

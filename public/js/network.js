@@ -413,6 +413,10 @@ function handleWSMessage(msg) {
       showToast(`🚩 Reporte registrado (${msg.count}/${msg.threshold})`);
       break;
 
+    case 'chat_report_ack':
+      showToast('🚩 Reporte enviado. Puedes silenciar al jugador con 🔇.');
+      break;
+
     case 'player_kicked':
       showToast(`🚫 ${msg.kickedName} fue expulsado de la sala por reportes.`);
       if (state.room.phase === 'voting') netCallbacks.renderVoting(false);

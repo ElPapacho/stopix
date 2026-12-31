@@ -31,6 +31,7 @@ const {
   handleDrawGuess,
   finishDrawTurn
 } = require('./drawEngine');
+const { sanitizeUGCText, sanitizeNickname } = require('./moderation');
 
 function attachWebSocketHandlers(wss) {
   wss.on('connection', (ws) => {
@@ -52,21 +53,23 @@ function attachWebSocketHandlers(wss) {
         while (rooms.has(code)) code = generateRoomCode();
 
         const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
-        const playerName = (msg.name || 'Jugador 1').slice(0, 18);
+        const playerName = sanitizeNickname(msg.name, 'Jugador 1');
         const isPublic = msg.isPublic !== false;
         const gameMode = msg.gameMode === 'draw' ? 'draw' : 'classic';
         const cleanPin = !isPublic && typeof msg.pin === 'string' && /^\d{4}$/.test(msg.pin.trim())
           ? msg.pin.trim()
           : '';
+        const baseRules = defaultRules(gameMode);
+        const rawRoomName = msg.roomName || (gameMode === 'draw' ? `🎨 Sala de ${playerName}` : `Sala de ${playerName}`);
         const room = {
           code,
           hostId: playerId,
           gameMode,
           isPublic,
           pin: cleanPin,
-          roomName: (msg.roomName || (gameMode === 'draw' ? `🎨 Sala de ${playerName}` : `Sala de ${playerName}`)).slice(0, 32),
+          roomName: sanitizeUGCText(rawRoomName, 32) || `Sala de ${playerName}`,
           phase: 'lobby',
-          rules: msg.rules ? { ...defaultRules(), ...msg.rules } : defaultRules(),
+          rules: msg.rules ? { ...baseRules, ...msg.rules } : baseRules,
           currentRound: 0,
           currentLetter: '',
           usedLetters: [],
@@ -200,7 +203,7 @@ function attachWebSocketHandlers(wss) {
         const joinedVariant = msg.avatarVariant || 'base';
         room.players.push({
           id: playerId,
-          name: (msg.name || `Jugador ${room.players.length + 1}`).slice(0, 18),
+          name: sanitizeNickname(msg.name, `Jugador ${room.players.length + 1}`),
           avatarId: joinedAvatar,
           avatarVariant: joinedVariant,
           rank: typeof msg.rank === 'string' ? msg.rank.slice(0, 24) : '',
@@ -272,7 +275,7 @@ function attachWebSocketHandlers(wss) {
         const nextRules = { ...room.rules, ...msg.rules };
         if (Array.isArray(nextRules.categories)) {
           nextRules.categories = nextRules.categories
-            .map((c) => String(c).trim())
+            .map((c) => sanitizeUGCText(c, 28))
             .filter(Boolean)
             .slice(0, 15);
         }
@@ -295,14 +298,14 @@ function attachWebSocketHandlers(wss) {
           }
         }
         if (typeof msg.roomName === 'string' && msg.roomName.trim()) {
-          room.roomName = msg.roomName.trim().slice(0, 32);
+          room.roomName = sanitizeUGCText(msg.roomName, 32) || room.roomName;
         }
         broadcastRoom(room, 'room_updated');
         return;
       }
 
       if (type === 'chat_message') {
-        const text = String(msg.text || '').trim().slice(0, 140);
+        const text = sanitizeUGCText(msg.text, 140);
         if (!text) return;
         const sender = room.players.find((p) => p.id === currentPlayerId);
         if (!sender) return;
@@ -312,6 +315,7 @@ function attachWebSocketHandlers(wss) {
           playerId: sender.id,
           name: sender.name,
           avatarId: sender.avatarId,
+          avatarVariant: sender.avatarVariant || 'base',
           text,
           ts: Date.now()
         });
@@ -473,7 +477,13 @@ function attachWebSocketHandlers(wss) {
 
       if (type === 'report_player') {
         const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
-        if (connectedHumans < 4) return;
+        const isChatReport = msg.source === 'chat';
+        if (connectedHumans < 4) {
+          if (isChatReport && ws && ws.readyState === 1) {
+            ws.send(JSON.stringify({ type: 'chat_report_ack', targetId: msg.targetId || '' }));
+          }
+          return;
+        }
         const rawTargets = Array.isArray(msg.targetIds) && msg.targetIds.length
           ? msg.targetIds
           : msg.targetId

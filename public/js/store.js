@@ -27,6 +27,8 @@ export const RANK_TIERS = [
 export const state = {
   suggestedCategories: [],
   defaultCategories: [],
+  drawDefaultCategories: [],
+  drawSuggestedCategories: [],
   avatars: [],
   avatarPacks: [],
   avatarVariants: [],
@@ -69,6 +71,9 @@ export const state = {
   expandedRoomCode: null,
   roomsLoadedOnce: false,
   createAsPublic: true,
+
+  // UGC Moderation (local muted players for current session)
+  mutedPlayerIds: new Set(),
 
   // PIN & Reconnect flags
   pendingPinJoinCode: null,
@@ -118,11 +123,17 @@ export function isHost() {
   return Boolean(state.room && state.playerId === state.room.hostId);
 }
 
-export function createDefaultRules() {
+export function createDefaultRules(gameMode = 'classic') {
+  const isDraw = gameMode === 'draw';
+  const defaultCats = isDraw
+    ? (state.drawDefaultCategories.length
+        ? [...state.drawDefaultCategories]
+        : ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Comida', 'Deporte'])
+    : (state.defaultCategories.length
+        ? [...state.defaultCategories]
+        : ['Nombre', 'Apellido', 'Animal', 'Ciudad o País', 'Color', 'Fruta o Verdura', 'Objeto / Cosa']);
   return {
-    categories: state.defaultCategories.length
-      ? [...state.defaultCategories]
-      : ['Nombre', 'Apellido', 'Animal', 'Ciudad o País', 'Color', 'Fruta o Verdura', 'Objeto / Cosa'],
+    categories: defaultCats,
     minToStop: 'all',
     roundTime: 60,
     totalRounds: 5,

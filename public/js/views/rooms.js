@@ -35,7 +35,7 @@ export function createOnlineRoom(isPublic, pin = '') {
       rank: getPlayerRankBadge(),
       isPublic,
       pin: !isPublic ? pin : '',
-      rules: createDefaultRules()
+      rules: createDefaultRules(mode)
     });
   }, isPublic ? 'Creando sala pública…' : 'Creando sala privada…');
 }

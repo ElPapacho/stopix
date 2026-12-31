@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const {
   DEFAULT_CATEGORIES,
+  DRAW_DEFAULT_CATEGORIES,
   ALL_LETTERS,
   DEFAULT_EXCLUDED_LETTERS
 } = require('../data/presets');
@@ -32,9 +33,9 @@ function generateRoomCode() {
   return code;
 }
 
-function defaultRules() {
+function defaultRules(gameMode = 'classic') {
   return {
-    categories: [...DEFAULT_CATEGORIES],
+    categories: gameMode === 'draw' ? [...DRAW_DEFAULT_CATEGORIES] : [...DEFAULT_CATEGORIES],
     minToStop: 'all', // '0' = libre, 'half' = mitad, 'all' = todas
     roundTime: 60, // seconds, 0 = sin límite
     totalRounds: 5,

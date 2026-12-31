@@ -3,9 +3,10 @@
 // Connects Core Modules, Dedicated Modals & Game Views
 // =========================================================
 import { state, $, views } from './store.js';
-import { initAudio } from './audio.js';
+import { initAudio, playSound } from './audio.js';
 import { hideLoading, openModal, showToast, initUI } from './ui.js';
-import { setI18nHooks, initLanguageModal } from './i18nClient.js';
+import { setI18nHooks, initLanguageModal, t } from './i18nClient.js';
+import { initAndroidBackHandler } from './androidBack.js';
 import {
   saveProfile,
   loadProfile,
@@ -47,12 +48,49 @@ import {
 import { renderVoting, updateVotingTimer, initVotingView } from './views/voting.js';
 import { renderResults, updateResultsTimer, renderGameOver, initResultsViews } from './views/results.js';
 
+function syncHomeModeUI(animate = false) {
+  const mode = state.selectedGameMode === 'draw' ? 'draw' : 'classic';
+  const wrap = $('home-mode-wrap');
+  const btns = document.querySelectorAll('.mode-tab-btn');
+  const banner = $('home-mode-desc-banner');
+  const iconEl = $('home-mode-desc-icon');
+  const textEl = $('home-mode-desc-text');
+
+  if (wrap) wrap.dataset.activeMode = mode;
+  btns.forEach((b) => {
+    const active = b.dataset.mode === mode;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (active && animate) {
+      b.classList.remove('mode-pop');
+      void b.offsetWidth;
+      b.classList.add('mode-pop');
+    }
+  });
+
+  if (banner) {
+    banner.dataset.mode = mode;
+    if (animate) {
+      banner.classList.remove('mode-swap-anim');
+      void banner.offsetWidth;
+      banner.classList.add('mode-swap-anim');
+    }
+  }
+  if (iconEl) iconEl.textContent = mode === 'draw' ? '🎨' : '⚡';
+  if (textEl) {
+    textEl.textContent = mode === 'draw'
+      ? t('mode_draw_desc', 'Dibuja en vivo sin escribir letras y adivina antes de que acabe el reloj.')
+      : t('mode_classic_desc', 'Escribe más rápido que los demás con cada letra y grita ¡STOP! primero.');
+  }
+  renderRoomsList();
+}
+
 // 1. Wire cross-module hooks cleanly
 setI18nHooks({
   saveProfile,
   onLanguageChanged: () => {
     renderAvatarPicker();
-    renderRoomsList();
+    syncHomeModeUI(false);
     updateHomeRankUI();
     if (state.room) {
       if (state.room.phase === 'lobby') renderLobby();
@@ -88,21 +126,17 @@ bindNetworkCallbacks({
 
 function initHomeModeSelector() {
   const btns = document.querySelectorAll('.mode-tab-btn');
-  const syncModeUI = () => {
-    btns.forEach((b) => {
-      const active = b.dataset.mode === state.selectedGameMode;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-    renderRoomsList();
-  };
   btns.forEach((b) => {
     b.addEventListener('click', () => {
-      state.selectedGameMode = b.dataset.mode === 'draw' ? 'draw' : 'classic';
-      syncModeUI();
+      const next = b.dataset.mode === 'draw' ? 'draw' : 'classic';
+      if (state.selectedGameMode !== next) {
+        state.selectedGameMode = next;
+        playSound('tick');
+        syncHomeModeUI(true);
+      }
     });
   });
-  syncModeUI();
+  syncHomeModeUI(false);
 }
 
 // 2. Main Application Boot
@@ -118,6 +152,8 @@ async function init() {
     const data = await res.json();
     state.suggestedCategories = data.suggestedCategories || [];
     state.defaultCategories = data.defaultCategories || [];
+    state.drawDefaultCategories = data.drawDefaultCategories || [];
+    state.drawSuggestedCategories = data.drawSuggestedCategories || [];
     state.avatars = data.avatars || [];
     state.avatarPacks = data.avatarPacks || [];
     state.avatarVariants = data.avatarVariants || [];
@@ -141,6 +177,7 @@ async function init() {
   initPwaAndOfflineModals({ fetchPublicRooms });
   initPlayDrawer();
   initLeaveAndEmotes();
+  initAndroidBackHandler();
   initHomeModeSelector();
   initRoomsView();
   initLobbyView();

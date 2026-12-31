@@ -3,6 +3,8 @@ const path = require('path');
 const {
   SUGGESTED_CATEGORIES,
   DEFAULT_CATEGORIES,
+  DRAW_DEFAULT_CATEGORIES,
+  DRAW_SUGGESTED_CATEGORIES,
   AVATARS,
   AVATAR_PACKS,
   AVATAR_VARIANTS,
@@ -13,6 +15,22 @@ const {
 const analytics = require('../data/analytics');
 const { PUBLIC_DIR, MIME_TYPES, rooms } = require('./state');
 
+function serveHtmlFile(res, filename) {
+  const target = path.join(PUBLIC_DIR, filename);
+  fs.readFile(target, (err, content) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    res.end(content);
+  });
+}
+
 function handleHttpRequest(req, res) {
   const urlPath = req.url.split('?')[0];
 
@@ -22,6 +40,8 @@ function handleHttpRequest(req, res) {
       JSON.stringify({
         suggestedCategories: SUGGESTED_CATEGORIES,
         defaultCategories: DEFAULT_CATEGORIES,
+        drawDefaultCategories: DRAW_DEFAULT_CATEGORIES,
+        drawSuggestedCategories: DRAW_SUGGESTED_CATEGORIES,
         avatars: AVATARS,
         avatarPacks: AVATAR_PACKS,
         avatarVariants: AVATAR_VARIANTS,
@@ -30,6 +50,42 @@ function handleHttpRequest(req, res) {
         botWords: BOT_WORDS
       })
     );
+    return;
+  }
+
+  if (urlPath === '/.well-known/assetlinks.json') {
+    const pkg = process.env.ANDROID_PACKAGE_NAME || 'com.decjgroup.stopix';
+    const rawFps = (process.env.ANDROID_SHA256_FINGERPRINT || '').trim();
+    const fingerprints = rawFps
+      ? rawFps.split(',').map((s) => s.trim()).filter(Boolean)
+      : [];
+    const payload = fingerprints.length
+      ? [
+          {
+            relation: ['delegate_permission/common.handle_all_urls'],
+            target: {
+              namespace: 'android_app',
+              package_name: pkg,
+              sha256_cert_fingerprints: fingerprints
+            }
+          }
+        ]
+      : [];
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=300'
+    });
+    res.end(JSON.stringify(payload, null, 2));
+    return;
+  }
+
+  if (urlPath === '/privacy') {
+    serveHtmlFile(res, 'privacy.html');
+    return;
+  }
+
+  if (urlPath === '/terms') {
+    serveHtmlFile(res, 'terms.html');
     return;
   }
 
@@ -86,19 +142,7 @@ function handleHttpRequest(req, res) {
   }
 
   if (urlPath === '/stats') {
-    const statsPath = path.join(PUBLIC_DIR, 'stats.html');
-    fs.readFile(statsPath, (err, content) => {
-      if (err) {
-        res.writeHead(500);
-        res.end('Stats unavailable');
-        return;
-      }
-      res.writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-cache, no-store, must-revalidate'
-      });
-      res.end(content);
-    });
+    serveHtmlFile(res, 'stats.html');
     return;
   }
 

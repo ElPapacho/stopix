@@ -224,6 +224,38 @@
   font-weight: 700;
 }
 
+.legal-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.legal-footer-links a {
+  color: rgba(148, 163, 184, 0.8);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.legal-footer-links a:hover {
+  color: var(--amber);
+}
+
+.info-legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.info-legal-row .btn {
+  flex: 1 1 140px;
+  justify-content: center;
+  text-decoration: none;
+  min-height: 44px;
+}
+
 
 /* =========================================================
    STOPIX v20 — Home Topbar Side, Play Store CTA & Light Theme

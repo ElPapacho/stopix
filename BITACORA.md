@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 30 de diciembre de 2026  
-> **Versión en producción:** `stopix-v40` (Arquitectura Modular Completa)  
+> **Versión actual en código:** `stopix-v42` (Arquitectura Modular + Cumplimiento Play Store + Mejoras Modo Adivina)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -119,11 +119,17 @@
   - Frontend JS dividido en 17 ES Modules nativos bajo `public/js/` (core + `modals/` + `views/`) con `public/js/main.js` como MAIN.
   - Frontend CSS dividido sin pérdida en 7 hojas modulares bajo `public/css/` (`base`, `home`, `rooms`, `lobby`, `game`, `modals`, `light-theme`).
   - Creada regla de workspace `AGENTS.md` + skill global `modular-architecture`.
-- **Nuevo Modo de Juego `🎨 ADIVINA` — Dibuja y Adivina (`v41` — Último cambio):**
+- **Nuevo Modo de Juego `🎨 ADIVINA` — Dibuja y Adivina (`v41`):**
   - Selector de modo principal en Home (`📝 CLÁSICO` vs `🎨 ADIVINA`) filtrando salas públicas/privadas y Partida Rápida.
   - 2 salas públicas oficiales adicionales (`DRAW01`, `DRAW02`) junto a las 5 Clásicas (`PUB01`–`PUB05`).
   - Módulos nuevos independientes: `server/drawEngine.js`, `public/js/views/draw.js` y `public/css/draw.css` + reglas en `light-theme.css` + 15 claves nuevas en los **20 idiomas** (`public/i18n.js`).
   - Flujo completo: misma ruleta hexágono para la letra + categoría aleatoria + dibujante rotativo → elección de palabra (3 sugerencias del diccionario o palabra propia) → Canvas táctil en vivo con 10 colores, 3 grosores, borrador, deshacer y limpiar → adivinanzas en tiempo real con puntaje progresivo (`15 / 12 / 10 / 8` pts al adivinar + `+5` pts al dibujante por acierto) + pista privada *"¡Muy cerca!"* → Ranking de ronda y Podio Final.
+- **Play Store Readiness, Moderación UGC y Rediseño de Modos (`v42` — Último cambio):**
+  - **Páginas legales públicas versionadas:** creadas `public/privacy.html` (`/privacy`) y `public/terms.html` (`/terms`), bilingües ES/EN con soporte Dark/Light, enlazadas desde el pie de página (junto a la marca de agua) y el modal `ℹ️ Cómo jugar`.
+  - **Moderación UGC completa:** nuevo módulo `server/moderation.js` con filtro automático de groserías en apodos, nombres de sala, chat, temas personalizados, palabras de dibujo e intentos; botones **🔇 Silenciar** (con barra para restaurar) y **🚩 Reportar** en cada mensaje del chat de Lobby, Drawer en partida y chat de Adivina.
+  - **Preparación Android / Play Store:** pantalla dedicada sin conexión `public/offline.html` integrada en `public/sw.js` (`stopix-v42`), nuevo módulo `public/js/androidBack.js` para interceptar el botón Atrás sin cerrar partidas abruptamente, y endpoint `/.well-known/assetlinks.json` configurable vía variables de entorno (`ANDROID_PACKAGE_NAME`, `ANDROID_SHA256_FINGERPRINT`).
+  - **Mejoras en `🎨 ADIVINA`:** categorías predeterminadas y sugeridas 100% dibujables (`Animal`, `Personaje`, `Famoso`, `País`, `Objeto / Cosa`, `Comida`, `Deporte`, etc. — eliminados `Nombre` y `Apellido` de Adivina), diccionario A–Z completo para `Famoso` en `data/bot_dictionary.js` y traducción en los 20 idiomas.
+  - **Selector de modo en Home rediseñado y animado:** identidad visual diferenciada (Ámbar/Rojo arcade para `📝 CLÁSICO` vs Violeta/Cian creativo para `🎨 ADIVINA`), subtítulos cortos, animaciones al cambiar de opción y banner descriptivo animado explicando la diferencia entre ambos modos en los **20 idiomas** + Modo Claro/Oscuro.
 
 ---
 
@@ -136,7 +142,7 @@
     ```
   - **Nota sobre `data/analytics.json`:** Actualmente vive en el disco efímero de la máquina de Fly.io (se mantiene mientras suspende/despierta, pero se reinicia en cada `flyctl deploy`). Para persistencia permanente entre despliegues, crear un volumen gratuito de 1 GB en Fly.io (`fly volumes create stopix_data --size 1 --region iad`) y montarlo en `/app/data`.
 - **GitHub (`https://github.com/ElPapacho/stopix`):**
-  - ⚠️ **Pendiente de push:** Todos los commits están guardados localmente en la rama `main` de `/home/antigravity/basta-arcade`, pero `git push` devolvió HTTP 403 en sesiones anteriores por permisos/expiración del token de GitHub. El dueño necesita reconectar GitHub o actualizar el token para subir los commits locales al remoto.
+  - Sincronizado en rama `main` (pendiente de subir los nuevos cambios `v42` si el entorno local no tiene credenciales de push configuradas).
   - **Nota para el dueño sobre el ícono PWA instalado:** En Android, si ya tenía instalada la app anterior, el sistema cachea el ícono del WebAPK; para ver el nuevo ícono sin borde blanco de inmediato basta desinstalar y reinstalar desde Chrome.
 
 ---
@@ -144,10 +150,10 @@
 ## 6. Qué Falta por Hacer (Roadmap Priorizado)
 
 ### Prioridad 1 — Preparación para Google Play Store (ver detalles en `POLITICAS.md`)
-1. **Crear páginas legales públicas:** `/privacy` (Política de Privacidad) y `/terms` (Términos / Normas de Comunidad), accesibles desde el modal `ℹ️` y pie de página (traducidas o al menos ES/EN).
-2. **Moderación UGC en el chat de sala:** Agregar botón de **Reportar / Silenciar** en mensajes del chat + filtro básico de groserías en servidor para apodos, chat y temas personalizados.
-3. **Conectar dominio propio del usuario** a Fly.io (`fly certs add <dominio>`) y configurar `/.well-known/assetlinks.json`.
-4. **Empaquetar App Android (`.aab`)** con `targetSdkVersion = 36` (Android 16) y compatibilidad 16 KB (Fase 1: TWA/Bubblewrap o Capacitor) + manejo nativo del botón Atrás y pantalla offline dedicada.
+1. ✅ **Páginas legales públicas (`/privacy` y `/terms`):** Implementadas en `v42` (ir actualizándolas con cada mejora futura).
+2. ✅ **Moderación UGC en el chat de sala:** Implementados Reportar / Silenciar + filtro de groserías en servidor (`v42`).
+3. **Conectar dominio propio del usuario** a Fly.io (`fly certs add <dominio>`) y configurar `ANDROID_SHA256_FINGERPRINT` en Fly.io para activar `/.well-known/assetlinks.json`.
+4. **Empaquetar App Android (`.aab`)** con `targetSdkVersion = 36` (Android 16) y compatibilidad 16 KB (Fase 1: TWA/Bubblewrap o Capacitor — botón Atrás y pantalla offline ya listos en web/PWA desde `v42`).
 5. **Prueba Cerrada de Play Store:** 12+ testers reales durante 14 días consecutivos (si es cuenta personal).
 
 ### Prioridad 2 — Modo Offline / Local sin Internet + Monetización STOPIX PRO (Exclusivo App Play Store)

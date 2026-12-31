@@ -55,10 +55,9 @@ Si la cuenta de Google Play Console es **Personal** y fue creada después del **
 
 ### Estado actual en STOPIX:
 - ✅ Existe sistema de **reporte y expulsión por votación** durante la fase de validación (en salas de 4+ jugadores).
-- ❌ **FALTA (Obligatorio antes de Play Store):**
-  - Botón de **Reportar / Silenciar jugador** directamente en el **chat de sala**.
-  - **Filtro básico de palabras prohibidas / groserías** en servidor para apodos, chat y temas personalizados.
-  - Enlace visible dentro de la app (en el modal `ℹ️ Cómo jugar` o pie de página) a **Términos de Uso / Normas de Comunidad** y **Política de Privacidad**.
+- ✅ Botón de **Reportar (🚩) y Silenciar (🔇)** directamente en el **chat de sala** (Lobby, Drawer en partida y chat de Adivina) desde `v42`.
+- ✅ **Filtro de palabras prohibidas / groserías** en servidor (`server/moderation.js`) para apodos, nombres de sala, chat, temas personalizados y modo Adivina desde `v42`.
+- ✅ Enlaces visibles dentro de la app (modal `ℹ️ Cómo jugar` y pie de página) a **`/terms`** (Términos de Uso / Normas de Comunidad) y **`/privacy`** (Política de Privacidad) desde `v42` (actualizar en cada mejora futura).
 
 ---
 
@@ -144,11 +143,11 @@ Antes de subir a Play Console preparar:
 - [x] PWA instalable con `manifest.json`, Service Worker e íconos adaptativos sin borde blanco (`v39`).
 - [x] Multi-idioma (20 idiomas) y Modo Claro/Oscuro completo.
 - [x] Reporte y expulsión de jugadores en fase de votación.
-- [ ] Crear página pública `/privacy` (Política de Privacidad) y `/terms` (Normas de Comunidad) y enlazarlas dentro de la app.
-- [ ] Agregar botón de **Reportar / Silenciar** en el chat de sala + filtro básico de groserías en servidor.
-- [ ] Agregar `/.well-known/assetlinks.json` cuando se genere el certificado de firma de Android.
+- [x] Crear página pública `/privacy` (Política de Privacidad) y `/terms` (Normas de Comunidad) y enlazarlas dentro de la app (`v42`, ir actualizando con futuras mejoras).
+- [x] Agregar botón de **Reportar / Silenciar** en el chat de sala + filtro básico de groserías en servidor (`v42`).
+- [x] Endpoint `/.well-known/assetlinks.json` listo en servidor (`v42`, solo falta cargar `ANDROID_SHA256_FINGERPRINT` al generar la firma de Play Console).
 - [ ] Empaquetar `.aab` con `targetSdkVersion = 36` (Android 16) y compatibilidad 16 KB.
-- [ ] Verificar manejo nativo de pantalla sin conexión y botón Atrás de Android.
+- [x] Pantalla dedicada sin conexión (`public/offline.html` + `sw.js`) y manejo de botón Atrás (`public/js/androidBack.js`) implementados en web/PWA (`v42`).
 - [ ] Completar prueba cerrada de **12+ testers por 14 días consecutivos** (si es cuenta personal nueva).
 - [ ] Llenar cuestionario **IARC (13+)** y formulario **Data Safety** en Play Console.
 - [ ] Preparar Feature Graphic `1024×500` y capturas limpias sin texto de marcas de terceros.
@@ -156,4 +155,5 @@ Antes de subir a Play Console preparar:
 ---
 
 ### Historial de Actualizaciones de `POLITICAS.md`
+- **2026-12-30 (`v42`):** Implementadas páginas legales `/privacy` y `/terms`, filtro de groserías en servidor (`server/moderation.js`), Reportar/Silenciar en chat, pantalla `/offline.html`, manejador de botón Atrás (`androidBack.js`) y endpoint `/.well-known/assetlinks.json`.
 - **2026-12-30:** Creación inicial con políticas vigentes de Google Play Store 2026 (API 36, 16 KB, 12 testers × 14 días, UGC, Seguridad Infantil julio 2026, Copyright/IP, TWA/WebView y Data Safety).

@@ -491,6 +491,32 @@ const DICT = {
     T: ['Tierno', 'Tranquilo', 'Tímido', 'Torpe'],
     U: ['Único', 'Útil', 'Urgente'],
     V: ['Valiente', 'Veloz', 'Viejo', 'Vivo']
+  },
+  Famoso: {
+    A: ['Albert Einstein', 'Adele', 'Ariana Grande', 'Anitta'],
+    B: ['Bad Bunny', 'Beyoncé', 'Brad Pitt', 'Bruce Lee'],
+    C: ['Cristiano Ronaldo', 'Chaplin', 'Chayanne', 'Cleopatra'],
+    D: ['Daddy Yankee', 'Diego Maradona', 'Dua Lipa', 'Dwayne Johnson'],
+    E: ['Elon Musk', 'Elvis Presley', 'Eminem', 'Ed Sheeran'],
+    F: ['Frida Kahlo', 'Freddie Mercury', 'Feid', 'Fernando Alonso'],
+    G: ['Gabriel García Márquez', 'Gal Gadot', 'Goku'],
+    H: ['Harry Styles', 'Hugh Jackman', 'Hulk Hogan'],
+    I: ['Isaac Newton', 'Ibai Llanos', 'Isabel II'],
+    J: ['J Balvin', 'Jackie Chan', 'Johnny Depp', 'Justin Bieber'],
+    K: ['Karol G', 'Keanu Reeves', 'Kylian Mbappé', 'Kobe Bryant'],
+    L: ['Lionel Messi', 'Lady Gaga', 'Leonardo DiCaprio', 'Luis Miguel'],
+    M: ['Michael Jackson', 'Maluma', 'Madonna', 'Michael Jordan'],
+    N: ['Neymar', 'Nikola Tesla', 'Nicky Jam', 'Napoleón'],
+    O: ['Ozuna', 'Oprah', 'Olivia Rodrigo'],
+    P: ['Pelé', 'Pablo Picasso', 'Pedro Pascal', 'Peso Pluma'],
+    Q: ['Quentin Tarantino'],
+    R: ['Rihanna', 'Rosalía', 'Ronaldinho', 'Robert Downey Jr'],
+    S: ['Shakira', 'Selena Gomez', 'Snoop Dogg', 'Stephen Hawking'],
+    T: ['Taylor Swift', 'Tom Cruise', 'Tom Holland', 'Tupac'],
+    U: ['Usain Bolt', 'Usher'],
+    V: ['Vin Diesel', 'Van Gogh', 'Vicente Fernández'],
+    W: ['Will Smith', 'Walt Disney'],
+    Z: ['Zendaya', 'Zinedine Zidane']
   }
 };
 

@@ -16,6 +16,7 @@ const SUGGESTED_CATEGORIES = [
   'Videojuego',
   'Cantante o Banda',
   'Personaje',
+  'Famoso',
   'Parte del Cuerpo',
   'Ropa',
   'Deporte',
@@ -31,6 +32,36 @@ const DEFAULT_CATEGORIES = [
   'Color',
   'Fruta o Verdura',
   'Objeto / Cosa'
+];
+
+// Categorías 100% dibujables para el modo ADIVINA (sin Nombre, Apellido ni Adjetivo)
+const DRAW_DEFAULT_CATEGORIES = [
+  'Animal',
+  'Personaje',
+  'Famoso',
+  'País',
+  'Objeto / Cosa',
+  'Comida',
+  'Deporte'
+];
+
+const DRAW_SUGGESTED_CATEGORIES = [
+  'Animal',
+  'Personaje',
+  'Famoso',
+  'País',
+  'Objeto / Cosa',
+  'Comida',
+  'Fruta o Verdura',
+  'Deporte',
+  'Profesión',
+  'Película o Serie',
+  'Videojuego',
+  'Ropa',
+  'Parte del Cuerpo',
+  'Marca',
+  'Superpoder',
+  'Ciudad'
 ];
 
 const AVATAR_PACKS = [
@@ -132,6 +163,8 @@ const BOT_WORDS = {
 module.exports = {
   SUGGESTED_CATEGORIES,
   DEFAULT_CATEGORIES,
+  DRAW_DEFAULT_CATEGORIES,
+  DRAW_SUGGESTED_CATEGORIES,
   AVATARS,
   AVATAR_PACKS,
   AVATAR_VARIANTS,

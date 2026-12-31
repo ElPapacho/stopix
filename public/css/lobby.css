@@ -614,3 +614,78 @@ button.lobby-code-header:active {
   color: #7DD3FC;
   border: 1px solid rgba(56, 189, 248, 0.35);
 }
+
+/* UGC Chat Moderation Controls (Mute & Report) */
+.chat-msg,
+.draw-guess-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-msg-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.chat-msg-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.chat-mod-btn {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 2px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.45);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+}
+
+.chat-mod-btn:hover {
+  opacity: 1;
+  border-color: var(--amber);
+}
+
+.chat-mod-btn.is-report:hover {
+  border-color: var(--crimson);
+}
+
+.chat-mod-btn:active {
+  transform: scale(0.92);
+}
+
+.chat-muted-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 0.76rem;
+  color: var(--amber);
+}
+
+.chat-unmute-all-btn {
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: transparent;
+  color: var(--amber);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}

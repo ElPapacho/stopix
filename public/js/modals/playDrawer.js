@@ -88,11 +88,24 @@ export function renderPlayDrawer(mode) {
       .join('')}</ul>`;
   } else {
     title.textContent = '💬 Chat General';
-    const msgs = room.chat || [];
+    const msgs = (room.chat || []).filter((m) => !state.mutedPlayerIds.has(m.playerId));
     const reactions = ['😄', '😜', '😡', '🤩', '🥳', '😭', '😍', '🔥'];
+    const mutedBanner = state.mutedPlayerIds.size > 0
+      ? `<div class="chat-muted-bar"><span>🔇 ${state.mutedPlayerIds.size} silenciado(s)</span><button type="button" class="chat-unmute-all-btn" data-unmute-all="1">🔊 Restaurar</button></div>`
+      : '';
     body.innerHTML = `
       <div class="chat-messages" id="drawer-chat-msgs">
-        ${msgs.length ? msgs.map((m) => `<div class="chat-msg"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong>${escapeHtml(m.text)}</div>`).join('') : '<div class="muted-text-sm">Sin mensajes aún.</div>'}
+        ${mutedBanner}
+        ${msgs.length ? msgs.map((m) => {
+          const isOther = m.playerId && m.playerId !== state.playerId;
+          const actions = isOther
+            ? `<span class="chat-msg-actions">
+                <button type="button" class="chat-mod-btn" data-mute-pid="${escapeHtml(m.playerId)}" data-mute-name="${escapeHtml(m.name)}" title="Silenciar" aria-label="Silenciar">🔇</button>
+                <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" title="Reportar" aria-label="Reportar">🚩</button>
+              </span>`
+            : '';
+          return `<div class="chat-msg"><span class="chat-msg-body"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${actions}</div>`;
+        }).join('') : '<div class="muted-text-sm">Sin mensajes aún.</div>'}
       </div>
       <div class="chat-reactions-strip">
         ${reactions.map((em) => `<button type="button" class="chat-react-btn" data-react="${em}">${em}</button>`).join('')}
@@ -104,6 +117,28 @@ export function renderPlayDrawer(mode) {
     `;
     const msgBox = $('drawer-chat-msgs');
     if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+    body.querySelectorAll('[data-mute-pid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.mutePid;
+        if (!pid) return;
+        state.mutedPlayerIds.add(pid);
+        playSound('tick');
+        renderPlayDrawer('chat');
+      });
+    });
+    body.querySelectorAll('[data-report-pid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.reportPid;
+        if (!pid) return;
+        playSound('tick');
+        sendWS({ type: 'report_player', targetId: pid, source: 'chat' });
+      });
+    });
+    body.querySelector('[data-unmute-all]')?.addEventListener('click', () => {
+      state.mutedPlayerIds.clear();
+      playSound('tick');
+      renderPlayDrawer('chat');
+    });
     body.querySelectorAll('.chat-react-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         playSound('tick');

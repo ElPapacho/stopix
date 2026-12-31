@@ -43,13 +43,13 @@ const OFFICIAL_ROOM_CONFIGS = [
     code: 'DRAW01',
     gameMode: 'draw',
     roomName: '🎨 Dibuja y Adivina #1',
-    categories: ['Animal', 'Objeto / Cosa', 'Fruta o Verdura', 'Comida', 'Deporte', 'Profesión']
+    categories: ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Comida', 'Deporte']
   },
   {
     code: 'DRAW02',
     gameMode: 'draw',
     roomName: '🎨 Dibuja y Adivina #2',
-    categories: ['Animal', 'Objeto / Cosa', 'Ciudad o País', 'Personaje', 'Videojuego', 'Película o Serie']
+    categories: ['Animal', 'Personaje', 'Famoso', 'País', 'Fruta o Verdura', 'Profesión', 'Película o Serie', 'Videojuego']
   }
 ];
 

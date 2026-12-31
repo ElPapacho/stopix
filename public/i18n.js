@@ -2690,8 +2690,296 @@
     }
   };
 
+  const EXTRA_UI_V42 = {
+    es: {
+      mode_classic_tag: 'Escribe y ¡STOP!',
+      mode_draw_tag: 'Dibuja y adivina',
+      mode_classic_desc: 'Escribe más rápido que los demás con cada letra y grita ¡STOP! primero.',
+      mode_draw_desc: 'Dibuja en vivo sin escribir letras y adivina antes de que acabe el reloj.',
+      legal_privacy: 'Privacidad',
+      legal_terms: 'Términos y Normas',
+      chat_mute: 'Silenciar',
+      chat_unmute: 'Desactivar silencio',
+      chat_report: 'Reportar',
+      chat_muted_toast: 'silenciado',
+      chat_unmuted_toast: 'Mensajes restaurados'
+    },
+    en: {
+      mode_classic_tag: 'Type & STOP!',
+      mode_draw_tag: 'Draw & Guess',
+      mode_classic_desc: 'Type faster than everyone for each letter and shout STOP! first.',
+      mode_draw_desc: 'Draw live without writing words and guess before the clock runs out.',
+      legal_privacy: 'Privacy',
+      legal_terms: 'Terms & Rules',
+      chat_mute: 'Mute',
+      chat_unmute: 'Unmute all',
+      chat_report: 'Report',
+      chat_muted_toast: 'muted',
+      chat_unmuted_toast: 'Messages restored'
+    },
+    pt: {
+      mode_classic_tag: 'Escreva e STOP!',
+      mode_draw_tag: 'Desenhe e adivinhe',
+      mode_classic_desc: 'Escreva mais rápido que todos com cada letra e grite STOP! primeiro.',
+      mode_draw_desc: 'Desenhe ao vivo sem letras e adivinhe antes que o tempo acabe.',
+      legal_privacy: 'Privacidade',
+      legal_terms: 'Termos e Regras',
+      chat_mute: 'Silenciar',
+      chat_unmute: 'Reativar chat',
+      chat_report: 'Denunciar',
+      chat_muted_toast: 'silenciado',
+      chat_unmuted_toast: 'Mensagens restauradas'
+    },
+    fr: {
+      mode_classic_tag: 'Écris et STOP !',
+      mode_draw_tag: 'Dessine et devine',
+      mode_classic_desc: 'Écris plus vite que les autres avec chaque lettre et crie STOP ! en premier.',
+      mode_draw_desc: 'Dessine en direct sans mots et devine avant la fin du chrono.',
+      legal_privacy: 'Confidentialité',
+      legal_terms: 'Conditions et Règles',
+      chat_mute: 'Muet',
+      chat_unmute: 'Rétablir',
+      chat_report: 'Signaler',
+      chat_muted_toast: 'mis en sourdine',
+      chat_unmuted_toast: 'Messages rétablis'
+    },
+    de: {
+      mode_classic_tag: 'Tippe & STOP!',
+      mode_draw_tag: 'Zeichnen & Raten',
+      mode_classic_desc: 'Tippe schneller als alle anderen zu jedem Buchstaben und rufe zuerst STOP!',
+      mode_draw_desc: 'Zeichne live ohne Buchstaben und rate, bevor die Zeit abläuft.',
+      legal_privacy: 'Datenschutz',
+      legal_terms: 'Nutzungsregeln',
+      chat_mute: 'Stumm',
+      chat_unmute: 'Ton an',
+      chat_report: 'Melden',
+      chat_muted_toast: 'stummgeschaltet',
+      chat_unmuted_toast: 'Nachrichten wiederhergestellt'
+    },
+    it: {
+      mode_classic_tag: 'Scrivi e STOP!',
+      mode_draw_tag: 'Disegna e indovina',
+      mode_classic_desc: 'Scrivi più veloce di tutti con ogni lettera e grida STOP! per primo.',
+      mode_draw_desc: 'Disegna dal vivo senza parole e indovina prima che scada il tempo.',
+      legal_privacy: 'Privacy',
+      legal_terms: 'Termini e Regole',
+      chat_mute: 'Silenzia',
+      chat_unmute: 'Ripristina',
+      chat_report: 'Segnala',
+      chat_muted_toast: 'silenziato',
+      chat_unmuted_toast: 'Messaggi ripristinati'
+    },
+    ru: {
+      mode_classic_tag: 'Пиши и СТОП!',
+      mode_draw_tag: 'Рисуй и угадывай',
+      mode_classic_desc: 'Пиши слова на букву быстрее всех и жми СТОП! первым.',
+      mode_draw_desc: 'Рисуй вживую без букв и угадывай, пока не вышло время.',
+      legal_privacy: 'Конфиденциальность',
+      legal_terms: 'Правила',
+      chat_mute: 'Заглушить',
+      chat_unmute: 'Вернуть чат',
+      chat_report: 'Пожаловаться',
+      chat_muted_toast: 'заглушён',
+      chat_unmuted_toast: 'Сообщения восстановлены'
+    },
+    zh: {
+      mode_classic_tag: '抢答喊 STOP!',
+      mode_draw_tag: '你画我猜',
+      mode_classic_desc: '根据字母比别人更快填完词条，抢先喊出 STOP！',
+      mode_draw_desc: '实时作画不写字，在倒计时结束前猜出正确答案。',
+      legal_privacy: '隐私政策',
+      legal_terms: '条款与规则',
+      chat_mute: '屏蔽',
+      chat_unmute: '取消屏蔽',
+      chat_report: '举报',
+      chat_muted_toast: '已屏蔽',
+      chat_unmuted_toast: '已恢复消息'
+    },
+    ja: {
+      mode_classic_tag: '早押しSTOP!',
+      mode_draw_tag: 'お絵かき当て',
+      mode_classic_desc: '出た文字で誰よりも早く入力し、一番にSTOP!を押そう。',
+      mode_draw_desc: '文字なしでライブお絵かき！時間切れ前に当てよう。',
+      legal_privacy: 'プライバシー',
+      legal_terms: '利用規約',
+      chat_mute: 'ミュート',
+      chat_unmute: 'ミュート解除',
+      chat_report: '通報',
+      chat_muted_toast: 'をミュートしました',
+      chat_unmuted_toast: 'メッセージを復元しました'
+    },
+    ko: {
+      mode_classic_tag: '빠르게 STOP!',
+      mode_draw_tag: '그림 퀴즈',
+      mode_classic_desc: '주어진 글자로 남들보다 빠르게 입력하고 먼저 STOP!을 외치세요.',
+      mode_draw_desc: '글자 없이 실시간으로 그리고 제한 시간 안에 정답을 맞히세요.',
+      legal_privacy: '개인정보',
+      legal_terms: '이용약관',
+      chat_mute: '음소거',
+      chat_unmute: '해제',
+      chat_report: '신고',
+      chat_muted_toast: '숨김 처리됨',
+      chat_unmuted_toast: '메시지 복원됨'
+    },
+    ar: {
+      mode_classic_tag: 'اكتب و STOP!',
+      mode_draw_tag: 'ارسم وخمّن',
+      mode_classic_desc: 'اكتب أسرع من الجميع لكل حرف واضغط STOP! أولاً.',
+      mode_draw_desc: 'ارسم مباشرة بدون حروف وخمّن الكلمة قبل انتهاء الوقت.',
+      legal_privacy: 'الخصوصية',
+      legal_terms: 'الشروط والقواعد',
+      chat_mute: 'كتم',
+      chat_unmute: 'إلغاء الكتم',
+      chat_report: 'إبلاغ',
+      chat_muted_toast: 'تم كتمه',
+      chat_unmuted_toast: 'تمت استعادة الرسائل'
+    },
+    hi: {
+      mode_classic_tag: 'तेज़ लिखें & STOP!',
+      mode_draw_tag: 'ड्रॉ और गेस',
+      mode_classic_desc: 'हर अक्षर के लिए सबसे तेज़ शब्द लिखें और पहले STOP! दबाएं।',
+      mode_draw_desc: 'बिना अक्षर लिखे लाइव चित्र बनाएं और समय से पहले पहचानें।',
+      legal_privacy: 'गोपनीयता',
+      legal_terms: 'नियम और शर्तें',
+      chat_mute: 'म्यूट',
+      chat_unmute: 'अनम्यूट',
+      chat_report: 'रिपोर्ट',
+      chat_muted_toast: 'म्यूट किया गया',
+      chat_unmuted_toast: 'संदेश बहाल'
+    },
+    tr: {
+      mode_classic_tag: 'Yaz ve STOP!',
+      mode_draw_tag: 'Çiz ve Bil',
+      mode_classic_desc: 'Her harfte herkesten hızlı yaz ve ilk sen STOP! de.',
+      mode_draw_desc: 'Harf yazmadan canlı çiz ve süre bitmeden doğru bil.',
+      legal_privacy: 'Gizlilik',
+      legal_terms: 'Kurallar',
+      chat_mute: 'Sessize al',
+      chat_unmute: 'Sesi aç',
+      chat_report: 'Bildir',
+      chat_muted_toast: 'sessize alındı',
+      chat_unmuted_toast: 'Mesajlar geri yüklendi'
+    },
+    nl: {
+      mode_classic_tag: 'Typ & STOP!',
+      mode_draw_tag: 'Teken & Raad',
+      mode_classic_desc: 'Typ sneller dan de rest bij elke letter en roep als eerste STOP!',
+      mode_draw_desc: 'Teken live zonder letters en raad voordat de tijd om is.',
+      legal_privacy: 'Privacy',
+      legal_terms: 'Voorwaarden',
+      chat_mute: 'Dempen',
+      chat_unmute: 'Dempen uit',
+      chat_report: 'Melden',
+      chat_muted_toast: 'gedempt',
+      chat_unmuted_toast: 'Berichten hersteld'
+    },
+    pl: {
+      mode_classic_tag: 'Pisz i STOP!',
+      mode_draw_tag: 'Rysuj i zgaduj',
+      mode_classic_desc: 'Wpisz słowa szybciej niż inni i wciśnij STOP! jako pierwszy.',
+      mode_draw_desc: 'Rysuj na żywo bez liter i zgadnij zanim skończy się czas.',
+      legal_privacy: 'Prywatność',
+      legal_terms: 'Regulamin',
+      chat_mute: 'Wycisz',
+      chat_unmute: 'Przywróć',
+      chat_report: 'Zgłoś',
+      chat_muted_toast: 'wyciszono',
+      chat_unmuted_toast: 'Przywrócono wiadomości'
+    },
+    id: {
+      mode_classic_tag: 'Ketik & STOP!',
+      mode_draw_tag: 'Gambar & Tebak',
+      mode_classic_desc: 'Ketik lebih cepat dari pemain lain dan tekan STOP! lebih dulu.',
+      mode_draw_desc: 'Gambar langsung tanpa huruf dan tebak sebelum waktu habis.',
+      legal_privacy: 'Privasi',
+      legal_terms: 'Syarat & Aturan',
+      chat_mute: 'Bisukan',
+      chat_unmute: 'Pulihkan',
+      chat_report: 'Laporkan',
+      chat_muted_toast: 'dibisukan',
+      chat_unmuted_toast: 'Pesan dipulihkan'
+    },
+    vi: {
+      mode_classic_tag: 'Gõ & STOP!',
+      mode_draw_tag: 'Vẽ & Đoán',
+      mode_classic_desc: 'Gõ nhanh hơn mọi người theo từng chữ cái và bấm STOP! trước.',
+      mode_draw_desc: 'Vẽ trực tiếp không viết chữ và đoán trước khi hết giờ.',
+      legal_privacy: 'Quyền riêng tư',
+      legal_terms: 'Điều khoản',
+      chat_mute: 'Tắt tiếng',
+      chat_unmute: 'Hiện lại',
+      chat_report: 'Báo cáo',
+      chat_muted_toast: 'đã bị ẩn',
+      chat_unmuted_toast: 'Đã khôi phục tin nhắn'
+    },
+    th: {
+      mode_classic_tag: 'พิมพ์ไว & STOP!',
+      mode_draw_tag: 'วาดและทาย',
+      mode_classic_desc: 'พิมพ์คำให้ไวกว่าทุกคนตามตัวอักษรแล้วกด STOP! เป็นคนแรก',
+      mode_draw_desc: 'วาดสดโดยไม่เขียนตัวอักษร และทายให้ถูกก่อนหมดเวลา',
+      legal_privacy: 'ความเป็นส่วนตัว',
+      legal_terms: 'ข้อกำหนดและกฎ',
+      chat_mute: 'ปิดเสียง',
+      chat_unmute: 'เลิกปิดเสียง',
+      chat_report: 'รายงาน',
+      chat_muted_toast: 'ถูกปิดเสียงแล้ว',
+      chat_unmuted_toast: 'กู้คืนข้อความแล้ว'
+    },
+    sv: {
+      mode_classic_tag: 'Skriv & STOP!',
+      mode_draw_tag: 'Rita & Gissa',
+      mode_classic_desc: 'Skriv snabbare än alla andra på varje bokstav och ropa STOP! först.',
+      mode_draw_desc: 'Rita live utan bokstäver och gissa innan tiden tar slut.',
+      legal_privacy: 'Integritet',
+      legal_terms: 'Villkor & Regler',
+      chat_mute: 'Tysta',
+      chat_unmute: 'Återställ',
+      chat_report: 'Rapportera',
+      chat_muted_toast: 'tystad',
+      chat_unmuted_toast: 'Meddelanden återställda'
+    },
+    uk: {
+      mode_classic_tag: 'Пиши і STOP!',
+      mode_draw_tag: 'Малюй і вгадуй',
+      mode_classic_desc: 'Пиши слова швидше за всіх на задану літеру та тисни STOP! першим.',
+      mode_draw_desc: 'Малюй наживо без літер і вгадуй до завершення часу.',
+      legal_privacy: 'Приватність',
+      legal_terms: 'Правила',
+      chat_mute: 'Приховати',
+      chat_unmute: 'Повернути',
+      chat_report: 'Поскаржитись',
+      chat_muted_toast: 'приховано',
+      chat_unmuted_toast: 'Повідомлення відновлено'
+    }
+  };
+
+  const EXTRA_CATS_V42 = {
+    en: { Famoso: 'Celebrity' },
+    pt: { Famoso: 'Famoso' },
+    fr: { Famoso: 'Célébrité' },
+    de: { Famoso: 'Promi' },
+    it: { Famoso: 'Famoso' },
+    ru: { Famoso: 'Знаменитость' },
+    zh: { Famoso: '名人' },
+    ja: { Famoso: '有名人' },
+    ko: { Famoso: '유명인' },
+    ar: { Famoso: 'مشهور' },
+    hi: { Famoso: 'मशहूर हस्ती' },
+    tr: { Famoso: 'Ünlü' },
+    nl: { Famoso: 'Beroemdheid' },
+    pl: { Famoso: 'Celebryta' },
+    id: { Famoso: 'Artis / Tokoh' },
+    vi: { Famoso: 'Người nổi tiếng' },
+    th: { Famoso: 'คนดัง' },
+    sv: { Famoso: 'Kändis' },
+    uk: { Famoso: 'Знаменитість' }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {});
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {});
+  });
+  Object.keys(EXTRA_CATS_V42).forEach((code) => {
+    if (CATS[code]) Object.assign(CATS[code], EXTRA_CATS_V42[code]);
   });
 
   window.STOPIX_I18N = { LANGUAGES, UI, CATS, AVATAR_NAMES, PACK_NAMES, VARIANT_NAMES };

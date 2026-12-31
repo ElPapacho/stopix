@@ -18,14 +18,52 @@ export function updateRules(partial) {
 export function renderChat() {
   const box = $('chat-messages');
   if (!box || !state.room) return;
-  const msgs = state.room.chat || [];
-  if (!msgs.length) {
+  const msgs = (state.room.chat || []).filter((m) => !state.mutedPlayerIds.has(m.playerId));
+  if (!msgs.length && state.mutedPlayerIds.size === 0) {
     box.innerHTML = '<div class="muted-text-sm">Sin mensajes aún. ¡Saluda a la sala!</div>';
     return;
   }
-  box.innerHTML = msgs
-    .map((m) => `<div class="chat-msg"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong>${escapeHtml(m.text)}</div>`)
+  const mutedBanner = state.mutedPlayerIds.size > 0
+    ? `<div class="chat-muted-bar"><span>🔇 ${state.mutedPlayerIds.size} silenciado(s)</span><button type="button" class="chat-unmute-all-btn" data-unmute-all="1">${escapeHtml(t('chat_unmute', 'Desactivar silencio'))}</button></div>`
+    : '';
+  box.innerHTML = mutedBanner + msgs
+    .map((m) => {
+      const isOther = m.playerId && m.playerId !== state.playerId;
+      const actions = isOther
+        ? `<span class="chat-msg-actions">
+            <button type="button" class="chat-mod-btn" data-mute-pid="${escapeHtml(m.playerId)}" data-mute-name="${escapeHtml(m.name)}" title="${escapeHtml(t('chat_mute', 'Silenciar'))}" aria-label="${escapeHtml(t('chat_mute', 'Silenciar'))}">🔇</button>
+            <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" title="${escapeHtml(t('chat_report', 'Reportar'))}" aria-label="${escapeHtml(t('chat_report', 'Reportar'))}">🚩</button>
+          </span>`
+        : '';
+      return `<div class="chat-msg"><span class="chat-msg-body"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${actions}</div>`;
+    })
     .join('');
+
+  box.querySelectorAll('[data-mute-pid]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pid = btn.dataset.mutePid;
+      const pname = btn.dataset.muteName || '';
+      if (!pid) return;
+      state.mutedPlayerIds.add(pid);
+      playSound('tick');
+      showToast(`🔇 ${pname} ${t('chat_muted_toast', 'silenciado')}`);
+      renderChat();
+    });
+  });
+  box.querySelectorAll('[data-report-pid]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pid = btn.dataset.reportPid;
+      if (!pid) return;
+      playSound('tick');
+      sendWS({ type: 'report_player', targetId: pid, source: 'chat' });
+    });
+  });
+  box.querySelector('[data-unmute-all]')?.addEventListener('click', () => {
+    state.mutedPlayerIds.clear();
+    playSound('tick');
+    showToast(`🔊 ${t('chat_unmuted_toast', 'Mensajes restaurados')}`);
+    renderChat();
+  });
   box.scrollTop = box.scrollHeight;
 }
 
@@ -121,7 +159,10 @@ export function renderLobby() {
 
   // Interactive Topics Grid
   const activeSet = new Set(room.rules.categories);
-  const allTopics = Array.from(new Set([...room.rules.categories, ...state.suggestedCategories]));
+  const suggestedPool = room.gameMode === 'draw' && state.drawSuggestedCategories.length
+    ? state.drawSuggestedCategories
+    : state.suggestedCategories;
+  const allTopics = Array.from(new Set([...room.rules.categories, ...suggestedPool]));
   $('cat-count').textContent = room.rules.categories.length;
   if ($('tab-cat-count')) $('tab-cat-count').textContent = room.rules.categories.length;
 

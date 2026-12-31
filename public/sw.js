@@ -1,18 +1,19 @@
-const CACHE_NAME = 'stopix-v41';
+const CACHE_NAME = 'stopix-v42';
 const AVATAR_CACHE = 'stopix-avatars-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/css/base.css?v=41',
-  '/css/home.css?v=41',
-  '/css/rooms.css?v=41',
-  '/css/lobby.css?v=41',
-  '/css/game.css?v=41',
-  '/css/draw.css?v=41',
-  '/css/modals.css?v=41',
-  '/css/light-theme.css?v=41',
-  '/i18n.js?v=41',
-  '/js/main.js?v=41',
+  '/offline.html',
+  '/css/base.css?v=42',
+  '/css/home.css?v=42',
+  '/css/rooms.css?v=42',
+  '/css/lobby.css?v=42',
+  '/css/game.css?v=42',
+  '/css/draw.css?v=42',
+  '/css/modals.css?v=42',
+  '/css/light-theme.css?v=42',
+  '/i18n.js?v=42',
+  '/js/main.js?v=42',
   '/js/store.js',
   '/js/audio.js',
   '/js/avatarSprites.js',
@@ -20,6 +21,7 @@ const STATIC_ASSETS = [
   '/js/i18nClient.js',
   '/js/profile.js',
   '/js/network.js',
+  '/js/androidBack.js',
   '/js/modals/avatarModal.js',
   '/js/modals/pinModal.js',
   '/js/modals/pwaOffline.js',
@@ -78,7 +80,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML/CSS/JS so updates arrive immediately while keeping offline fallback
+  // Network-first for HTML/CSS/JS with dedicated offline screen fallback on failed navigations
   event.respondWith(
     fetch(req)
       .then((res) => {
@@ -88,6 +90,14 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+      .catch(() =>
+        caches.match(req).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === 'navigate') {
+            return caches.match('/offline.html') || caches.match('/index.html');
+          }
+          return caches.match('/index.html');
+        })
+      )
   );
 });

@@ -10,15 +10,12 @@ import { showToast } from '../ui.js';
 import { t, tCat } from '../i18nClient.js';
 import { sendWS } from '../network.js';
 
-const PALETTE = [
-  '#0F172A', '#FFFFFF', '#EF4444', '#F59E0B', '#FACC15',
-  '#10B981', '#0EA5E9', '#6366F1', '#EC4899', '#92400E'
-];
+const INK_COLOR = '#0F172A';
 
 let canvas = null;
 let ctx = null;
 let isDrawing = false;
-let currentColor = '#0F172A';
+let currentColor = INK_COLOR;
 let currentSize = 6;
 let isEraser = false;
 let lastPt = null;
@@ -55,7 +52,7 @@ function drawSegment(stroke) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = stroke.erase ? getCanvasBgColor() : stroke.color;
+  ctx.strokeStyle = stroke.erase ? getCanvasBgColor() : INK_COLOR;
   ctx.lineWidth = (stroke.erase ? stroke.size * 2.2 : stroke.size) * scale;
   ctx.beginPath();
   ctx.moveTo(stroke.x0 * w, stroke.y0 * h);
@@ -91,13 +88,23 @@ export function syncAllStrokes(strokes) {
   redrawAllStrokes();
 }
 
+function formatDrawTime(sec) {
+  const s = Math.max(0, Math.round(Number(sec || 0)));
+  if (s >= 60) {
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m}:${String(rem).padStart(2, '0')}`;
+  }
+  return `${s}s`;
+}
+
 export function updateDrawTimer(timeLeft, totalTime) {
   const timerEl = $('draw-timer');
   const barEl = $('draw-timer-bar-fill');
   if (!timerEl || !barEl) return;
-  const total = totalTime || 60;
+  const total = totalTime || 90;
   const left = Math.max(0, Number(timeLeft || 0));
-  timerEl.textContent = `${left}s`;
+  timerEl.textContent = formatDrawTime(left);
   const pct = Math.max(0, Math.min(100, (left / total) * 100));
   barEl.style.width = `${pct}%`;
   const isUrgent = left <= 10;
@@ -179,13 +186,18 @@ export function renderDrawScreen(resetCanvas = false) {
 
   if ($('draw-letter')) $('draw-letter').textContent = room.currentLetter || '?';
   if ($('draw-round-badge')) $('draw-round-badge').textContent = `R${room.currentRound}/${room.effectiveTotalRounds || room.rules.totalRounds}`;
-  if ($('draw-category-pill')) $('draw-category-pill').textContent = `🎯 ${tCat(ds.category || '')}`;
+  const catPill = $('draw-category-pill');
+  if (catPill) {
+    const hasCat = Boolean(ds.category);
+    catPill.classList.toggle('hidden', !hasCat);
+    if (hasCat) catPill.textContent = `🎯 ${tCat(ds.category)}`;
+  }
 
   const wordBanner = $('draw-word-banner');
   if (wordBanner) {
     if (isPick) {
       wordBanner.textContent = drawer
-        ? `${t('draw_pick_prompt', 'Elige qué dibujar')} (${ds.pickTimeLeft ?? 12}s)`
+        ? `${t('draw_pick_prompt', 'Elige qué dibujar')} (${ds.pickTimeLeft ?? 60}s)`
         : `🎨 ${ds.drawerName} ${t('draw_is_picking', 'está eligiendo palabra…')}`;
       wordBanner.classList.remove('is-secret', 'is-guessed');
     } else if (drawer) {
@@ -215,9 +227,9 @@ export function renderDrawScreen(resetCanvas = false) {
     if (waiterBox) waiterBox.classList.toggle('hidden', drawer);
 
     if (drawer) {
-      if ($('draw-pick-timer')) $('draw-pick-timer').textContent = `${ds.pickTimeLeft ?? 12}s`;
+      if ($('draw-pick-timer')) $('draw-pick-timer').textContent = `${ds.pickTimeLeft ?? 60}s`;
       if ($('draw-pick-meta')) {
-        $('draw-pick-meta').textContent = `${t('draw_letter_label', 'Letra')} ${room.currentLetter} · ${tCat(ds.category || '')}`;
+        $('draw-pick-meta').textContent = `${t('draw_letter_label', 'Letra')} ${room.currentLetter}${ds.category ? ` · ${tCat(ds.category)}` : ''}`;
       }
       const suggWrap = $('draw-suggestions-list');
       if (suggWrap) {
@@ -247,7 +259,8 @@ export function renderDrawScreen(resetCanvas = false) {
         $('draw-waiter-title').textContent = `🎨 ${ds.drawerName} ${t('draw_is_picking', 'está eligiendo palabra…')}`;
       }
       if ($('draw-waiter-sub')) {
-        $('draw-waiter-sub').textContent = `${t('draw_letter_label', 'Letra')} ${room.currentLetter} · 🎯 ${tCat(ds.category || '')} · ${ds.pickTimeLeft ?? 12}s`;
+        const catChunk = ds.category ? ` · 🎯 ${tCat(ds.category)}` : '';
+        $('draw-waiter-sub').textContent = `${t('draw_letter_label', 'Letra')} ${room.currentLetter}${catChunk} · ${ds.pickTimeLeft ?? 60}s`;
       }
     }
     return;
@@ -274,7 +287,7 @@ export function renderDrawScreen(resetCanvas = false) {
     resizeCanvas();
   });
 
-  updateDrawTimer(room.timeLeft, room.rules.roundTime || 60);
+  updateDrawTimer(room.timeLeft, room.rules.roundTime || 90);
   renderDrawGuesses();
 }
 
@@ -337,28 +350,7 @@ export function initDrawView() {
     canvas.addEventListener('pointercancel', endStroke);
   }
 
-  // Render color palette buttons
-  const palEl = $('draw-palette');
-  if (palEl) {
-    palEl.innerHTML = '';
-    PALETTE.forEach((hex, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `draw-color-btn ${idx === 0 ? 'active' : ''}`;
-      btn.style.backgroundColor = hex;
-      btn.setAttribute('aria-label', hex);
-      btn.addEventListener('click', () => {
-        isEraser = false;
-        currentColor = hex;
-        palEl.querySelectorAll('.draw-color-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        $('btn-draw-eraser')?.classList.remove('active');
-      });
-      palEl.appendChild(btn);
-    });
-  }
-
-  // Brush sizes
+  // Brush sizes (monochrome black ink)
   document.querySelectorAll('[data-brush-size]').forEach((btn) => {
     btn.addEventListener('click', () => {
       currentSize = Number(btn.dataset.brushSize) || 6;

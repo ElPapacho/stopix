@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 30 de diciembre de 2026  
-> **Versión en producción:** `stopix-v46` (Fix feed de intentos y ganador real en banner de Adivina + contador de rondas)  
+> **Versión en producción:** `stopix-v47` (Adivina monocromo sin colores, categoría oculta configurable, 1m30s–3m dibujo y 60s selección)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  

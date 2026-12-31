@@ -279,6 +279,11 @@ function attachWebSocketHandlers(wss) {
             .filter(Boolean)
             .slice(0, 15);
         }
+        if (room.gameMode === 'draw') {
+          const rt = Number(nextRules.roundTime);
+          nextRules.roundTime = Number.isFinite(rt) && rt > 0 ? Math.max(30, Math.min(180, Math.round(rt))) : 90;
+          nextRules.showDrawCategory = Boolean(nextRules.showDrawCategory);
+        }
         room.rules = nextRules;
         broadcastRoom(room, 'room_updated');
         return;

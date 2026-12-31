@@ -203,7 +203,8 @@ export function renderLobby() {
   // Tactile Rule Pills
   document.querySelectorAll('.segmented-pills').forEach((group) => {
     const key = group.dataset.ruleKey;
-    const currentVal = String(room.rules[key]);
+    const rawVal = key === 'showDrawCategory' ? Boolean(room.rules[key]) : room.rules[key];
+    const currentVal = String(rawVal);
     group.querySelectorAll('.seg-pill').forEach((pill) => {
       pill.classList.toggle('active', pill.dataset.ruleVal === currentVal);
       pill.disabled = !host;
@@ -345,7 +346,9 @@ export function initLobbyView() {
         const raw = pill.dataset.ruleVal;
         const val = key === 'roundTime'
           ? parseInt(raw, 10)
-          : (key === 'totalRounds' && /^\d+$/.test(raw) ? parseInt(raw, 10) : raw);
+          : key === 'showDrawCategory'
+            ? raw === 'true'
+            : (key === 'totalRounds' && /^\d+$/.test(raw) ? parseInt(raw, 10) : raw);
         playSound('tick');
         if (key === 'scoringMode' && SCORING_PRESETS[val]) {
           updateRules({ scoringMode: val, ...SCORING_PRESETS[val] });

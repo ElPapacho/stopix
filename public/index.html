@@ -21,14 +21,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/base.css?v=46" />
-  <link rel="stylesheet" href="css/home.css?v=46" />
-  <link rel="stylesheet" href="css/rooms.css?v=46" />
-  <link rel="stylesheet" href="css/lobby.css?v=46" />
-  <link rel="stylesheet" href="css/game.css?v=46" />
-  <link rel="stylesheet" href="css/draw.css?v=46" />
-  <link rel="stylesheet" href="css/modals.css?v=46" />
-  <link rel="stylesheet" href="css/light-theme.css?v=46" />
+  <link rel="stylesheet" href="css/base.css?v=47" />
+  <link rel="stylesheet" href="css/home.css?v=47" />
+  <link rel="stylesheet" href="css/rooms.css?v=47" />
+  <link rel="stylesheet" href="css/lobby.css?v=47" />
+  <link rel="stylesheet" href="css/game.css?v=47" />
+  <link rel="stylesheet" href="css/draw.css?v=47" />
+  <link rel="stylesheet" href="css/modals.css?v=47" />
+  <link rel="stylesheet" href="css/light-theme.css?v=47" />
 </head>
 <body>
   <!-- Ambient Animated Arcade Background (GPU-accelerated, Dark & Light Mode adaptive) -->
@@ -331,7 +331,10 @@
               <button type="button" class="seg-pill" data-rule-val="30">30s</button>
               <button type="button" class="seg-pill" data-rule-val="45">45s</button>
               <button type="button" class="seg-pill" data-rule-val="60">60s</button>
-              <button type="button" class="seg-pill" data-rule-val="90">90s</button>
+              <button type="button" class="seg-pill" data-rule-val="90">1m 30s</button>
+              <button type="button" class="seg-pill hidden" data-rule-val="120" data-draw-only="1">2m</button>
+              <button type="button" class="seg-pill hidden" data-rule-val="150" data-draw-only="1">2m 30s</button>
+              <button type="button" class="seg-pill hidden" data-rule-val="180" data-draw-only="1">3m</button>
               <button type="button" class="seg-pill" data-rule-val="0" data-classic-only="1" data-i18n="rule_unlimited">∞ Libre</button>
             </div>
           </div>
@@ -346,6 +349,14 @@
               <button type="button" class="seg-pill" data-rule-val="5">5</button>
               <button type="button" class="seg-pill" data-rule-val="7">7</button>
               <button type="button" class="seg-pill" data-rule-val="10">10</button>
+            </div>
+          </div>
+
+          <div class="rule-pill-group hidden" data-draw-only="1">
+            <label data-i18n="rule_draw_category">Categoría al adivinar</label>
+            <div class="segmented-pills" data-rule-key="showDrawCategory">
+              <button type="button" class="seg-pill" data-rule-val="false" data-i18n="draw_cat_hidden">🔒 Oculta (Solo dibujante)</button>
+              <button type="button" class="seg-pill" data-rule-val="true" data-i18n="draw_cat_visible">👁️ Visible para todos</button>
             </div>
           </div>
 
@@ -483,7 +494,7 @@
             </div>
           </div>
           <div class="play-hud-right">
-            <span id="draw-timer" class="timer-pill">60s</span>
+            <span id="draw-timer" class="timer-pill">1:30</span>
             <button type="button" class="hex-btn" data-open-sound aria-label="Sonido"><span class="sound-icon-sync">🔊</span></button>
             <button type="button" class="hex-btn" data-toggle-theme aria-label="Tema"><span class="theme-icon-sync">☀️</span></button>
             <button type="button" class="hex-btn hex-btn-danger" data-leave-room aria-label="Salir">✕</button>
@@ -498,7 +509,7 @@
       <!-- Phase 1: Word Pick Stage -->
       <section id="draw-pick-stage" class="draw-pick-stage hidden">
         <div id="draw-picker-controls" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
-          <span class="draw-pick-timer-pill">⏳ <span id="draw-pick-timer">12s</span></span>
+          <span class="draw-pick-timer-pill">⏳ <span id="draw-pick-timer">60s</span></span>
           <h2 id="draw-pick-meta" style="font-family:var(--font-display);font-size:1.2rem;">Letra P · Animal</h2>
           <p class="muted-text" data-i18n="draw_pick_prompt">Elige qué dibujar</p>
           <div id="draw-suggestions-list" class="draw-suggestions-list"></div>
@@ -511,7 +522,7 @@
         <div id="draw-waiter-box" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
           <div style="font-size:2.4rem;">🎨</div>
           <h3 id="draw-waiter-title" style="font-family:var(--font-display);">El dibujante está eligiendo palabra…</h3>
-          <p id="draw-waiter-sub" class="muted-text">Letra P · Animal</p>
+          <p id="draw-waiter-sub" class="muted-text">Letra P · 60s</p>
         </div>
       </section>
 
@@ -522,7 +533,6 @@
         </div>
 
         <div id="draw-tools-bar" class="draw-tools-bar hidden">
-          <div id="draw-palette" class="draw-palette"></div>
           <div class="draw-tool-actions">
             <button type="button" class="draw-tool-btn active" data-brush-size="5" title="Fino">●</button>
             <button type="button" class="draw-tool-btn" data-brush-size="11" title="Medio">⬤</button>
@@ -947,7 +957,7 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=46"></script>
-  <script type="module" src="js/main.js?v=46"></script>
+  <script src="i18n.js?v=47"></script>
+  <script type="module" src="js/main.js?v=47"></script>
 </body>
 </html>

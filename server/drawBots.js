@@ -145,7 +145,7 @@ function scheduleBotDrawingTurn(room, botPlayer, drawingEntry, { selectDrawWord,
         }
         handleDrawStroke(room, botPlayer.id, {
           id: seg.id,
-          color: seg.color,
+          color: '#0F172A',
           size: seg.size,
           erase: false,
           x0: Math.max(0.02, Math.min(0.98, seg.x0 + offsetX + jitter())),

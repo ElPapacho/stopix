@@ -23,8 +23,8 @@ const {
   scheduleBotGuesses
 } = require('./drawBots');
 
-const DRAW_PICK_SECONDS = 12;
-const DRAW_DEFAULT_SECONDS = 60;
+const DRAW_PICK_SECONDS = 60;
+const DRAW_DEFAULT_SECONDS = 90;
 const DRAW_RESULTS_SECONDS = 10;
 
 let hooks = {
@@ -235,13 +235,13 @@ function selectDrawWord(room, playerId, rawWord) {
   room.drawState.guessesLog = [];
   room.timeLeft = room.rules.roundTime > 0 ? room.rules.roundTime : DRAW_DEFAULT_SECONDS;
 
-  // Send personalized draw_turn_started so ONLY the drawer sees secretWord
+  // Send personalized draw_turn_started so ONLY the drawer sees secretWord (and category if hidden)
   for (const p of room.players) {
     if (!p.isBot && p.ws && p.ws.readyState === 1) {
       const payload = {
         type: 'draw_turn_started',
         secretWord: p.id === room.drawState.drawerId ? word : undefined,
-        room: require('./helpers').sanitizeRoomState(room)
+        room: require('./helpers').sanitizeRoomState(room, p.id)
       };
       p.ws.send(JSON.stringify(payload));
     }
@@ -272,10 +272,10 @@ function handleDrawStroke(room, playerId, stroke) {
   if (playerId !== room.drawState.drawerId) return;
   if (!stroke || typeof stroke !== 'object') return;
 
-  // Store bounded normalized stroke (0..1 coordinates) for reconnect replay & undo
+  // Store bounded normalized stroke (0..1 coordinates) — monochrome black ink for Draw & Guess
   const cleanStroke = {
     id: String(stroke.id || Date.now()).slice(0, 20),
-    color: String(stroke.color || '#F8FAFC').slice(0, 16),
+    color: '#0F172A',
     size: Math.max(2, Math.min(28, Number(stroke.size) || 5)),
     erase: !!stroke.erase,
     x0: Math.max(0, Math.min(1, Number(stroke.x0) || 0)),

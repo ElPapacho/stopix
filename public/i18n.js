@@ -3121,8 +3121,31 @@
     uk: { rounds_all_1: 'Усі 1×', rounds_all_2: 'Усі 2×', rounds_all_3: 'Усі 3×' }
   };
 
+  const EXTRA_UI_V47 = {
+    es: { rule_draw_category: 'Categoría al adivinar', draw_cat_hidden: '🔒 Oculta (Solo dibujante)', draw_cat_visible: '👁️ Visible para todos' },
+    en: { rule_draw_category: 'Category for guessers', draw_cat_hidden: '🔒 Hidden (Drawer only)', draw_cat_visible: '👁️ Visible to all' },
+    pt: { rule_draw_category: 'Categoria ao adivinhar', draw_cat_hidden: '🔒 Oculta (Só desenhista)', draw_cat_visible: '👁️ Visível para todos' },
+    fr: { rule_draw_category: 'Catégorie pour deviner', draw_cat_hidden: '🔒 Cachée (Dessinateur)', draw_cat_visible: '👁️ Visible par tous' },
+    de: { rule_draw_category: 'Kategorie beim Raten', draw_cat_hidden: '🔒 Versteckt (Nur Zeichner)', draw_cat_visible: '👁️ Für alle sichtbar' },
+    it: { rule_draw_category: 'Categoria per chi indovina', draw_cat_hidden: '🔒 Nascosta (Solo disegnatore)', draw_cat_visible: '👁️ Visibile a tutti' },
+    ru: { rule_draw_category: 'Категория при угадывании', draw_cat_hidden: '🔒 Скрыта (Только художник)', draw_cat_visible: '👁️ Видна всем' },
+    zh: { rule_draw_category: '猜词时显示类别', draw_cat_hidden: '🔒 隐藏（仅画家可见）', draw_cat_visible: '👁️ 所有人可见' },
+    ja: { rule_draw_category: '回答者へのカテゴリ表示', draw_cat_hidden: '🔒 非表示（描き手のみ）', draw_cat_visible: '👁️ 全員に表示' },
+    ko: { rule_draw_category: '카테고리 표시', draw_cat_hidden: '🔒 숨김 (출제자만)', draw_cat_visible: '👁️ 모두에게 표시' },
+    ar: { rule_draw_category: 'الفئة للمخمّنين', draw_cat_hidden: '🔒 مخفية (للرسام فقط)', draw_cat_visible: '👁️ مرئية للجميع' },
+    hi: { rule_draw_category: 'अनुमान के लिए श्रेणी', draw_cat_hidden: '🔒 छिपी हुई (केवल चित्रकार)', draw_cat_visible: '👁️ सभी को दिखाई दे' },
+    tr: { rule_draw_category: 'Tahmin kategorisi', draw_cat_hidden: '🔒 Gizli (Sadece çizen)', draw_cat_visible: '👁️ Herkese açık' },
+    nl: { rule_draw_category: 'Categorie bij raden', draw_cat_hidden: '🔒 Verborgen (Alleen tekenaar)', draw_cat_visible: '👁️ Zichtbaar voor iedereen' },
+    pl: { rule_draw_category: 'Kategoria przy zgadywaniu', draw_cat_hidden: '🔒 Ukryta (Tylko rysujący)', draw_cat_visible: '👁️ Widoczna dla wszystkich' },
+    id: { rule_draw_category: 'Kategori penebak', draw_cat_hidden: '🔒 Tersembunyi (Hanya penggambar)', draw_cat_visible: '👁️ Terlihat semua' },
+    vi: { rule_draw_category: 'Chủ đề khi đoán', draw_cat_hidden: '🔒 Ẩn (Chỉ người vẽ)', draw_cat_visible: '👁️ Hiện cho mọi người' },
+    th: { rule_draw_category: 'หมวดหมู่สำหรับคนทาย', draw_cat_hidden: '🔒 ซ่อน (เฉพาะคนวาด)', draw_cat_visible: '👁️ แสดงให้ทุกคนเห็น' },
+    sv: { rule_draw_category: 'Kategori för gissare', draw_cat_hidden: '🔒 Dold (Endast ritare)', draw_cat_visible: '👁️ Synlig för alla' },
+    uk: { rule_draw_category: 'Категорія для гравців', draw_cat_hidden: '🔒 Прихована (Лише художник)', draw_cat_visible: '👁️ Видима всім' }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {});
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {}, EXTRA_UI_V47[code] || {});
   });
   Object.keys(EXTRA_CATS_V42).forEach((code) => {
     if (CATS[code]) Object.assign(CATS[code], EXTRA_CATS_V42[code]);

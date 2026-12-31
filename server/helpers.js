@@ -34,11 +34,13 @@ function generateRoomCode() {
 }
 
 function defaultRules(gameMode = 'classic') {
+  const isDraw = gameMode === 'draw';
   return {
-    categories: gameMode === 'draw' ? [...DRAW_DEFAULT_CATEGORIES] : [...DEFAULT_CATEGORIES],
+    categories: isDraw ? [...DRAW_DEFAULT_CATEGORIES] : [...DEFAULT_CATEGORIES],
     minToStop: 'all', // '0' = libre, 'half' = mitad, 'all' = todas
-    roundTime: 60, // seconds, 0 = sin límite
-    totalRounds: gameMode === 'draw' ? 'all1' : 5,
+    roundTime: isDraw ? 90 : 60, // seconds (draw default 90s, max 180s; classic default 60s, 0 = sin límite)
+    totalRounds: isDraw ? 'all1' : 5,
+    showDrawCategory: false, // Draw mode: false = solo el dibujante ve la categoría
     scoringMode: 'classic', // 'classic' | 'arcade' | 'strict' | 'custom'
     ptsUnique: 10,
     ptsDuplicate: 5,
@@ -81,6 +83,9 @@ function sanitizeRoomState(room, viewerId = null) {
   const maxPlayers = room.isPublic ? 10 : 20;
   const ds = room.drawState;
   const isDrawPhase = room.phase === 'draw_pick' || room.phase === 'drawing';
+  const canSeeDrawCategory = Boolean(
+    ds && ((viewerId && viewerId === ds.drawerId) || room.rules?.showDrawCategory)
+  );
   return {
     code: room.code,
     hostId: room.hostId,
@@ -105,7 +110,7 @@ function sanitizeRoomState(room, viewerId = null) {
       ? {
           drawerId: ds.drawerId,
           drawerName: ds.drawerName,
-          category: ds.category,
+          category: canSeeDrawCategory ? ds.category : '',
           pickTimeLeft: ds.pickTimeLeft,
           maskedHint: ds.maskedHint || '',
           guessedIds: ds.guessedIds || [],

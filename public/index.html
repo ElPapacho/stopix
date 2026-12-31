@@ -21,14 +21,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/base.css?v=58" />
-  <link rel="stylesheet" href="css/home.css?v=58" />
-  <link rel="stylesheet" href="css/rooms.css?v=58" />
-  <link rel="stylesheet" href="css/lobby.css?v=58" />
-  <link rel="stylesheet" href="css/game.css?v=58" />
-  <link rel="stylesheet" href="css/draw.css?v=58" />
-  <link rel="stylesheet" href="css/modals.css?v=58" />
-  <link rel="stylesheet" href="css/light-theme.css?v=58" />
+  <link rel="stylesheet" href="css/base.css?v=59" />
+  <link rel="stylesheet" href="css/home.css?v=59" />
+  <link rel="stylesheet" href="css/rooms.css?v=59" />
+  <link rel="stylesheet" href="css/lobby.css?v=59" />
+  <link rel="stylesheet" href="css/game.css?v=59" />
+  <link rel="stylesheet" href="css/draw.css?v=59" />
+  <link rel="stylesheet" href="css/modals.css?v=59" />
+  <link rel="stylesheet" href="css/light-theme.css?v=59" />
 </head>
 <body>
   <!-- Ambient Animated Arcade Background (GPU-accelerated, Dark & Light Mode adaptive) -->
@@ -862,6 +862,21 @@
     </div>
   </div>
 
+  <!-- MODAL: CONFIRM EXIT APP (HOME BACK BUTTON) -->
+  <div id="modal-confirm-exit" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Confirmar salida de la app">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3 data-i18n="exit_app_title">🚪 ¿Salir de STOPIX?</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-confirm-exit" aria-label="Cancelar">✕</button>
+      </div>
+      <p class="muted-text" data-i18n="exit_app_msg">¿Seguro que quieres salir de la aplicación?</p>
+      <div class="confirm-actions-row">
+        <button type="button" class="btn btn-ghost btn-lg" data-close-modal="modal-confirm-exit" data-i18n="btn_cancel">Cancelar</button>
+        <button type="button" id="btn-confirm-exit-yes" class="btn btn-danger-solid btn-lg" data-i18n="btn_leave_yes">Sí, salir</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: GRADUABLE VOLUME CONTROL -->
   <div id="modal-sound" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Control de volumen">
     <div class="modal-sheet modal-sheet-sm">
@@ -964,7 +979,7 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=58"></script>
-  <script type="module" src="js/main.js?v=58"></script>
+  <script src="i18n.js?v=59"></script>
+  <script type="module" src="js/main.js?v=59"></script>
 </body>
 </html>

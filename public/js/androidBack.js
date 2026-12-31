@@ -5,17 +5,17 @@
 // 2) Game Over -> returns cleanly to Home (leaveCurrentRoom)
 // 3) Active room (lobby/play/draw/voting/results) -> prompts leave confirmation
 // 4) Rooms / Private views -> returns cleanly to Home
-// 5) Home -> requires double-tap Back within 2s to exit (prevents accidental exit)
+// 5) Home -> opens exit confirmation modal ("¿Salir de STOPIX?")
 // =========================================================
-import { state, views } from './store.js';
-import { showView, showToast } from './ui.js';
-import { t } from './i18nClient.js';
+import { state, $, views } from './store.js';
+import { showView, openModal, closeModal } from './ui.js';
 import { requestLeaveRoom, leaveCurrentRoom } from './network.js';
 
 let guardArmed = false;
-let lastHomeBackAt = 0;
+let allowExit = false;
 
 function armBackGuard() {
+  if (allowExit) return;
   if (typeof window === 'undefined' || !window.history || !window.history.pushState) return;
   if (guardArmed && window.history.state && window.history.state.stopixGuard === 2) return;
   try {
@@ -36,10 +36,27 @@ export function initAndroidBackHandler() {
   // Expose hook so showView() and openModal() re-arm inside user gestures
   window.__stopixArmBackGuard = armBackGuard;
 
+  // Confirm exit from Home modal
+  $('btn-confirm-exit-yes')?.addEventListener('click', () => {
+    allowExit = true;
+    closeModal('modal-confirm-exit');
+    try {
+      window.close();
+    } catch {
+      // ignore if browser blocks window.close()
+    }
+    try {
+      window.history.go(-2);
+    } catch {
+      window.history.back();
+    }
+  });
+
   // Initial seed + re-arm on first/any real user gesture (required by Chrome Android's
   // History Manipulation Intervention so Back never skips our guard state!)
   armBackGuard();
   const gestureArm = () => {
+    if (allowExit) return;
     guardArmed = false;
     armBackGuard();
   };
@@ -47,6 +64,7 @@ export function initAndroidBackHandler() {
   document.addEventListener('click', gestureArm, { passive: true, capture: true });
 
   window.addEventListener('popstate', () => {
+    if (allowExit) return;
     guardArmed = false;
 
     // 1. If any modal is open, close the topmost open modal (same as tapping X / Cancel)
@@ -78,13 +96,8 @@ export function initAndroidBackHandler() {
       return;
     }
 
-    // 5. On Home screen: require double Back within 2 seconds to exit so users aren't kicked out accidentally
-    const now = Date.now();
-    if (now - lastHomeBackAt < 2000) {
-      return;
-    }
-    lastHomeBackAt = now;
+    // 5. On Home screen: open confirmation modal asking if they really want to exit
     armBackGuard();
-    showToast(t('back_exit_hint', 'Pulsa Atrás otra vez para salir'));
+    openModal('modal-confirm-exit');
   });
 }

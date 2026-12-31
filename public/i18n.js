@@ -3145,26 +3145,26 @@
   };
 
   const EXTRA_UI_V58 = {
-    es: { back_exit_hint: 'Pulsa Atrás otra vez para salir' },
-    en: { back_exit_hint: 'Press Back again to exit' },
-    pt: { back_exit_hint: 'Pressione Voltar novamente para sair' },
-    fr: { back_exit_hint: 'Appuyez encore sur Retour pour quitter' },
-    de: { back_exit_hint: 'Zum Beenden erneut Zurück drücken' },
-    it: { back_exit_hint: 'Premi ancora Indietro per uscire' },
-    ru: { back_exit_hint: 'Нажмите «Назад» ещё раз для выхода' },
-    zh: { back_exit_hint: '再按一次返回键退出' },
-    ja: { back_exit_hint: '終了するにはもう一度戻るを押してください' },
-    ko: { back_exit_hint: '종료하려면 뒤로가기를 한 번 더 누르세요' },
-    ar: { back_exit_hint: 'اضغط رجوع مرة أخرى للخروج' },
-    hi: { back_exit_hint: 'बाहर निकलने के लिए फिर से बैक दबाएँ' },
-    tr: { back_exit_hint: 'Çıkmak için Geri tuşuna tekrar basın' },
-    nl: { back_exit_hint: 'Druk nogmaals op Terug om af te sluiten' },
-    pl: { back_exit_hint: 'Naciśnij Wstecz ponownie, aby wyjść' },
-    id: { back_exit_hint: 'Tekan Kembali lagi untuk keluar' },
-    vi: { back_exit_hint: 'Nhấn Quay lại lần nữa để thoát' },
-    th: { back_exit_hint: 'กดย้อนกลับอีกครั้งเพื่อออก' },
-    sv: { back_exit_hint: 'Tryck Tillbaka igen för att avsluta' },
-    uk: { back_exit_hint: 'Натисніть «Назад» ще раз, щоб вийти' }
+    es: { back_exit_hint: 'Pulsa Atrás otra vez para salir', exit_app_title: '🚪 ¿Salir de STOPIX?', exit_app_msg: '¿Seguro que quieres salir de la aplicación?' },
+    en: { back_exit_hint: 'Press Back again to exit', exit_app_title: '🚪 Exit STOPIX?', exit_app_msg: 'Are you sure you want to exit the app?' },
+    pt: { back_exit_hint: 'Pressione Voltar novamente para sair', exit_app_title: '🚪 Sair do STOPIX?', exit_app_msg: 'Tem certeza de que deseja sair do aplicativo?' },
+    fr: { back_exit_hint: 'Appuyez encore sur Retour pour quitter', exit_app_title: '🚪 Quitter STOPIX ?', exit_app_msg: 'Voulez-vous vraiment quitter l’application ?' },
+    de: { back_exit_hint: 'Zum Beenden erneut Zurück drücken', exit_app_title: '🚪 STOPIX beenden?', exit_app_msg: 'Möchtest du die App wirklich verlassen?' },
+    it: { back_exit_hint: 'Premi ancora Indietro per uscire', exit_app_title: '🚪 Uscire da STOPIX?', exit_app_msg: 'Sei sicuro di voler uscire dall’app?' },
+    ru: { back_exit_hint: 'Нажмите «Назад» ещё раз для выхода', exit_app_title: '🚪 Выйти из STOPIX?', exit_app_msg: 'Вы уверены, что хотите выйти из приложения?' },
+    zh: { back_exit_hint: '再按一次返回键退出', exit_app_title: '🚪 退出 STOPIX？', exit_app_msg: '确定要退出应用吗？' },
+    ja: { back_exit_hint: '終了するにはもう一度戻るを押してください', exit_app_title: '🚪 STOPIXを終了しますか？', exit_app_msg: 'アプリを終了してもよろしいですか？' },
+    ko: { back_exit_hint: '종료하려면 뒤로가기를 한 번 더 누르세요', exit_app_title: '🚪 STOPIX를 종료할까요?', exit_app_msg: '앱에서 나가시겠습니까?' },
+    ar: { back_exit_hint: 'اضغط رجوع مرة أخرى للخروج', exit_app_title: '🚪 الخروج من STOPIX؟', exit_app_msg: 'هل أنت متأكد أنك تريد الخروج من التطبيق؟' },
+    hi: { back_exit_hint: 'बाहर निकलने के लिए फिर से बैक दबाएँ', exit_app_title: '🚪 STOPIX से बाहर निकलें?', exit_app_msg: 'क्या आप वाकई ऐप से बाहर निकलना चाहते हैं?' },
+    tr: { back_exit_hint: 'Çıkmak için Geri tuşuna tekrar basın', exit_app_title: '🚪 STOPIX’ten çıkılsın mı?', exit_app_msg: 'Uygulamadan çıkmak istediğinize emin misiniz?' },
+    nl: { back_exit_hint: 'Druk nogmaals op Terug om af te sluiten', exit_app_title: '🚪 STOPIX verlaten?', exit_app_msg: 'Weet je zeker dat je de app wilt verlaten?' },
+    pl: { back_exit_hint: 'Naciśnij Wstecz ponownie, aby wyjść', exit_app_title: '🚪 Wyjść ze STOPIX?', exit_app_msg: 'Czy na pewno chcesz opuścić aplikację?' },
+    id: { back_exit_hint: 'Tekan Kembali lagi untuk keluar', exit_app_title: '🚪 Keluar dari STOPIX?', exit_app_msg: 'Yakin ingin keluar dari aplikasi?' },
+    vi: { back_exit_hint: 'Nhấn Quay lại lần nữa để thoát', exit_app_title: '🚪 Thoát STOPIX?', exit_app_msg: 'Bạn có chắc muốn thoát ứng dụng không?' },
+    th: { back_exit_hint: 'กดย้อนกลับอีกครั้งเพื่อออก', exit_app_title: '🚪 ออกจาก STOPIX?', exit_app_msg: 'คุณแน่ใจหรือไม่ว่าต้องการออกจากแอป?' },
+    sv: { back_exit_hint: 'Tryck Tillbaka igen för att avsluta', exit_app_title: '🚪 Lämna STOPIX?', exit_app_msg: 'Är du säker på att du vill lämna appen?' },
+    uk: { back_exit_hint: 'Натисніть «Назад» ще раз, щоб вийти', exit_app_title: '🚪 Вийти зі STOPIX?', exit_app_msg: 'Ви впевнені, що хочете вийти з додатку?' }
   };
 
   Object.keys(EXTRA_UI).forEach((code) => {

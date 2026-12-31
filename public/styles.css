@@ -3999,3 +3999,88 @@ html[data-theme="light"] .official-countdown-bar {
   color: #92400E;
 }
 
+/* Compact Expandable Accordion Room Cards */
+.room-card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.room-card-toggle {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+.room-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.room-card-meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.room-expand-chevron {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--amber);
+  margin-left: 2px;
+}
+
+.room-card-details {
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeSlideDown 0.18s ease-out;
+}
+
+.room-topics-full {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.room-topics-full strong {
+  color: var(--text-primary);
+}
+
+.room-card-rich.expanded {
+  border-color: var(--amber);
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+html[data-theme="light"] .room-card-details {
+  border-top-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .room-card-rich.expanded {
+  border-color: #D97706;
+}
+
+

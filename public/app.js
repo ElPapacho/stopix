@@ -1043,16 +1043,23 @@
     }
   }
 
-  // Public & Private Rooms Browser (with Quick-Info Rules Cards)
+  // Public & Private Rooms Browser (Compact Expandable Accordion Cards)
   let selectedRoomsFilter = 'public'; // 'public' | 'private'
   let cachedPublicRooms = [];
   let cachedPrivateRooms = [];
+  let expandedRoomCode = null;
 
   function formatRoomRuleScore(mode) {
-    if (mode === 'arcade') return '⚡ Arcade';
-    if (mode === 'strict') return '⚔️ Estricta';
+    if (mode === 'arcade') return '⚡ Arcade (+5 STOP)';
+    if (mode === 'strict') return '⚔️ Estricta (-2)';
     if (mode === 'custom') return '⚙️ Personalizada';
-    return '⭐ Clásica 10/5';
+    return '⭐ Clásica (10/5)';
+  }
+
+  function formatMinToStop(val) {
+    if (val === '0' || val === 0) return '✋ STOP: Libre';
+    if (val === 'half') return '✋ STOP: Mitad';
+    return '✋ STOP: Todas (100%)';
   }
 
   function renderRoomsList() {
@@ -1082,8 +1089,9 @@
 
     listEl.innerHTML = '';
     rooms.forEach((r) => {
+      const isExpanded = expandedRoomCode === r.code;
       const card = document.createElement('div');
-      card.className = `room-card-rich ${r.isOfficial ? 'is-official' : ''}`;
+      card.className = `room-card-rich ${r.isOfficial ? 'is-official' : ''} ${isExpanded ? 'expanded' : ''}`;
 
       let statusHtml = '';
       if (r.phase === 'lobby') {
@@ -1093,19 +1101,16 @@
           statusHtml = `<span class="room-status-badge waiting">🟢 En espera</span>`;
         }
       } else {
-        statusHtml = `<span class="room-status-badge playing">🎮 Ronda ${r.currentRound}/${r.totalRounds}</span>`;
+        statusHtml = `<span class="room-status-badge playing">🎮 R${r.currentRound}/${r.totalRounds}</span>`;
       }
 
       const pinBadge = !r.isPublic && r.hasPin
         ? `<span class="room-status-badge pin">🔑 PIN</span>`
         : '';
 
-      const valLabel = r.validationMode === 'auto' ? '🤖 Auto' : '🗳️ Votación';
-      const timeLabel = r.roundTime > 0 ? `⏱ ${r.roundTime}s` : '⏱ ∞';
-      const previewTopics = (r.categoriesPreview || []).map((c) => tCat(c)).join(' · ');
-      const extraMore = r.categoriesCount > (r.categoriesPreview || []).length
-        ? ` +${r.categoriesCount - r.categoriesPreview.length}`
-        : '';
+      const valLabel = r.validationMode === 'auto' ? '🤖 Automática' : '🗳️ Votación';
+      const timeShort = r.roundTime > 0 ? `${r.roundTime}s` : '∞';
+      const allCats = (r.categories && r.categories.length ? r.categories : r.categoriesPreview || []).map((c) => tCat(c));
 
       const canJoin = r.phase === 'lobby' && r.playerCount < r.maxPlayers;
       const btnLabel = !canJoin
@@ -1113,30 +1118,47 @@
         : (r.hasPin ? `🔑 ${t('btn_enter', 'Entrar')}` : t('btn_enter', 'Entrar →'));
 
       card.innerHTML = `
-        <div class="room-card-top">
-          <div class="room-card-title-group">
-            <strong class="room-card-name">${escapeHtml(r.name)}</strong>
-            ${pinBadge}
-          </div>
-          ${statusHtml}
-        </div>
-        <div class="room-rule-pills">
-          <span class="room-rule-pill">👥 ${r.playerCount}/${r.maxPlayers}</span>
-          <span class="room-rule-pill">🎯 ${r.categoriesCount} temas</span>
-          <span class="room-rule-pill">${timeLabel}</span>
-          <span class="room-rule-pill">🔁 ${r.totalRounds} rondas</span>
-          <span class="room-rule-pill">${valLabel}</span>
-          <span class="room-rule-pill">${formatRoomRuleScore(r.scoringMode)}</span>
-        </div>
-        <div class="room-card-bottom">
-          <span class="room-topics-preview">${escapeHtml(previewTopics + extraMore)}</span>
+        <div class="room-card-summary">
+          <button type="button" class="room-card-toggle" aria-expanded="${isExpanded ? 'true' : 'false'}">
+            <div class="room-card-title-row">
+              <strong class="room-card-name">${escapeHtml(r.name)}</strong>
+              ${pinBadge}
+            </div>
+            <div class="room-card-meta-line">
+              <span>👥 ${r.playerCount}/${r.maxPlayers} · ${r.categoriesCount} temas · ${timeShort}</span>
+              ${statusHtml}
+              <span class="room-expand-chevron" aria-hidden="true">${isExpanded ? '▴' : '▾'}</span>
+            </div>
+          </button>
           <button type="button" class="btn ${r.hasPin ? 'btn-amber' : 'btn-emerald'} room-join-btn" ${canJoin ? '' : 'disabled'}>${escapeHtml(btnLabel)}</button>
+        </div>
+        <div class="room-card-details ${isExpanded ? '' : 'hidden'}">
+          <div class="room-rule-pills">
+            <span class="room-rule-pill">⏱ ${timeShort}</span>
+            <span class="room-rule-pill">🔁 ${r.totalRounds} rondas</span>
+            <span class="room-rule-pill">${valLabel}</span>
+            <span class="room-rule-pill">${formatRoomRuleScore(r.scoringMode)}</span>
+            <span class="room-rule-pill">${formatMinToStop(r.minToStop)}</span>
+          </div>
+          <div class="room-topics-full">
+            <strong>🎯 Temas (${r.categoriesCount}):</strong> ${escapeHtml(allCats.join(' · '))}
+          </div>
         </div>
       `;
 
+      const toggleBtn = card.querySelector('.room-card-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          playSound('tick');
+          expandedRoomCode = expandedRoomCode === r.code ? null : r.code;
+          renderRoomsList();
+        });
+      }
+
       const joinBtn = card.querySelector('.room-join-btn');
       if (joinBtn && canJoin) {
-        joinBtn.addEventListener('click', () => {
+        joinBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
           playSound('tick');
           readProfile();
           connectWS(() => {

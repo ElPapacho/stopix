@@ -839,6 +839,7 @@ const server = http.createServer((req, res) => {
         playerCount: activePlayers,
         maxPlayers,
         categoriesCount: room.rules.categories.length,
+        categories: room.rules.categories,
         categoriesPreview: room.rules.categories.slice(0, 4),
         roundTime: room.rules.roundTime,
         scoringMode: room.rules.scoringMode,
@@ -897,7 +898,7 @@ const server = http.createServer((req, res) => {
     const headers = {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream'
     };
-    if (urlPath === '/manifest.json' || urlPath === '/sw.js') {
+    if (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json') {
       headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
     }
     res.writeHead(200, headers);

@@ -458,6 +458,30 @@
     return (map && map[catName]) || catName;
   }
 
+  function tAvatarName(av) {
+    if (!av) return '';
+    if (currentLang === 'es') return av.name;
+    const pack = getI18nPack();
+    const map = pack.AVATAR_NAMES && pack.AVATAR_NAMES[currentLang];
+    return (map && map[av.id]) || av.name;
+  }
+
+  function tPackName(packObj) {
+    if (!packObj) return '';
+    if (currentLang === 'es') return packObj.name;
+    const pack = getI18nPack();
+    const map = pack.PACK_NAMES && pack.PACK_NAMES[currentLang];
+    return (map && map[packObj.id]) || packObj.name;
+  }
+
+  function tVariantName(v) {
+    if (!v) return '';
+    if (currentLang === 'es') return v.name;
+    const pack = getI18nPack();
+    const map = pack.VARIANT_NAMES && pack.VARIANT_NAMES[currentLang];
+    return (map && map[v.id]) || v.name;
+  }
+
   function renderLanguageGrid() {
     const grid = $('language-grid');
     if (!grid) return;
@@ -502,6 +526,8 @@
       const val = t(key, el.getAttribute('placeholder') || '');
       if (val) el.setAttribute('placeholder', val);
     });
+
+    renderAvatarPicker();
 
     // Re-render dynamic views so translated categories and rules reflect immediately
     if (state.room) {
@@ -1027,7 +1053,7 @@
       const data = await res.json();
       const rooms = data.rooms || [];
       if (!rooms.length) {
-        listEl.innerHTML = '<div class="empty-rooms-msg">No hay salas públicas abiertas. ¡Crea la primera arriba!</div>';
+        listEl.innerHTML = `<div class="empty-rooms-msg">${escapeHtml(t('empty_rooms', 'No hay salas públicas abiertas. ¡Crea la primera arriba!'))}</div>`;
         return;
       }
       listEl.innerHTML = '';
@@ -1039,7 +1065,7 @@
             <strong>${escapeHtml(r.name)}</strong>
             <span class="public-room-meta">👥 ${r.playerCount}/${r.maxPlayers} · ${r.categoriesCount} temas · ${r.roundTime > 0 ? r.roundTime + 's' : 'Sin tiempo'}</span>
           </div>
-          <button type="button" class="btn btn-emerald">Entrar</button>
+          <button type="button" class="btn btn-emerald">${escapeHtml(t('btn_enter', 'Entrar'))}</button>
         `;
         card.querySelector('button').addEventListener('click', () => {
           readProfile();
@@ -1063,6 +1089,7 @@
   // Avatar Showcase & Modal Picker
   function renderAvatarPicker() {
     const av = getAvatar(state.selectedAvatar);
+    const avName = tAvatarName(av);
     const homePreview = $('avatar-preview-box');
     if (homePreview) {
       homePreview.innerHTML = renderAvatarImg(state.selectedAvatar, state.selectedVariant, 'avatar-sprite');
@@ -1070,7 +1097,7 @@
     const label = $('avatar-selected-label');
     if (label) {
       const v = getVariant(state.selectedVariant);
-      label.textContent = v.id === 'base' ? av.name : `${av.name} · ${v.name}`;
+      label.textContent = v.id === 'base' ? avName : `${avName} · ${tVariantName(v)}`;
     }
 
     const modalPreview = $('modal-avatar-preview');
@@ -1080,24 +1107,25 @@
     const modalName = $('modal-avatar-name');
     if (modalName) {
       const v = getVariant(state.selectedVariant);
-      modalName.textContent = v.id === 'base' ? av.name : `${av.name} (${v.name})`;
+      modalName.textContent = v.id === 'base' ? avName : `${avName} (${tVariantName(v)})`;
     }
     const modalPack = $('modal-avatar-pack');
     if (modalPack) {
       const pObj = state.avatarPacks.find((p) => p.id === av.pack);
-      if (pObj) modalPack.textContent = pObj.name;
+      if (pObj) modalPack.textContent = tPackName(pObj);
     }
 
     const varContainer = $('avatar-variant-picker');
     if (varContainer) {
       varContainer.innerHTML = '';
       state.avatarVariants.forEach((v) => {
+        const vName = tVariantName(v);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `variant-dot ${state.selectedVariant === v.id ? 'selected' : ''}`;
         btn.style.backgroundColor = v.swatch;
-        btn.title = v.name;
-        btn.setAttribute('aria-label', v.name);
+        btn.title = vName;
+        btn.setAttribute('aria-label', vName);
         btn.addEventListener('click', () => {
           state.selectedVariant = v.id;
           saveProfile();
@@ -1115,7 +1143,7 @@
         const tab = document.createElement('button');
         tab.type = 'button';
         tab.className = `pack-tab ${state.selectedPack === pack.id ? 'active' : ''}`;
-        tab.textContent = `${pack.name} (${count})`;
+        tab.textContent = `${tPackName(pack)} (${count})`;
         tab.addEventListener('click', () => {
           state.selectedPack = pack.id;
           saveProfile();
@@ -1133,7 +1161,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `avatar-option ${state.selectedAvatar === item.id ? 'selected' : ''}`;
-        btn.innerHTML = `${renderAvatarImg(item.id, state.selectedVariant, 'avatar-sprite-card')}<span class="avatar-name">${escapeHtml(item.name)}</span>`;
+        btn.innerHTML = `${renderAvatarImg(item.id, state.selectedVariant, 'avatar-sprite-card')}<span class="avatar-name">${escapeHtml(tAvatarName(item))}</span>`;
         btn.addEventListener('click', () => {
           state.selectedAvatar = item.id;
           saveProfile();
@@ -1377,7 +1405,19 @@
     }
   }
 
+  let letterRevealToken = 0;
+  let letterRevealTimers = [];
+
+  function cancelLetterReveal() {
+    letterRevealToken += 1;
+    letterRevealTimers.forEach((id) => clearTimeout(id));
+    letterRevealTimers = [];
+  }
+
   function runLetterReveal(targetLetter, roundNum) {
+    cancelLetterReveal();
+    const myToken = letterRevealToken;
+
     const overlay = $('letter-reveal-overlay');
     const frame = $('reveal-hex-frame');
     const charEl = $('reveal-letter-char');
@@ -1388,7 +1428,11 @@
       return;
     }
 
-    const pool = (state.allLetters && state.allLetters.length ? state.allLetters : 'ABCDEFGHIJKLMNOPRSTUV'.split(''));
+    const excluded = new Set((state.room && state.room.rules && state.room.rules.excludedLetters) || []);
+    const basePool = state.allLetters && state.allLetters.length ? state.allLetters : 'ABCDEFGHIJKLMNOPRSTUV'.split('');
+    const activePool = basePool.filter((l) => !excluded.has(l));
+    const pool = activePool.length >= 2 ? activePool : basePool;
+
     overlay.classList.remove('hidden', 'exiting');
     frame.classList.remove('locked', 'fly-up');
     charEl.classList.add('spinning');
@@ -1398,10 +1442,25 @@
     let step = 0;
     let lastRand = '';
     const delays = [60, 65, 70, 80, 95, 115, 145, 185, 240, 320, 420, 540];
+    const schedule = (fn, ms) => {
+      const id = setTimeout(() => {
+        if (myToken !== letterRevealToken) return;
+        fn();
+      }, ms);
+      letterRevealTimers.push(id);
+    };
+
     const tick = () => {
+      if (myToken !== letterRevealToken) return;
+      const authLetter = (state.room && state.room.currentLetter) || targetLetter;
+
       if (step < delays.length) {
         let nextChar = pool[Math.floor(Math.random() * pool.length)];
         if (pool.length > 1 && nextChar === lastRand) {
+          nextChar = pool[(pool.indexOf(nextChar) + 1) % pool.length];
+        }
+        // Never flash the real target letter on the final decoy tick right before locking
+        if (step === delays.length - 1 && pool.length > 1 && nextChar === authLetter) {
           nextChar = pool[(pool.indexOf(nextChar) + 1) % pool.length];
         }
         lastRand = nextChar;
@@ -1414,19 +1473,21 @@
           playSound('tick');
         }
         const wait = delays[step++];
-        setTimeout(tick, wait);
+        schedule(tick, wait);
       } else {
-        // Land on the real letter!
+        // Always lock onto the authoritative room letter and sync the board badge
+        const finalLetter = (state.room && state.room.currentLetter) || targetLetter;
         charEl.classList.remove('spinning');
-        charEl.textContent = targetLetter;
+        charEl.textContent = finalLetter;
+        if ($('play-letter')) $('play-letter').textContent = finalLetter;
         frame.classList.add('locked');
-        if (subEl) subEl.textContent = `¡Letra ${targetLetter}!`;
+        if (subEl) subEl.textContent = `¡Letra ${finalLetter}!`;
         playSound('start');
 
-        setTimeout(() => {
+        schedule(() => {
           frame.classList.add('fly-up');
           overlay.classList.add('exiting');
-          setTimeout(() => {
+          schedule(() => {
             overlay.classList.add('hidden');
             overlay.classList.remove('exiting');
             frame.classList.remove('locked', 'fly-up');
@@ -2198,6 +2259,8 @@
       }
       if (createHex) createHex.textContent = createAsPublic ? '🌐' : '🔒';
       if (createLabel) {
+        const key = createAsPublic ? 'btn_create_public' : 'btn_create_private';
+        createLabel.dataset.i18n = key;
         createLabel.textContent = createAsPublic
           ? t('btn_create_public', 'CREAR SALA PÚBLICA')
           : t('btn_create_private', 'CREAR SALA PRIVADA');

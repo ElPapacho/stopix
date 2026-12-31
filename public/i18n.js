@@ -26,7 +26,7 @@
   const UI = {
     es: {
       lang_modal_title: '🌐 Idioma / Language',
-      lang_modal_sub: 'Elige tu idioma preferido (se guarda automáticamente):',
+      lang_modal_sub: 'Elige tu idioma preferido:',
       nickname_placeholder: 'Tu apodo...',
       room_code_placeholder: 'CÓDIGO DE SALA',
       btn_enter: 'Entrar →',
@@ -115,7 +115,7 @@
     },
     en: {
       lang_modal_title: '🌐 Language / Idioma',
-      lang_modal_sub: 'Choose your preferred language (saved automatically):',
+      lang_modal_sub: 'Choose your preferred language:',
       nickname_placeholder: 'Your nickname...',
       room_code_placeholder: 'ROOM CODE',
       btn_enter: 'Join →',
@@ -1962,5 +1962,167 @@
     }
   };
 
-  window.STOPIX_I18N = { LANGUAGES, UI, CATS };
+  // Descriptive (non-proper-noun) character names translated across all 20 languages
+  const AVATAR_NAMES = {
+    en: {
+      titan: 'Titan', relampago: 'Lightning', cuervo: 'Crow', eclipse: 'Eclipse', cedro: 'Cedar',
+      chispi: 'Sparky', luna: 'Moon', pegaso: 'Pegasus', aureo: 'Golden', cisne: 'Swan',
+      nebula: 'Nebula', fenix: 'Phoenix', escudo: 'Shield', trueno: 'Thunder', coloso: 'Colossus',
+      sombrav: 'Shadow-V', aracno: 'Spider', arcano: 'Arcane'
+    },
+    pt: {
+      titan: 'Titã', relampago: 'Relâmpago', cuervo: 'Corvo', eclipse: 'Eclipse', cedro: 'Cedro',
+      chispi: 'Faísca', luna: 'Lua', pegaso: 'Pégaso', aureo: 'Áureo', cisne: 'Cisne',
+      nebula: 'Nébula', fenix: 'Fênix', escudo: 'Escudo', trueno: 'Trovão', coloso: 'Colosso',
+      sombrav: 'Sombra-V', aracno: 'Aracnídeo', arcano: 'Arcano'
+    },
+    fr: {
+      titan: 'Titan', relampago: 'Éclair', cuervo: 'Corbeau', eclipse: 'Éclipse', cedro: 'Cèdre',
+      chispi: 'Étincelle', luna: 'Lune', pegaso: 'Pégase', aureo: 'Doré', cisne: 'Cygne',
+      nebula: 'Nébuleuse', fenix: 'Phénix', escudo: 'Bouclier', trueno: 'Tonnerre', coloso: 'Colosse',
+      sombrav: 'Ombre-V', aracno: 'Arachnide', arcano: 'Arcane'
+    },
+    de: {
+      titan: 'Titan', relampago: 'Blitz', cuervo: 'Rabe', eclipse: 'Finsternis', cedro: 'Zeder',
+      chispi: 'Funke', luna: 'Mond', pegaso: 'Pegasus', aureo: 'Golden', cisne: 'Schwan',
+      nebula: 'Nebel', fenix: 'Phönix', escudo: 'Schild', trueno: 'Donner', coloso: 'Koloss',
+      sombrav: 'Schatten-V', aracno: 'Spinne', arcano: 'Arkan'
+    },
+    it: {
+      titan: 'Titano', relampago: 'Fulmine', cuervo: 'Corvo', eclipse: 'Eclissi', cedro: 'Cedro',
+      chispi: 'Scintilla', luna: 'Luna', pegaso: 'Pegaso', aureo: 'Aureo', cisne: 'Cigno',
+      nebula: 'Nebulosa', fenix: 'Fenice', escudo: 'Scudo', trueno: 'Tuono', coloso: 'Colosso',
+      sombrav: 'Ombra-V', aracno: 'Aracnide', arcano: 'Arcano'
+    },
+    ru: {
+      titan: 'Титан', relampago: 'Молния', cuervo: 'Ворон', eclipse: 'Затмение', cedro: 'Кедр',
+      chispi: 'Искра', luna: 'Луна', pegaso: 'Пегас', aureo: 'Золотой', cisne: 'Лебедь',
+      nebula: 'Туманность', fenix: 'Феникс', escudo: 'Щит', trueno: 'Гром', coloso: 'Колосс',
+      sombrav: 'Тень-V', aracno: 'Паук', arcano: 'Аркан'
+    },
+    zh: {
+      titan: '泰坦', relampago: '闪电', cuervo: '乌鸦', eclipse: '日食', cedro: '雪松',
+      chispi: '火花', luna: '月亮', pegaso: '天马', aureo: '黄金', cisne: '天鹅',
+      nebula: '星云', fenix: '凤凰', escudo: '盾牌', trueno: '雷霆', coloso: '巨人',
+      sombrav: '暗影-V', aracno: '蜘蛛', arcano: '秘法'
+    },
+    ja: {
+      titan: 'タイタン', relampago: '稲妻', cuervo: 'カラス', eclipse: '日食', cedro: 'シダー',
+      chispi: 'スパーク', luna: 'ルナ', pegaso: 'ペガサス', aureo: 'ゴールド', cisne: '白鳥',
+      nebula: 'ネビュラ', fenix: 'フェニックス', escudo: 'シールド', trueno: 'サンダー', coloso: 'コロッサス',
+      sombrav: 'シャドウ-V', aracno: 'スパイダー', arcano: 'アルカナ'
+    },
+    ko: {
+      titan: '타이탄', relampago: '번개', cuervo: '까마귀', eclipse: '일식', cedro: '삼나무',
+      chispi: '스파크', luna: '루나', pegaso: '페가수스', aureo: '골든', cisne: '백조',
+      nebula: '네뷸라', fenix: '피닉스', escudo: '방패', trueno: '천둥', coloso: '거인',
+      sombrav: '섀도우-V', aracno: '스파이더', arcano: '아케인'
+    },
+    ar: {
+      titan: 'عملاق', relampago: 'برق', cuervo: 'غراب', eclipse: 'كسوف', cedro: 'أرز',
+      chispi: 'شرارة', luna: 'قمر', pegaso: 'بيغاسوس', aureo: 'ذهبي', cisne: 'بجعة',
+      nebula: 'سديم', fenix: 'عنقاء', escudo: 'درع', trueno: 'رعد', coloso: 'جبّار',
+      sombrav: 'ظل-V', aracno: 'عنكبوت', arcano: 'غامض'
+    },
+    hi: {
+      titan: 'टाइटन', relampago: 'बिजली', cuervo: 'कौआ', eclipse: 'ग्रहण', cedro: 'देवदार',
+      chispi: 'चिंगारी', luna: 'चाँद', pegaso: 'पेगासस', aureo: 'स्वर्ण', cisne: 'हंस',
+      nebula: 'नेबुला', fenix: 'फ़ीनिक्स', escudo: 'ढाल', trueno: 'गर्जन', coloso: 'महाकाय',
+      sombrav: 'छाया-V', aracno: 'मकड़ी', arcano: 'रहस्य'
+    },
+    tr: {
+      titan: 'Titan', relampago: 'Şimşek', cuervo: 'Kuzgun', eclipse: 'Tutulma', cedro: 'Sedir',
+      chispi: 'Kıvılcım', luna: 'Ay', pegaso: 'Pegasus', aureo: 'Altın', cisne: 'Kuğu',
+      nebula: 'Bulutsu', fenix: 'Anka', escudo: 'Kalkan', trueno: 'Gök Gürültüsü', coloso: 'Dev',
+      sombrav: 'Gölge-V', aracno: 'Örümcek', arcano: 'Gizemli'
+    },
+    nl: {
+      titan: 'Titaan', relampago: 'Bliksem', cuervo: 'Raaf', eclipse: 'Eclips', cedro: 'Ceder',
+      chispi: 'Vonk', luna: 'Maan', pegaso: 'Pegasus', aureo: 'Gouden', cisne: 'Zwaan',
+      nebula: 'Nevel', fenix: 'Feniks', escudo: 'Schild', trueno: 'Donder', coloso: 'Kolos',
+      sombrav: 'Schaduw-V', aracno: 'Spin', arcano: 'Arcaan'
+    },
+    pl: {
+      titan: 'Tytan', relampago: 'Błyskawica', cuervo: 'Kruk', eclipse: 'Zaćmienie', cedro: 'Cedr',
+      chispi: 'Iskra', luna: 'Księżyc', pegaso: 'Pegaz', aureo: 'Złoty', cisne: 'Łabędź',
+      nebula: 'Mgławica', fenix: 'Feniks', escudo: 'Tarcza', trueno: 'Grzmot', coloso: 'Kolos',
+      sombrav: 'Cień-V', aracno: 'Pająk', arcano: 'Arkan'
+    },
+    id: {
+      titan: 'Titan', relampago: 'Kilat', cuervo: 'Gagak', eclipse: 'Gerhana', cedro: 'Cedar',
+      chispi: 'Percik', luna: 'Bulan', pegaso: 'Pegasus', aureo: 'Emas', cisne: 'Angsa',
+      nebula: 'Nebula', fenix: 'Feniks', escudo: 'Perisai', trueno: 'Guntur', coloso: 'Raksasa',
+      sombrav: 'Bayangan-V', aracno: 'Laba-Laba', arcano: 'Arkan'
+    },
+    vi: {
+      titan: 'Titan', relampago: 'Tia Chớp', cuervo: 'Quạ Đen', eclipse: 'Nhật Thực', cedro: 'Tuyết Tùng',
+      chispi: 'Tia Lửa', luna: 'Mặt Trăng', pegaso: 'Thiên Mã', aureo: 'Hoàng Kim', cisne: 'Thiên Nga',
+      nebula: 'Tinh Vân', fenix: 'Phượng Hoàng', escudo: 'Khiên', trueno: 'Sấm Sét', coloso: 'Khổng Lồ',
+      sombrav: 'Bóng Tối-V', aracno: 'Nhện', arcano: 'Huyền Bí'
+    },
+    th: {
+      titan: 'ไททัน', relampago: 'สายฟ้า', cuervo: 'อีกา', eclipse: 'สุริยุปราคา', cedro: 'ซีดาร์',
+      chispi: 'ประกายไฟ', luna: 'จันทรา', pegaso: 'เพกาซัส', aureo: 'ทองคำ', cisne: 'หงส์',
+      nebula: 'เนบิวลา', fenix: 'ฟีนิกซ์', escudo: 'โล่', trueno: 'อัสนี', coloso: 'ยักษ์',
+      sombrav: 'เงา-V', aracno: 'แมงมุม', arcano: 'อาคม'
+    },
+    sv: {
+      titan: 'Titan', relampago: 'Blixt', cuervo: 'Korp', eclipse: 'Förmörkelse', cedro: 'Ceder',
+      chispi: 'Gnista', luna: 'Måne', pegaso: 'Pegasus', aureo: 'Gyllene', cisne: 'Svan',
+      nebula: 'Nebulosa', fenix: 'Fenix', escudo: 'Sköld', trueno: 'Åska', coloso: 'Koloss',
+      sombrav: 'Skugga-V', aracno: 'Spindel', arcano: 'Arkan'
+    },
+    uk: {
+      titan: 'Титан', relampago: 'Блискавка', cuervo: 'Ворон', eclipse: 'Затемнення', cedro: 'Кедр',
+      chispi: 'Іскра', luna: 'Місяць', pegaso: 'Пегас', aureo: 'Золотий', cisne: 'Лебідь',
+      nebula: 'Туманність', fenix: 'Фенікс', escudo: 'Щит', trueno: 'Грім', coloso: 'Колос',
+      sombrav: 'Тінь-V', aracno: 'Павук', arcano: 'Аркан'
+    }
+  };
+
+  const PACK_NAMES = {
+    en: { ki: '⚡ Ki Warriors', shinobi: '🌀 Shinobis', criaturas: '🔥 Creatures', estelares: '🌙 Star Guardians', caballeros: '🛡️ Knights', heroes: '🦾 Heroes' },
+    pt: { ki: '⚡ Guerreiros Ki', shinobi: '🌀 Shinobis', criaturas: '🔥 Criaturas', estelares: '🌙 Estelares', caballeros: '🛡️ Cavaleiros', heroes: '🦾 Heróis' },
+    fr: { ki: '⚡ Guerriers Ki', shinobi: '🌀 Shinobis', criaturas: '🔥 Créatures', estelares: '🌙 Stellaires', caballeros: '🛡️ Chevaliers', heroes: '🦾 Héros' },
+    de: { ki: '⚡ Ki-Krieger', shinobi: '🌀 Shinobis', criaturas: '🔥 Kreaturen', estelares: '🌙 Sternenwächter', caballeros: '🛡️ Ritter', heroes: '🦾 Helden' },
+    it: { ki: '⚡ Guerrieri Ki', shinobi: '🌀 Shinobi', criaturas: '🔥 Creature', estelares: '🌙 Stellari', caballeros: '🛡️ Cavalieri', heroes: '🦾 Eroi' },
+    ru: { ki: '⚡ Воины Ки', shinobi: '🌀 Шиноби', criaturas: '🔥 Существа', estelares: '🌙 Звёздные', caballeros: '🛡️ Рыцари', heroes: '🦾 Герои' },
+    zh: { ki: '⚡ 气功战士', shinobi: '🌀 忍者', criaturas: '🔥 精灵', estelares: '🌙 星辰战士', caballeros: '🛡️ 圣斗士', heroes: '🦾 英雄' },
+    ja: { ki: '⚡ 気戦士', shinobi: '🌀 忍び', criaturas: '🔥 クリーチャー', estelares: '🌙 星の戦士', caballeros: '🛡️ 騎士', heroes: '🦾 ヒーロー' },
+    ko: { ki: '⚡ 기 전사', shinobi: '🌀 시노비', criaturas: '🔥 크리처', estelares: '🌙 별의 수호자', caballeros: '🛡️ 기사단', heroes: '🦾 히어로' },
+    ar: { ki: '⚡ محاربو الكي', shinobi: '🌀 شينوبي', criaturas: '🔥 مخلوقات', estelares: '🌙 نجوم', caballeros: '🛡️ فرسان', heroes: '🦾 أبطال' },
+    hi: { ki: '⚡ की योद्धा', shinobi: '🌀 शिनोबी', criaturas: '🔥 जीव', estelares: '🌙 सितारे', caballeros: '🛡️ शूरवीर', heroes: '🦾 हीरो' },
+    tr: { ki: '⚡ Ki Savaşçıları', shinobi: '🌀 Shinobiler', criaturas: '🔥 Yaratıklar', estelares: '🌙 Yıldızlar', caballeros: '🛡️ Şövalyeler', heroes: '🦾 Kahramanlar' },
+    nl: { ki: '⚡ Ki-Krijgers', shinobi: '🌀 Shinobis', criaturas: '🔥 Wezens', estelares: '🌙 Sterren', caballeros: '🛡️ Ridders', heroes: '🦾 Helden' },
+    pl: { ki: '⚡ Wojownicy Ki', shinobi: '🌀 Shinobi', criaturas: '🔥 Stworzenia', estelares: '🌙 Gwiezdni', caballeros: '🛡️ Rycerze', heroes: '🦾 Bohaterowie' },
+    id: { ki: '⚡ Pejuang Ki', shinobi: '🌀 Shinobi', criaturas: '🔥 Makhluk', estelares: '🌙 Bintang', caballeros: '🛡️ Ksatria', heroes: '🦾 Pahlawan' },
+    vi: { ki: '⚡ Chiến Binh Ki', shinobi: '🌀 Shinobi', criaturas: '🔥 Sinh Vật', estelares: '🌙 Tinh Tú', caballeros: '🛡️ Hiệp Sĩ', heroes: '🦾 Anh Hùng' },
+    th: { ki: '⚡ นักรบคิ', shinobi: '🌀 ชิโนบิ', criaturas: '🔥 สัตว์วิเศษ', estelares: '🌙 ดวงดาว', caballeros: '🛡️ อัศวิน', heroes: '🦾 ฮีโร่' },
+    sv: { ki: '⚡ Ki-Krigare', shinobi: '🌀 Shinobis', criaturas: '🔥 Varelser', estelares: '🌙 Stjärnor', caballeros: '🛡️ Riddare', heroes: '🦾 Hjältar' },
+    uk: { ki: '⚡ Воїни Кі', shinobi: '🌀 Шінобі', criaturas: '🔥 Істоти', estelares: '🌙 Зоряні', caballeros: '🛡️ Лицарі', heroes: '🦾 Герої' }
+  };
+
+  const VARIANT_NAMES = {
+    en: { base: 'Original', azul: 'Ice Blue', carmesi: 'Crimson', esmeralda: 'Emerald', dorado: 'Gold', sombra: 'Shadow' },
+    pt: { base: 'Original', azul: 'Azul Gelo', carmesi: 'Carmesim', esmeralda: 'Esmeralda', dorado: 'Dourado', sombra: 'Sombra' },
+    fr: { base: 'Original', azul: 'Bleu Glace', carmesi: 'Cramoisi', esmeralda: 'Émeraude', dorado: 'Doré', sombra: 'Ombre' },
+    de: { base: 'Original', azul: 'Eisblau', carmesi: 'Karmesin', esmeralda: 'Smaragd', dorado: 'Gold', sombra: 'Schatten' },
+    it: { base: 'Originale', azul: 'Blu Ghiaccio', carmesi: 'Cremisi', esmeralda: 'Smeraldo', dorado: 'Dorato', sombra: 'Ombra' },
+    ru: { base: 'Оригинал', azul: 'Ледяной', carmesi: 'Алый', esmeralda: 'Изумруд', dorado: 'Золотой', sombra: 'Тень' },
+    zh: { base: '原版', azul: '冰蓝', carmesi: '绯红', esmeralda: '翡翠', dorado: '黄金', sombra: '暗影' },
+    ja: { base: 'オリジナル', azul: 'アイスブルー', carmesi: 'クリムゾン', esmeralda: 'エメラルド', dorado: 'ゴールド', sombra: 'シャドウ' },
+    ko: { base: '오리지널', azul: '아이스 블루', carmesi: '크림슨', esmeralda: '에메랄드', dorado: '골드', sombra: '섀도우' },
+    ar: { base: 'أصلي', azul: 'أزرق جليدي', carmesi: 'قرمزي', esmeralda: 'زمردي', dorado: 'ذهبي', sombra: 'ظل' },
+    hi: { base: 'मूल', azul: 'बर्फ़ नीला', carmesi: 'लाल', esmeralda: 'पन्ना', dorado: 'सुनहरा', sombra: 'छाया' },
+    tr: { base: 'Orijinal', azul: 'Buz Mavisi', carmesi: 'Kızıl', esmeralda: 'Zümrüt', dorado: 'Altın', sombra: 'Gölge' },
+    nl: { base: 'Origineel', azul: 'IJsblauw', carmesi: 'Karmozijn', esmeralda: 'Smaragd', dorado: 'Goud', sombra: 'Schaduw' },
+    pl: { base: 'Oryginał', azul: 'Lodowy', carmesi: 'Szkarłat', esmeralda: 'Szmaragd', dorado: 'Złoty', sombra: 'Cień' },
+    id: { base: 'Asli', azul: 'Biru Es', carmesi: 'Merah Tua', esmeralda: 'Zamrud', dorado: 'Emas', sombra: 'Bayangan' },
+    vi: { base: 'Gốc', azul: 'Xanh Băng', carmesi: 'Đỏ Thẫm', esmeralda: 'Ngọc Lục', dorado: 'Vàng Kim', sombra: 'Bóng Tối' },
+    th: { base: 'ดั้งเดิม', azul: 'ฟ้าเย็น', carmesi: 'แดงเข้ม', esmeralda: 'มรกต', dorado: 'ทอง', sombra: 'เงา' },
+    sv: { base: 'Original', azul: 'Isblå', carmesi: 'Karmosin', esmeralda: 'Smaragd', dorado: 'Guld', sombra: 'Skugga' },
+    uk: { base: 'Оригінал', azul: 'Крижаний', carmesi: 'Багряний', esmeralda: 'Смарагд', dorado: 'Золотий', sombra: 'Тінь' }
+  };
+
+  window.STOPIX_I18N = { LANGUAGES, UI, CATS, AVATAR_NAMES, PACK_NAMES, VARIANT_NAMES };
 })();

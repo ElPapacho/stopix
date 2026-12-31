@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v55` (+50% letras flotantes visibles en Modo Oscuro/Claro + Home sin scroll + Fondo morado Adivina)  
+> **Versión en producción:** `stopix-v56` (Íconos PWA maskable 24-bit RGB 192+512 sin marco blanco + letras flotantes + Home sin scroll)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  

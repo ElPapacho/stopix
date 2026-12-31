@@ -1,19 +1,19 @@
-const CACHE_NAME = 'stopix-v55';
-const AVATAR_CACHE = 'stopix-avatars-v1';
+const CACHE_NAME = 'stopix-v56';
+const AVATAR_CACHE = 'stopix-avatars-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/offline.html',
-  '/css/base.css?v=51',
-  '/css/home.css?v=51',
-  '/css/rooms.css?v=51',
-  '/css/lobby.css?v=51',
-  '/css/game.css?v=51',
-  '/css/draw.css?v=51',
-  '/css/modals.css?v=51',
-  '/css/light-theme.css?v=51',
-  '/i18n.js?v=51',
-  '/js/main.js?v=51',
+  '/css/base.css?v=56',
+  '/css/home.css?v=56',
+  '/css/rooms.css?v=56',
+  '/css/lobby.css?v=56',
+  '/css/game.css?v=56',
+  '/css/draw.css?v=56',
+  '/css/modals.css?v=56',
+  '/css/light-theme.css?v=56',
+  '/i18n.js?v=56',
+  '/js/main.js?v=56',
   '/js/store.js',
   '/js/audio.js',
   '/js/avatarSprites.js',
@@ -32,10 +32,11 @@ const STATIC_ASSETS = [
   '/js/views/draw.js',
   '/js/views/voting.js',
   '/js/views/results.js',
-  '/manifest.json?v=5',
-  '/icons/icon-192.png?v=4',
-  '/icons/icon-512.png?v=4',
-  '/icons/icon-maskable-512.png?v=4'
+  '/manifest.json?v=6',
+  '/icons/icon-192.png?v=5',
+  '/icons/icon-512.png?v=5',
+  '/icons/icon-maskable-192.png?v=5',
+  '/icons/icon-maskable-512.png?v=5'
 ];
 
 self.addEventListener('install', (event) => {

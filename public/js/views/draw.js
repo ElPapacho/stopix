@@ -190,7 +190,7 @@ export function renderDrawScreen(resetCanvas = false) {
   const iGuessed = (ds.guessedIds || []).includes(state.playerId);
 
   if ($('draw-letter')) $('draw-letter').textContent = room.currentLetter || '?';
-  if ($('draw-round-badge')) $('draw-round-badge').textContent = `R${room.currentRound}/${room.effectiveTotalRounds || room.rules.totalRounds}`;
+  if ($('draw-round-badge')) $('draw-round-badge').textContent = `🏁 ${t('round_word', 'Ronda')} ${room.currentRound} / ${room.effectiveTotalRounds || room.rules.totalRounds}`;
   const catPill = $('draw-category-pill');
   if (catPill) {
     const hasCat = Boolean(ds.category);

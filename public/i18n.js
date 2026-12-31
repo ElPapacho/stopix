@@ -3190,8 +3190,31 @@
     uk: { report_modal_title: '🚩 Поскаржитися на гравця?', report_modal_msg: 'Ви впевнені, що хочете поскаржитися на {name} за саботаж гри або неналежну поведінку?', report_modal_msg_anon: 'Ви впевнені, що хочете поскаржитися на цього гравця за саботаж гри або неналежну поведінку?', btn_report_yes: '🚩 Так, поскаржитися' }
   };
 
+  const EXTRA_UI_V61 = {
+    es: { round_word: 'Ronda' },
+    en: { round_word: 'Round' },
+    pt: { round_word: 'Rodada' },
+    fr: { round_word: 'Manche' },
+    de: { round_word: 'Runde' },
+    it: { round_word: 'Round' },
+    ru: { round_word: 'Раунд' },
+    zh: { round_word: '回合' },
+    ja: { round_word: 'ラウンド' },
+    ko: { round_word: '라운드' },
+    ar: { round_word: 'الجولة' },
+    hi: { round_word: 'राउंड' },
+    tr: { round_word: 'Tur' },
+    nl: { round_word: 'Ronde' },
+    pl: { round_word: 'Runda' },
+    id: { round_word: 'Ronde' },
+    vi: { round_word: 'Vòng' },
+    th: { round_word: 'รอบ' },
+    sv: { round_word: 'Runda' },
+    uk: { round_word: 'Раунд' }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {}, EXTRA_UI_V47[code] || {}, EXTRA_UI_V58[code] || {}, EXTRA_UI_V60[code] || {});
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {}, EXTRA_UI_V47[code] || {}, EXTRA_UI_V58[code] || {}, EXTRA_UI_V60[code] || {}, EXTRA_UI_V61[code] || {});
   });
   Object.keys(EXTRA_CATS_V42).forEach((code) => {
     if (CATS[code]) Object.assign(CATS[code], EXTRA_CATS_V42[code]);

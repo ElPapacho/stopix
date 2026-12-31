@@ -626,13 +626,19 @@ select:focus {
 
 
 .round-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 800;
-  background: var(--bg-elevated);
-  padding: 6px 10px;
-  border-radius: 8px;
-  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1.5px solid rgba(245, 158, 11, 0.42);
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #FCD34D;
+  white-space: nowrap;
 }
 
 

@@ -3,7 +3,7 @@
 // =========================================================
 import { state, $, escapeHtml, startsWithLetter } from '../store.js';
 import { playSound } from '../audio.js';
-import { tCat } from '../i18nClient.js';
+import { t, tCat } from '../i18nClient.js';
 import { sendWS } from '../network.js';
 
 let letterRevealToken = 0;
@@ -73,7 +73,7 @@ export function renderPlayScreen(withRoulette = false) {
     badge.style.animation = '';
   }
   $('play-letter').textContent = room.currentLetter;
-  $('play-round-badge').textContent = `${room.currentRound}/${room.rules.totalRounds}`;
+  $('play-round-badge').textContent = `🏁 ${t('round_word', 'Ronda')} ${room.currentRound} / ${room.rules.totalRounds}`;
   updateTimerDisplay(room.timeLeft, room.rules.roundTime);
 
   const form = $('answers-form');

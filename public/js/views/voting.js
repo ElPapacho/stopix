@@ -3,7 +3,7 @@
 // =========================================================
 import { state, $, normalizeText } from '../store.js';
 import { playSound } from '../audio.js';
-import { tCat } from '../i18nClient.js';
+import { t, tCat } from '../i18nClient.js';
 import { sendWS } from '../network.js';
 import { openReportConfirmModal } from '../modals/reportModal.js';
 
@@ -33,7 +33,7 @@ export function renderVoting(animateStep = false) {
 
   $('vote-letter').textContent = room.currentLetter;
   if ($('vote-round-chip')) {
-    $('vote-round-chip').textContent = `R${room.currentRound}/${room.rules.totalRounds}`;
+    $('vote-round-chip').textContent = `🏁 ${t('round_word', 'Ronda')} ${room.currentRound} / ${room.rules.totalRounds}`;
   }
   if ($('vote-players-badge')) {
     $('vote-players-badge').textContent = room.players.length;
@@ -84,8 +84,10 @@ export function renderVoting(animateStep = false) {
           : room.votes && room.votes[key] !== false;
 
       const card = document.createElement('div');
-      card.className = 'vote-pill-card';
-      card.style.animationDelay = `${i * 45}ms`;
+      card.className = animateStep ? 'vote-pill-card is-entering' : 'vote-pill-card';
+      if (animateStep) {
+        card.style.animationDelay = `${i * 45}ms`;
+      }
 
       const pillWrap = document.createElement('div');
       pillWrap.className = 'vote-pill-wrap';

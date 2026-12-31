@@ -107,17 +107,19 @@ Toda app en Google Play exige:
 
 ## 8. Monetización, Anuncios y Compras (Estrategia Definida para STOPIX)
 
-**Modelo aprobado por el dueño (Freemium + STOPIX PRO \$0.99 USD):**
+**Modelo aprobado por el dueño (Freemium + STOPIX PRO con precios regionales):**
 - **Web y App Play Store:** Descarga y juego **Online GRATIS**, financiado con anuncios discretos (AdSense en Web / AdMob en App, solo al finalizar partidas o recompensados opcionales para desbloquear colores — nunca en medio de una ronda).
-- **STOPIX PRO (Pago único in-app de \$0.99 USD vía Google Play Billing):**
+- **STOPIX PRO (Pago único in-app vía Google Play Billing):**
+  - **Precios regionales:** **\$0.99 USD** en Latinoamérica y mercados emergentes (Colombia, México, Perú, Brasil, Indonesia, Malasia, India, etc.) y **\$1.99 USD** en mercados Tier-1 (EE. UU., Canadá, Europa, Reino Unido, Australia, Japón, etc.).
   1. Elimina todos los anuncios de la app de forma permanente.
   2. Habilita **crear salas en Modo Offline (sin internet)** — y **solo el creador/anfitrión (host) necesita ser PRO** para que todos los amigos en la misma red local puedan unirse gratis a su sala offline.
-  3. Se pueden ofrecer **2 a 3 partidas offline de prueba gratuita** antes de pedir PRO.
-  4. La licencia PRO se valida y guarda localmente vía Google Play Billing para funcionar sin internet tras la compra.
+  3. La licencia PRO se valida y guarda localmente vía Google Play Billing para funcionar sin internet tras la compra.
 
 ### Requisitos obligatorios de Google Play para este modelo:
 - **Google Play Billing obligatorio:** Toda compra digital dentro de la app (`STOPIX PRO`) DEBE procesarse por Google Play Billing.
 - **Comisión del 15%:** Inscribirse gratis en el **nivel de tarifa del 15%** en Play Console (aplica a los primeros \$1.000.000 USD anuales).
+- **⚠️ PROHIBIDO precios tachados / descuentos falsos (*Misleading Pricing / Fake Sales*):** Google Play (y las leyes de protección al consumidor en UE/EE. UU.) prohíben mostrar un precio "original" inflado (ej. tachar \$9.99 cuando jamás se vendió a \$9.99) o mantener ofertas falsas permanentes. Eso puede causar rechazo de la app o suspensión de la cuenta.
+  - ✅ **Qué SÍ está permitido:** Mostrar el precio real de Google Play Billing con copy honesto de alto impacto como *"Pago único · Sin suscripciones"* o *"Precio especial de lanzamiento"*, y usar promociones temporales reales desde Play Console cuando se hagan descuentos verdaderos.
 - **Política de Anuncios (AdMob):**
   - Declarar **"Contiene anuncios"** en Play Console y publicar `app-ads.txt` en la raíz del dominio.
   - Prohibidos intersticiales inesperados al abrir la app o que interrumpan acciones de juego; usar solo anuncios al terminar partidas o recompensados voluntarios.

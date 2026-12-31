@@ -126,9 +126,9 @@
 
 ### Prioridad 2 — Modo Offline / Local sin Internet + Monetización STOPIX PRO (Exclusivo App Play Store)
 6. **Servidor local en el celular (Capacitor / plugin nativo):** Permitir que un teléfono cree una sala local en el mismo Wi-Fi o hotspot sin internet y los demás se unan por código o descubrimiento local (mDNS/UDP broadcast).
-7. **Monetización aprobada (Freemium + STOPIX PRO \$0.99 USD):**
+7. **Monetización aprobada (Freemium + STOPIX PRO con precios regionales):**
    - **App y Web gratis** con anuncios discretos Online (AdMob en App + `app-ads.txt` / AdSense en Web, solo al terminar partidas o recompensados opcionales).
-   - **STOPIX PRO (\$0.99 USD pago único vía Google Play Billing):** Quita todos los anuncios de la app + desbloquea **crear salas Offline sin internet** (incluye 2–3 partidas offline de prueba gratis). **Regla clave:** si el anfitrión (host) que crea la sala offline es PRO, **todos los demás amigos pueden unirse y jugar offline gratis** en esa sala.
+   - **STOPIX PRO (pago único vía Google Play Billing):** **\$0.99 USD** en LatAm y mercados emergentes (Colombia, México, Brasil, Indonesia, Malasia, etc.) y **\$1.99 USD** en EE. UU., Europa y mercados Tier-1. Quita todos los anuncios de la app + desbloquea **crear salas Offline sin internet**. **Regla clave:** si el anfitrión (host) que crea la sala offline es PRO, **todos los demás amigos pueden unirse y jugar offline gratis** en esa sala. *(Importante: NO usar precios tachados falsos tipo \$9.99 para evitar sanciones por políticas de Google Play; usar copy honesto como "Pago único · Sin suscripciones").*
 
 ### Prioridad 3 — Infraestructura y Mejoras Continuas
 8. **Sincronizar repositorio en GitHub** (resolver token 403 y hacer `git push origin main`).

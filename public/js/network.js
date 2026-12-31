@@ -19,6 +19,40 @@ import { recordLocalMatchFinished } from './profile.js';
 
 let reconnectTimer = null;
 let reconnectAttempts = 0;
+let pingWatchdogTimer = null;
+
+function clearPingWatchdog() {
+  if (pingWatchdogTimer) {
+    clearTimeout(pingWatchdogTimer);
+    pingWatchdogTimer = null;
+  }
+}
+
+export function pingSyncOrReconnect(reasonText = 'Reconectando partida…') {
+  if (state.userLeftExplicitly) return;
+  if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
+    resetReconnectAttempts();
+    attemptAutoReconnect(reasonText);
+    return;
+  }
+  const activeWs = state.ws;
+  sendWS({ type: 'ping_sync' });
+  clearPingWatchdog();
+  pingWatchdogTimer = setTimeout(() => {
+    pingWatchdogTimer = null;
+    if (state.userLeftExplicitly) return;
+    if (state.ws === activeWs) {
+      try {
+        activeWs.close();
+      } catch {
+        // ignore
+      }
+      state.ws = null;
+      resetReconnectAttempts();
+      attemptAutoReconnect(reasonText);
+    }
+  }, 4000);
+}
 
 let netCallbacks = {
   renderLobby: () => {},
@@ -148,6 +182,7 @@ export function connectWS(onOpen, loadingLabel = 'Conectando con STOPIX…') {
       onOpen();
     };
     ws.onmessage = (ev) => {
+      clearPingWatchdog();
       const msg = JSON.parse(ev.data);
       handleWSMessage(msg);
     };
@@ -155,6 +190,7 @@ export function connectWS(onOpen, loadingLabel = 'Conectando con STOPIX…') {
       // onclose handles retry if in an active room
     };
     ws.onclose = () => {
+      clearPingWatchdog();
       if (state.ws === ws) state.ws = null;
       if (state.userLeftExplicitly) {
         hideLoading();
@@ -204,8 +240,8 @@ export function syncViewWithRoomPhase() {
   } else if ((phase === 'draw_pick' || phase === 'drawing') && !views.draw?.classList.contains('active')) {
     hidePhaseBanner();
     closeModal('modal-play-drawer');
-    netCallbacks.renderDrawScreen(false);
     showView('draw');
+    netCallbacks.renderDrawScreen(false);
   } else if (phase === 'voting' && !views.voting?.classList.contains('active')) {
     hidePhaseBanner();
     closeModal('modal-play-drawer');
@@ -276,11 +312,11 @@ function handleWSMessage(msg) {
         netCallbacks.renderPlayScreen(false);
         showView('play');
       } else if (state.room.phase === 'draw_pick' || state.room.phase === 'drawing') {
+        showView('draw');
         netCallbacks.renderDrawScreen(false);
         if (Array.isArray(msg.drawStrokes)) {
-          netCallbacks.syncAllStrokes(msg.drawStrokes);
+          requestAnimationFrame(() => netCallbacks.syncAllStrokes(msg.drawStrokes));
         }
-        showView('draw');
       } else if (state.room.phase === 'voting') {
         netCallbacks.renderVoting(false);
         showView('voting');
@@ -297,6 +333,11 @@ function handleWSMessage(msg) {
       syncViewWithRoomPhase();
       if (state.room.phase === 'lobby') {
         netCallbacks.renderLobby();
+      } else if (state.room.phase === 'draw_pick' || state.room.phase === 'drawing') {
+        netCallbacks.renderDrawScreen(false);
+        if (Array.isArray(msg.drawStrokes)) {
+          requestAnimationFrame(() => netCallbacks.syncAllStrokes(msg.drawStrokes));
+        }
       } else if (state.room.phase === 'voting') {
         netCallbacks.renderVoting(false);
       } else if (state.room.phase === 'results') {
@@ -546,7 +587,7 @@ function handleWSMessage(msg) {
 export function requestLeaveRoom() {
   const msgEl = $('confirm-leave-msg');
   if (msgEl) {
-    const inMatch = state.room && ['playing', 'voting', 'results'].includes(state.room.phase);
+    const inMatch = state.room && ['playing', 'draw_pick', 'drawing', 'voting', 'results'].includes(state.room.phase);
     msgEl.textContent = inMatch
       ? 'Hay una partida en curso. ¿Seguro que deseas salir de la sala?'
       : '¿Seguro que deseas salir de la sala actual?';

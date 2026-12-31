@@ -22,6 +22,7 @@ import {
   loadRoomSession,
   attemptAutoReconnect,
   resetReconnectAttempts,
+  pingSyncOrReconnect,
   initLeaveAndEmotes
 } from './network.js';
 
@@ -234,10 +235,7 @@ async function init() {
     if (state.userLeftExplicitly) return;
     const sess = loadRoomSession();
     if (state.room || sess) {
-      if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
-        resetReconnectAttempts();
-        attemptAutoReconnect(label);
-      }
+      pingSyncOrReconnect(label);
     }
   };
 

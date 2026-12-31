@@ -138,6 +138,7 @@ function attachWebSocketHandlers(wss) {
 
         if (returningPlayer) {
           returningPlayer.connected = true;
+          returningPlayer.explicitLeave = false;
           returningPlayer.ws = ws;
           if (room.hostGraceTimeout && returningPlayer.id === room.hostId) {
             clearTimeout(room.hostGraceTimeout);
@@ -259,6 +260,7 @@ function attachWebSocketHandlers(wss) {
           room.cleanupTimeout = null;
         }
         existing.connected = true;
+        existing.explicitLeave = false;
         existing.ws = ws;
         if (room.hostGraceTimeout && existing.id === room.hostId) {
           clearTimeout(room.hostGraceTimeout);
@@ -617,6 +619,17 @@ function attachWebSocketHandlers(wss) {
         return;
       }
 
+      if (type === 'ping_sync') {
+        ws.send(
+          JSON.stringify({
+            type: 'room_updated',
+            drawStrokes: room.phase === 'drawing' && room.drawState ? room.drawState.strokes : undefined,
+            room: sanitizeRoomState(room, currentPlayerId)
+          })
+        );
+        return;
+      }
+
       if (type === 'leave_room') {
         const leaving = room.players.find((p) => p.id === currentPlayerId);
         if (leaving) leaving.explicitLeave = true;
@@ -629,6 +642,7 @@ function attachWebSocketHandlers(wss) {
       if (!currentRoom || !currentPlayerId) return;
       const room = currentRoom;
       const player = room.players.find((p) => p.id === currentPlayerId);
+      if (player && player.ws && player.ws !== ws) return;
       const explicitLeave = Boolean(player && player.explicitLeave);
       if (player) {
         player.connected = false;

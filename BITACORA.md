@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v50` (Tablero horizontal a pantalla completa sin pie en partida + Teclado móvil + Rotación 3 modos)  
+> **Versión en producción:** `stopix-v51` (Reconexión resiliente en Adivina + ping_sync + replay de trazos + tablero horizontal limpio)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -144,6 +144,9 @@
   - **Feed de adivinanzas y ganador real (`v46`):** el banner final celebra al ganador real que adivinó (`winnerName`) y los intentos de adivinanza se sincronizan y ven en vivo para todos (sin colapsar en móvil/tablet).
   - **Balance de `🎨 ADIVINA` (`v47`):** lienzo monocromo en tinta negra (sin paleta de colores, humanos y bots igual), categoría oculta para adivinadores por defecto con regla configurable (`showDrawCategory`, 20 idiomas), tiempo de dibujo predeterminado en `1m 30s` (editable hasta `3m`) y tiempo de selección de palabra en `60s`.
   - **Retención de Anfitrión 90s al compartir (`v48`):** si el anfitrión cambia a WhatsApp para compartir el enlace/código, el servidor conserva su rol de anfitrión por **90 segundos** (y 20s para el dibujante en turno) y reconecta automáticamente al volver (`focus` / `visibilitychange` / `pageshow`, hasta 15 reintentos); solo se transfiere de inmediato si pulsa explícitamente *"Sí, salir"* (`leave_room`). Confirmado límite de **20 jugadores** en salas privadas tanto en Clásico como en Adivina.
+- **Teclado Móvil, Modo Horizontal Limpio y Reconexión Resiliente en `🎨 ADIVINA` (`v49`–`v51` — Último cambio):**
+  - **Teclado y vista horizontal (`v49`–`v50`):** viewport con `interactive-widget=resizes-content` + detección `visualViewport` (`body.kbd-open`) para que al escribir en móvil no tape el tablero; layout horizontal a 2 columnas ocultando el pie de página durante partida activa para maximizar el lienzo; `manifest.json?v=5` con `"orientation": "any"`.
+  - **Reconexión resiliente en `🎨 ADIVINA` (`v51`):** corregido el orden de renderizado (`showView('draw')` antes de `renderDrawScreen` y `requestAnimationFrame(() => syncAllStrokes(...))` para evitar lienzo `0×0` en reconexión), reseteo de `explicitLeave = false` al reconectar, protección en `ws.on('close')` para que un socket zombi antiguo nunca desconecte una sesión nueva (`player.ws !== ws`), confirmación de salida incluyendo fases `draw_pick`/`drawing`, y evento `ping_sync` con watchdog de 4s para detectar sockets colgados al volver desde segundo plano y resincronizar trazos automáticamente.
 
 ---
 

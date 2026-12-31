@@ -531,22 +531,27 @@ html[data-theme="light"] .arcade-bg-grid {
 
 html[data-theme="light"] .arcade-bg-glow {
   background:
-    radial-gradient(circle at 20% 18%, rgba(239, 68, 68, 0.07) 0%, transparent 44%),
-    radial-gradient(circle at 80% 22%, rgba(245, 158, 11, 0.09) 0%, transparent 46%),
-    radial-gradient(circle at 50% 86%, rgba(16, 185, 129, 0.07) 0%, transparent 48%);
+    radial-gradient(circle at 20% 16%, rgba(239, 68, 68, 0.15) 0%, transparent 48%),
+    radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.20) 0%, transparent 50%),
+    radial-gradient(circle at 50% 86%, rgba(16, 185, 129, 0.11) 0%, transparent 50%);
 }
 
 html[data-theme="light"][data-game-mode="draw"] .arcade-bg-grid {
   background-image:
-    radial-gradient(rgba(124, 58, 237, 0.10) 1px, transparent 1px),
-    radial-gradient(rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+    radial-gradient(rgba(124, 58, 237, 0.15) 1px, transparent 1px),
+    radial-gradient(rgba(2, 132, 199, 0.11) 1px, transparent 1px);
 }
 
 html[data-theme="light"][data-game-mode="draw"] .arcade-bg-glow {
   background:
-    radial-gradient(circle at 20% 18%, rgba(168, 85, 247, 0.15) 0%, transparent 46%),
-    radial-gradient(circle at 80% 22%, rgba(139, 92, 246, 0.12) 0%, transparent 48%),
-    radial-gradient(circle at 50% 86%, rgba(56, 189, 248, 0.10) 0%, transparent 48%);
+    radial-gradient(circle at 20% 16%, rgba(147, 51, 234, 0.28) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.24) 0%, transparent 52%),
+    radial-gradient(circle at 50% 86%, rgba(14, 165, 233, 0.16) 0%, transparent 50%);
+}
+
+html[data-theme="light"][data-game-mode="draw"] .arcade-floater {
+  color: rgba(124, 58, 237, 0.22);
+  border-color: rgba(124, 58, 237, 0.20);
 }
 
 

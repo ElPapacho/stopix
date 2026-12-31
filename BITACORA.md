@@ -124,14 +124,16 @@
 4. **Empaquetar App Android (`.aab`)** con `targetSdkVersion = 36` (Android 16) y compatibilidad 16 KB (Fase 1: TWA/Bubblewrap o Capacitor) + manejo nativo del botón Atrás y pantalla offline dedicada.
 5. **Prueba Cerrada de Play Store:** 12+ testers reales durante 14 días consecutivos (si es cuenta personal).
 
-### Prioridad 2 — Modo Offline / Local sin Internet (Exclusivo App Play Store)
+### Prioridad 2 — Modo Offline / Local sin Internet + Monetización STOPIX PRO (Exclusivo App Play Store)
 6. **Servidor local en el celular (Capacitor / plugin nativo):** Permitir que un teléfono cree una sala local en el mismo Wi-Fi o hotspot sin internet y los demás se unan por código o descubrimiento local (mDNS/UDP broadcast).
+7. **Monetización aprobada (Freemium + STOPIX PRO \$0.99 USD):**
+   - **App y Web gratis** con anuncios discretos Online (AdMob en App + `app-ads.txt` / AdSense en Web, solo al terminar partidas o recompensados opcionales).
+   - **STOPIX PRO (\$0.99 USD pago único vía Google Play Billing):** Quita todos los anuncios de la app + desbloquea **crear salas Offline sin internet** (incluye 2–3 partidas offline de prueba gratis). **Regla clave:** si el anfitrión (host) que crea la sala offline es PRO, **todos los demás amigos pueden unirse y jugar offline gratis** en esa sala.
 
 ### Prioridad 3 — Infraestructura y Mejoras Continuas
-7. **Sincronizar repositorio en GitHub** (resolver token 403 y hacer `git push origin main`).
-8. **Montar volumen persistente en Fly.io** (1 GB gratis) para que `data/analytics.json` no se borre al desplegar nuevas versiones.
-9. **Expandir catálogo de personajes** (según solicitud del dueño cuando decida agregar más).
-10. **Monetización futura (opcional):** Si el dueño decide monetizar, evaluar anuncios recompensados (AdMob + `app-ads.txt`) o cosméticos vía Google Play Billing.
+8. **Sincronizar repositorio en GitHub** (resolver token 403 y hacer `git push origin main`).
+9. **Montar volumen persistente en Fly.io** (1 GB gratis) para que `data/analytics.json` no se borre al desplegar nuevas versiones.
+10. **Expandir catálogo de personajes** (según solicitud del dueño cuando decida agregar más).
 
 ---
 

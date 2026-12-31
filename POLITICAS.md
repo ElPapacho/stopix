@@ -105,12 +105,23 @@ Toda app en Google Play exige:
 
 ---
 
-## 8. Monetización, Anuncios y Compras (Si se agregan a futuro)
+## 8. Monetización, Anuncios y Compras (Estrategia Definida para STOPIX)
 
-- **Compras digitales dentro de la app (skins, temas VIP, quitar anuncios):** Obligatorio usar **Google Play Billing** (prohibido redirigir a pasarelas externas para bienes digitales in-app).
-- **Anuncios (ej. Google AdMob):**
-  - Declarar "Contiene anuncios" en Play Console y agregar el archivo `app-ads.txt` en la raíz del dominio.
-  - Prohibidos anuncios intersticiales inesperados al abrir la app o que interrumpan acciones de juego; usar anuncios recompensados opcionales o banners discretos en pantallas de pausa/resultados.
+**Modelo aprobado por el dueño (Freemium + STOPIX PRO \$0.99 USD):**
+- **Web y App Play Store:** Descarga y juego **Online GRATIS**, financiado con anuncios discretos (AdSense en Web / AdMob en App, solo al finalizar partidas o recompensados opcionales para desbloquear colores — nunca en medio de una ronda).
+- **STOPIX PRO (Pago único in-app de \$0.99 USD vía Google Play Billing):**
+  1. Elimina todos los anuncios de la app de forma permanente.
+  2. Habilita **crear salas en Modo Offline (sin internet)** — y **solo el creador/anfitrión (host) necesita ser PRO** para que todos los amigos en la misma red local puedan unirse gratis a su sala offline.
+  3. Se pueden ofrecer **2 a 3 partidas offline de prueba gratuita** antes de pedir PRO.
+  4. La licencia PRO se valida y guarda localmente vía Google Play Billing para funcionar sin internet tras la compra.
+
+### Requisitos obligatorios de Google Play para este modelo:
+- **Google Play Billing obligatorio:** Toda compra digital dentro de la app (`STOPIX PRO`) DEBE procesarse por Google Play Billing.
+- **Comisión del 15%:** Inscribirse gratis en el **nivel de tarifa del 15%** en Play Console (aplica a los primeros \$1.000.000 USD anuales).
+- **Política de Anuncios (AdMob):**
+  - Declarar **"Contiene anuncios"** en Play Console y publicar `app-ads.txt` en la raíz del dominio.
+  - Prohibidos intersticiales inesperados al abrir la app o que interrumpan acciones de juego; usar solo anuncios al terminar partidas o recompensados voluntarios.
+  - Si el usuario compra `STOPIX PRO`, los anuncios deben desaparecer de inmediato.
 
 ---
 

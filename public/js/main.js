@@ -31,6 +31,7 @@ import { renderAvatarPicker, initAvatarModal } from './modals/avatarModal.js';
 import { openEnterPinModal, initPinModals } from './modals/pinModal.js';
 import { initPwaAndOfflineModals } from './modals/pwaOffline.js';
 import { renderPlayDrawer, initPlayDrawer } from './modals/playDrawer.js';
+import { initReportModal } from './modals/reportModal.js';
 
 // Dedicated Views
 import { renderRoomsList, fetchPublicRooms, createOnlineRoom, initRoomsView } from './views/rooms.js';
@@ -178,6 +179,7 @@ async function init() {
   initPinModals({ createOnlineRoom });
   initPwaAndOfflineModals({ fetchPublicRooms });
   initPlayDrawer();
+  initReportModal();
   initLeaveAndEmotes();
   initAndroidBackHandler();
   initHomeModeSelector();

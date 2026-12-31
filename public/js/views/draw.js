@@ -9,6 +9,7 @@ import { renderAvatarImg } from '../avatarSprites.js';
 import { showToast } from '../ui.js';
 import { t, tCat } from '../i18nClient.js';
 import { sendWS } from '../network.js';
+import { openReportConfirmModal } from '../modals/reportModal.js';
 
 const INK_COLOR = '#0F172A';
 
@@ -137,7 +138,7 @@ export function renderDrawGuesses() {
       const actions = isOther
         ? `<span class="chat-msg-actions">
             <button type="button" class="chat-mod-btn" data-mute-pid="${escapeHtml(m.playerId)}" data-mute-name="${escapeHtml(m.name)}" title="${escapeHtml(t('chat_mute', 'Silenciar'))}">🔇</button>
-            <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" title="${escapeHtml(t('chat_report', 'Reportar'))}">🚩</button>
+            <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" data-report-name="${escapeHtml(m.name)}" title="${escapeHtml(t('chat_report', 'Reportar'))}">🚩</button>
           </span>`
         : '';
       return `<div class="draw-guess-item">
@@ -160,8 +161,12 @@ export function renderDrawGuesses() {
     btn.addEventListener('click', () => {
       const pid = btn.dataset.reportPid;
       if (!pid) return;
-      playSound('tick');
-      sendWS({ type: 'report_player', targetId: pid, source: 'chat' });
+      openReportConfirmModal({
+        targetId: pid,
+        targetName: btn.dataset.reportName || '',
+        source: 'chat',
+        btnEl: btn
+      });
     });
   });
   box.scrollTop = box.scrollHeight;

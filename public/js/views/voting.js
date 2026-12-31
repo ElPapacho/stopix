@@ -5,6 +5,7 @@ import { state, $, normalizeText } from '../store.js';
 import { playSound } from '../audio.js';
 import { tCat } from '../i18nClient.js';
 import { sendWS } from '../network.js';
+import { openReportConfirmModal } from '../modals/reportModal.js';
 
 export function updateVotingTimer(timeLeft, totalTime) {
   const barEl = $('vote-timer-bar-fill');
@@ -134,8 +135,11 @@ export function renderVoting(animateStep = false) {
         repBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (alreadyReported) return;
-          playSound('stop');
-          sendWS({ type: 'report_player', targetIds: otherAuthorIds });
+          openReportConfirmModal({
+            targetIds: otherAuthorIds,
+            source: 'voting',
+            btnEl: repBtn
+          });
         });
         statusRow.appendChild(repBtn);
       }

@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v59` (Modal de confirmación al pulsar Atrás en Inicio + navegación Atrás nativa en 20 idiomas)  
+> **Versión en producción:** `stopix-v60` (Modal de confirmación + animación de bandera 🚩 al reportar + Atrás con confirmación en Inicio)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  

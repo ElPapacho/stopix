@@ -674,6 +674,13 @@ html[data-theme="light"] .chat-mod-btn {
   border-color: rgba(15, 23, 42, 0.16);
 }
 
+html[data-theme="light"] .chat-mod-btn.is-report.reported,
+html[data-theme="light"] .chat-mod-btn.is-report.flag-pop {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border-color: #DC2626;
+}
+
 html[data-theme="light"] .chat-muted-bar {
   background: #FEF3C7;
   border-color: #D97706;

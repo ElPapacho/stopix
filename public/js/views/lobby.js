@@ -7,6 +7,7 @@ import { renderAvatarImg } from '../avatarSprites.js';
 import { showLoading, showToast } from '../ui.js';
 import { t, tCat } from '../i18nClient.js';
 import { sendWS, requestLeaveRoom } from '../network.js';
+import { openReportConfirmModal } from '../modals/reportModal.js';
 
 export function updateRules(partial) {
   if (!isHost()) return;
@@ -32,7 +33,7 @@ export function renderChat() {
       const actions = isOther
         ? `<span class="chat-msg-actions">
             <button type="button" class="chat-mod-btn" data-mute-pid="${escapeHtml(m.playerId)}" data-mute-name="${escapeHtml(m.name)}" title="${escapeHtml(t('chat_mute', 'Silenciar'))}" aria-label="${escapeHtml(t('chat_mute', 'Silenciar'))}">🔇</button>
-            <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" title="${escapeHtml(t('chat_report', 'Reportar'))}" aria-label="${escapeHtml(t('chat_report', 'Reportar'))}">🚩</button>
+            <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" data-report-name="${escapeHtml(m.name)}" title="${escapeHtml(t('chat_report', 'Reportar'))}" aria-label="${escapeHtml(t('chat_report', 'Reportar'))}">🚩</button>
           </span>`
         : '';
       return `<div class="chat-msg"><span class="chat-msg-body"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${actions}</div>`;
@@ -54,8 +55,12 @@ export function renderChat() {
     btn.addEventListener('click', () => {
       const pid = btn.dataset.reportPid;
       if (!pid) return;
-      playSound('tick');
-      sendWS({ type: 'report_player', targetId: pid, source: 'chat' });
+      openReportConfirmModal({
+        targetId: pid,
+        targetName: btn.dataset.reportName || '',
+        source: 'chat',
+        btnEl: btn
+      });
     });
   });
   box.querySelector('[data-unmute-all]')?.addEventListener('click', () => {

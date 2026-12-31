@@ -667,6 +667,30 @@ button.lobby-code-header:active {
   transform: scale(0.92);
 }
 
+.chat-mod-btn.is-report.reported,
+.vote-report-btn.reported {
+  opacity: 1;
+  border-color: var(--crimson);
+  background: rgba(239, 68, 68, 0.22);
+  color: #FCA5A5;
+}
+
+.chat-mod-btn.is-report.flag-pop,
+.vote-report-btn.flag-pop {
+  opacity: 1;
+  border-color: var(--crimson);
+  background: rgba(239, 68, 68, 0.28);
+  animation: reportFlagWave 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes reportFlagWave {
+  0% { transform: scale(1) rotate(0deg); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  25% { transform: scale(1.24) rotate(-18deg); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.25); }
+  55% { transform: scale(1.14) rotate(14deg); box-shadow: 0 0 0 13px rgba(239, 68, 68, 0); }
+  80% { transform: scale(1.06) rotate(-6deg); }
+  100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
 .chat-muted-bar {
   display: flex;
   align-items: center;

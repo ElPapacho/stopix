@@ -500,9 +500,8 @@ function attachWebSocketHandlers(wss) {
 
       if (type === 'report_player') {
         const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
-        const isChatReport = msg.source === 'chat';
         if (connectedHumans < 4) {
-          if (isChatReport && ws && ws.readyState === 1) {
+          if (ws && ws.readyState === 1) {
             ws.send(JSON.stringify({ type: 'chat_report_ack', targetId: msg.targetId || '' }));
           }
           return;

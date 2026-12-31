@@ -6,6 +6,7 @@ import { playSound } from '../audio.js';
 import { renderAvatarImg } from '../avatarSprites.js';
 import { openModal } from '../ui.js';
 import { sendWS } from '../network.js';
+import { openReportConfirmModal } from './reportModal.js';
 
 export function renderPlayDrawer(mode) {
   state.activeDrawer = mode;
@@ -101,7 +102,7 @@ export function renderPlayDrawer(mode) {
           const actions = isOther
             ? `<span class="chat-msg-actions">
                 <button type="button" class="chat-mod-btn" data-mute-pid="${escapeHtml(m.playerId)}" data-mute-name="${escapeHtml(m.name)}" title="Silenciar" aria-label="Silenciar">🔇</button>
-                <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" title="Reportar" aria-label="Reportar">🚩</button>
+                <button type="button" class="chat-mod-btn is-report" data-report-pid="${escapeHtml(m.playerId)}" data-report-name="${escapeHtml(m.name)}" title="Reportar" aria-label="Reportar">🚩</button>
               </span>`
             : '';
           return `<div class="chat-msg"><span class="chat-msg-body"><strong>${renderAvatarImg(m.avatarId, m.avatarVariant, 'avatar-sprite-xs')} ${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${actions}</div>`;
@@ -130,8 +131,12 @@ export function renderPlayDrawer(mode) {
       btn.addEventListener('click', () => {
         const pid = btn.dataset.reportPid;
         if (!pid) return;
-        playSound('tick');
-        sendWS({ type: 'report_player', targetId: pid, source: 'chat' });
+        openReportConfirmModal({
+          targetId: pid,
+          targetName: btn.dataset.reportName || '',
+          source: 'chat',
+          btnEl: btn
+        });
       });
     });
     body.querySelector('[data-unmute-all]')?.addEventListener('click', () => {

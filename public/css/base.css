@@ -48,7 +48,7 @@ html, body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.45;
-  min-height: 100dvh;
+  min-height: 100svh;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -91,8 +91,8 @@ select:focus-visible {
   width: 100%;
   max-width: 980px;
   margin: 0 auto;
-  padding: clamp(10px, 2.5vw, 22px) clamp(12px, 3vw, 24px) calc(clamp(20px, 4vw, 40px) + env(safe-area-inset-bottom));
-  min-height: 100dvh;
+  padding: clamp(10px, 2.5vw, 20px) clamp(12px, 3vw, 24px) calc(clamp(12px, 2.5vw, 24px) + env(safe-area-inset-bottom));
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }

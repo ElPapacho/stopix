@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stopix-v53';
+const CACHE_NAME = 'stopix-v54';
 const AVATAR_CACHE = 'stopix-avatars-v1';
 const STATIC_ASSETS = [
   '/',

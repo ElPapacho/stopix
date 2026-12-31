@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>STOPIX — Panel de Estadísticas</title>
+  <link rel="icon" type="image/png" href="/icons/icon-192.png?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0C1019;
+      --card: #151C2C;
+      --border: rgba(255,255,255,0.09);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --cyan: #38BDF8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      padding: clamp(14px, 3vw, 28px);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--amber); }
+    .sub { font-size: 0.84rem; color: var(--muted); }
+    .actions { display: flex; gap: 8px; }
+    button, a.btn {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, a.btn:hover { border-color: var(--amber); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--amber);
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; font-weight: 600; }
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .panel h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bar-list { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .bar-count { font-family: 'JetBrains Mono', monospace; color: var(--emerald); }
+    .bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--amber), var(--emerald));
+      border-radius: 999px;
+    }
+    .empty { color: var(--muted); font-size: 0.84rem; padding: 8px 0; }
+    footer {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/icons/icon-192.png?v=3" alt="STOPIX" />
+      <div>
+        <h1>STOPIX · Estadísticas en Vivo</h1>
+        <p class="sub" id="updated-at">Cargando datos…</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="btn-refresh">↻ Actualizar</button>
+      <a class="btn" href="/">🎮 Ir al Juego</a>
+    </div>
+  </header>
+
+  <section class="kpi-grid" id="kpi-grid"></section>
+
+  <section class="sections-grid">
+    <div class="panel"><h2>🕹️ Personajes más usados</h2><div class="bar-list" id="list-avatars"></div></div>
+    <div class="panel"><h2>🎨 Colores más usados</h2><div class="bar-list" id="list-variants"></div></div>
+    <div class="panel"><h2>🎯 Temas más usados</h2><div class="bar-list" id="list-categories"></div></div>
+    <div class="panel"><h2>📝 Palabras más escritas</h2><div class="bar-list" id="list-words"></div></div>
+    <div class="panel"><h2>🔁 Palabras más repetidas</h2><div class="bar-list" id="list-repeated"></div></div>
+    <div class="panel"><h2>⚙️ Configuraciones de reglas</h2><div class="bar-list" id="list-rules"></div></div>
+  </section>
+
+  <footer>Creado por <strong>DECJ GROUP</strong> · Desarrollado por <strong>TECH GROUP</strong></footer>
+
+  <script>
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function renderBars(elId, items, labelFn, countFn) {
+      const el = document.getElementById(elId);
+      if (!items || !items.length) {
+        el.innerHTML = '<div class="empty">Sin datos registrados aún.</div>';
+        return;
+      }
+      const max = Math.max(1, ...items.map(countFn));
+      el.innerHTML = items.slice(0, 12).map((it) => {
+        const c = countFn(it);
+        const pct = Math.max(4, Math.round((c / max) * 100));
+        return `<div class="bar-row">
+          <div class="bar-head"><span>${esc(labelFn(it))}</span><span class="bar-count">${c}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/analytics', { cache: 'no-store' });
+        const d = await res.json();
+        document.getElementById('updated-at').textContent = `Actualizado: ${new Date(d.updatedAt).toLocaleString()}`;
+        const t = d.totals || {};
+        const kpis = [
+          ['Jugadores totales', t.playersJoined || 0],
+          ['Salas creadas', t.roomsCreated || 0],
+          ['Públicas / Privadas', `${t.publicRoomsCreated || 0} / ${t.privateRoomsCreated || 0}`],
+          ['Privadas con PIN', t.privateWithPin || 0],
+          ['Partidas iniciadas', t.matchesStarted || 0],
+          ['Rondas jugadas', t.roundsCompleted || 0],
+          ['Palabras escritas', t.wordsSubmitted || 0],
+          ['STOPs gritados', t.stopsCalled || 0]
+        ];
+        document.getElementById('kpi-grid').innerHTML = kpis.map(([l, v]) =>
+          `<div class="kpi"><div class="kpi-val">${esc(v)}</div><div class="kpi-label">${esc(l)}</div></div>`
+        ).join('');
+
+        renderBars('list-avatars', d.topAvatars, (x) => x.key, (x) => x.count);
+        renderBars('list-variants', d.topVariants, (x) => x.key, (x) => x.count);
+        renderBars('list-categories', d.topCategories, (x) => x.key, (x) => x.count);
+        renderBars('list-words', d.topWords, (x) => x.word, (x) => x.count);
+        renderBars('list-repeated', d.topRepeatedWords, (x) => x.word, (x) => x.duplicates);
+
+        const r = d.rules || {};
+        const ruleSummary = [
+          ...(r.roundTime || []).slice(0, 3).map((x) => ({ k: `⏱ Tiempo: ${x.key === '0' ? 'Libre' : x.key + 's'}`, c: x.count })),
+          ...(r.totalRounds || []).slice(0, 3).map((x) => ({ k: `🔁 Rondas: ${x.key}`, c: x.count })),
+          ...(r.scoringMode || []).slice(0, 3).map((x) => ({ k: `⭐ Puntuación: ${x.key}`, c: x.count })),
+          ...(r.validationMode || []).slice(0, 2).map((x) => ({ k: `🗳️ Validación: ${x.key}`, c: x.count })),
+          ...(r.minToStop || []).slice(0, 2).map((x) => ({ k: `✋ Mínimo STOP: ${x.key}`, c: x.count }))
+        ];
+        renderBars('list-rules', ruleSummary, (x) => x.k, (x) => x.c);
+      } catch {
+        document.getElementById('updated-at').textContent = 'Error al cargar estadísticas.';
+      }
+    }
+    document.getElementById('btn-refresh').addEventListener('click', loadStats);
+    loadStats();
+  </script>
+</body>
+</html>

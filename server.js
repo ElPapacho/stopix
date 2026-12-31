@@ -14,6 +14,7 @@ const {
   DEFAULT_EXCLUDED_LETTERS,
   BOT_WORDS
 } = require('./data/presets');
+const analytics = require('./data/analytics');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -365,6 +366,7 @@ function sanitizeRoomState(room) {
       name: p.name,
       avatarId: p.avatarId,
       avatarVariant: p.avatarVariant || 'base',
+      rank: p.rank || '',
       // Stealth bots in public/official rooms never reveal themselves as bots!
       isBot: room.isPublic ? false : !!p.isBot,
       score: p.score,
@@ -517,6 +519,20 @@ function computeScores(room) {
   }
 
   room.roundScores = roundScores;
+  analytics.recordRoundCompleted(room.currentLetter, roundScores, normalizeText);
+
+  // Subtle natural bot emote reaction on round results (35% chance per bot)
+  const botEmotes = ['🔥', '😂', '👏', '😱', '😤'];
+  room.players.filter((p) => p.isBot).forEach((bot) => {
+    if (crypto.randomInt(0, 100) < 35) {
+      const delay = 1400 + crypto.randomInt(0, 2600);
+      setTimeout(() => {
+        if (room.phase !== 'results' && room.phase !== 'gameover') return;
+        const emoji = botEmotes[crypto.randomInt(0, botEmotes.length)];
+        broadcastRoom(room, 'player_emote', { playerId: bot.id, name: bot.name, emoji });
+      }, delay);
+    }
+  });
 }
 
 function clearVotingTimers(room) {
@@ -539,6 +555,7 @@ function advanceFromResults(room) {
   clearVotingTimers(room);
   if (room.currentRound >= room.rules.totalRounds) {
     room.phase = 'gameover';
+    analytics.recordMatchCompleted();
     broadcastRoom(room, 'game_over');
     if (room.isOfficial) {
       if (room.officialResetTimeout) clearTimeout(room.officialResetTimeout);
@@ -754,6 +771,9 @@ function startRound(room) {
   room.stoppingRound = false;
   room.resolvingVoteStep = false;
   room.currentRound += 1;
+  if (room.currentRound === 1) {
+    analytics.recordMatchStarted(room.rules);
+  }
   room.currentLetter = pickLetter(room);
   room.phase = 'playing';
   room.stoppedBy = null;
@@ -862,6 +882,32 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (urlPath === '/api/analytics') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    res.end(JSON.stringify(analytics.getReport()));
+    return;
+  }
+
+  if (urlPath === '/stats') {
+    const statsPath = path.join(PUBLIC_DIR, 'stats.html');
+    fs.readFile(statsPath, (err, content) => {
+      if (err) {
+        res.writeHead(500);
+        res.end('Stats unavailable');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
+      });
+      res.end(content);
+    });
+    return;
+  }
+
   if (urlPath === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: true }));
@@ -953,6 +999,7 @@ wss.on('connection', (ws) => {
             name: playerName,
             avatarId: msg.avatarId || 'kairo',
             avatarVariant: msg.avatarVariant || 'base',
+            rank: typeof msg.rank === 'string' ? msg.rank.slice(0, 24) : '',
             isBot: false,
             score: 0,
             connected: true,
@@ -966,6 +1013,8 @@ wss.on('connection', (ws) => {
       };
 
       rooms.set(code, room);
+      analytics.recordRoomCreated({ isPublic, hasPin: !!cleanPin, rules: room.rules });
+      analytics.recordPlayerJoin(msg.avatarId || 'kairo', msg.avatarVariant || 'base');
       currentRoom = room;
       currentPlayerId = playerId;
       ws.send(
@@ -1064,16 +1113,20 @@ wss.on('connection', (ws) => {
       }
 
       const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
+      const joinedAvatar = msg.avatarId || AVATARS[room.players.length % AVATARS.length].id;
+      const joinedVariant = msg.avatarVariant || 'base';
       room.players.push({
         id: playerId,
         name: (msg.name || `Jugador ${room.players.length + 1}`).slice(0, 18),
-        avatarId: msg.avatarId || AVATARS[room.players.length % AVATARS.length].id,
-        avatarVariant: msg.avatarVariant || 'base',
+        avatarId: joinedAvatar,
+        avatarVariant: joinedVariant,
+        rank: typeof msg.rank === 'string' ? msg.rank.slice(0, 24) : '',
         isBot: false,
         score: 0,
         connected: true,
         ws
       });
+      analytics.recordPlayerJoin(joinedAvatar, joinedVariant);
 
       if (room.isOfficial && room.phase === 'lobby') {
         startOfficialLobbyCountdown(room);
@@ -1235,8 +1288,23 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    if (type === 'emote') {
+      const allowed = new Set(['🔥', '😂', '😱', '👏', '😤', '🏆']);
+      const emoji = typeof msg.emoji === 'string' ? msg.emoji.trim() : '';
+      if (!allowed.has(emoji)) return;
+      const p = room.players.find((x) => x.id === currentPlayerId);
+      if (!p) return;
+      const now = Date.now();
+      if (p.lastEmoteAt && now - p.lastEmoteAt < 700) return;
+      p.lastEmoteAt = now;
+      analytics.recordEmote();
+      broadcastRoom(room, 'player_emote', { playerId: p.id, name: p.name, emoji });
+      return;
+    }
+
     if (type === 'trigger_stop' && room.phase === 'playing') {
       if (room.stoppingRound) return;
+      analytics.recordStopCalled();
       room.roundAnswers[currentPlayerId] = msg.answers || {};
       const totalCats = room.rules.categories.length;
       const filled = Object.values(room.roundAnswers[currentPlayerId]).filter(

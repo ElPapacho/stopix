@@ -612,6 +612,188 @@
       applySoundVolume(80);
       applyLanguage('es');
     }
+    loadLocalStats();
+    if (!isVariantUnlocked(state.selectedAvatar, state.selectedVariant)) {
+      state.selectedVariant = 'base';
+    }
+    updateHomeRankUI();
+  }
+
+  // Local Progression, Ranks & Per-Character Color Unlocks (No accounts needed!)
+  const STATS_KEY = 'stopix_stats_v1';
+  const VARIANT_UNLOCK_MATCHES = {
+    base: 0,
+    azul: 5,
+    carmesi: 15,
+    esmeralda: 30,
+    dorado: 50,
+    sombra: 100
+  };
+  const RANK_TIERS = [
+    { min: 100, label: '💎 Leyenda' },
+    { min: 50, label: '👑 Maestro' },
+    { min: 25, label: '⚔️ Veterano' },
+    { min: 10, label: '🔥 Guerrero' },
+    { min: 3, label: '⚡ Aprendiz' },
+    { min: 0, label: '🌱 Novato' }
+  ];
+
+  let localStats = {
+    matchesPlayed: 0,
+    wins: 0,
+    podiums: 0,
+    avatarMatches: {}
+  };
+  let lastUnlockedInfo = null;
+
+  function loadLocalStats() {
+    try {
+      const raw = localStorage.getItem(STATS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        localStats = {
+          matchesPlayed: Number(parsed.matchesPlayed) || 0,
+          wins: Number(parsed.wins) || 0,
+          podiums: Number(parsed.podiums) || 0,
+          avatarMatches: parsed.avatarMatches && typeof parsed.avatarMatches === 'object' ? parsed.avatarMatches : {}
+        };
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function saveLocalStats() {
+    try {
+      localStorage.setItem(STATS_KEY, JSON.stringify(localStats));
+    } catch {
+      // ignore
+    }
+  }
+
+  function getPlayerRank() {
+    const m = localStats.matchesPlayed || 0;
+    return RANK_TIERS.find((r) => m >= r.min) || RANK_TIERS[RANK_TIERS.length - 1];
+  }
+
+  function getAvatarMatchCount(avatarId) {
+    return Number((localStats.avatarMatches && localStats.avatarMatches[avatarId]) || 0);
+  }
+
+  function getVariantReq(variantId) {
+    return VARIANT_UNLOCK_MATCHES[variantId] ?? 0;
+  }
+
+  function isVariantUnlocked(avatarId, variantId) {
+    return getAvatarMatchCount(avatarId) >= getVariantReq(variantId);
+  }
+
+  function getNextLockedVariant(avatarId) {
+    const played = getAvatarMatchCount(avatarId);
+    const ordered = ['azul', 'carmesi', 'esmeralda', 'dorado', 'sombra'];
+    for (const vid of ordered) {
+      const req = getVariantReq(vid);
+      if (played < req) {
+        const vObj = getVariant(vid);
+        return { variant: vObj, played, req };
+      }
+    }
+    return null;
+  }
+
+  function updateHomeRankUI() {
+    const el = $('home-rank-pill');
+    if (!el) return;
+    const rank = getPlayerRank();
+    const m = localStats.matchesPlayed || 0;
+    const w = localStats.wins || 0;
+    el.textContent = w > 0 ? `${rank.label} · ${m} partidas · ${w} 🏆` : `${rank.label} · ${m} partidas`;
+  }
+
+  async function shareTextOrCopy(title, text) {
+    const url = location.origin + '/';
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch {
+        // user cancelled or unsupported -> fall back to clipboard
+      }
+    }
+    const full = `${text}\n${url}`;
+    try {
+      await navigator.clipboard.writeText(full);
+      showToast('📋 ¡Enlace y resultado copiados para compartir!');
+    } catch {
+      showToast(text);
+    }
+  }
+
+  function showColorUnlockModal(avatarId, variantId, reqMatches) {
+    const av = getAvatar(avatarId);
+    const v = getVariant(variantId);
+    const avName = tAvatarName(av);
+    const vName = tVariantName(v);
+    lastUnlockedInfo = { avatarId, variantId, avName, vName, reqMatches };
+
+    const prev = $('unlock-avatar-preview');
+    if (prev) prev.innerHTML = renderAvatarImg(avatarId, variantId, 'avatar-sprite');
+    if ($('unlock-variant-title')) $('unlock-variant-title').textContent = `${vName} · ${avName}`;
+    if ($('unlock-variant-desc')) {
+      $('unlock-variant-desc').textContent = `¡Completaste ${reqMatches} partidas con ${avName} y desbloqueaste el color ${vName}!`;
+    }
+    playSound('win');
+    openModal('modal-unlock');
+  }
+
+  function recordLocalMatchFinished() {
+    if (!state.room || !state.playerId) return;
+    const sorted = [...state.room.players].sort((a, b) => b.score - a.score);
+    const topScore = sorted.length ? sorted[0].score : 0;
+    const me = sorted.find((p) => p.id === state.playerId);
+    const myRankIdx = sorted.findIndex((p) => p.id === state.playerId);
+
+    const avId = state.selectedAvatar || 'kairo';
+    const prevCount = getAvatarMatchCount(avId);
+    const nextCount = prevCount + 1;
+
+    localStats.matchesPlayed = (localStats.matchesPlayed || 0) + 1;
+    if (me && me.score === topScore && topScore > 0) {
+      localStats.wins = (localStats.wins || 0) + 1;
+    }
+    if (myRankIdx >= 0 && myRankIdx < 3) {
+      localStats.podiums = (localStats.podiums || 0) + 1;
+    }
+    localStats.avatarMatches[avId] = nextCount;
+    saveLocalStats();
+    updateHomeRankUI();
+
+    // Check if we just crossed a color unlock milestone (5, 15, 30, 50, 100) for this character!
+    const milestones = [
+      ['azul', 5],
+      ['carmesi', 15],
+      ['esmeralda', 30],
+      ['dorado', 50],
+      ['sombra', 100]
+    ];
+    for (const [vid, req] of milestones) {
+      if (prevCount < req && nextCount >= req) {
+        setTimeout(() => showColorUnlockModal(avId, vid, req), 900);
+        break;
+      }
+    }
+  }
+
+  function spawnFloatingEmote(name, emoji) {
+    const layer = $('emote-float-layer');
+    if (!layer) return;
+    const bubble = document.createElement('div');
+    bubble.className = 'emote-bubble';
+    const leftPct = 18 + Math.floor(Math.random() * 64);
+    bubble.style.left = `${leftPct}%`;
+    bubble.innerHTML = `<span class="emote-bubble-emoji">${escapeHtml(emoji)}</span><span>${escapeHtml(name)}</span>`;
+    layer.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 2300);
   }
 
   const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -994,12 +1176,19 @@
         showView('results');
         break;
 
+      case 'player_emote':
+        if (msg.emoji) {
+          spawnFloatingEmote(msg.name || '', msg.emoji);
+        }
+        break;
+
       case 'game_over':
         hidePhaseBanner();
         closeModal('modal-play-drawer');
         playSound('gameover');
         renderGameOver();
         showView('gameover');
+        recordLocalMatchFinished();
         break;
     }
   }
@@ -1167,7 +1356,8 @@
               code: r.code,
               name: state.playerName,
               avatarId: state.selectedAvatar,
-              avatarVariant: state.selectedVariant
+              avatarVariant: state.selectedVariant,
+              rank: getPlayerRank().label
             });
           }, 'Entrando a sala…');
         });
@@ -1199,8 +1389,11 @@
     }
   }
 
-  // Avatar Showcase & Modal Picker
+  // Avatar Showcase & Modal Picker (with Per-Character Color Unlocks!)
   function renderAvatarPicker() {
+    if (!isVariantUnlocked(state.selectedAvatar, state.selectedVariant)) {
+      state.selectedVariant = 'base';
+    }
     const av = getAvatar(state.selectedAvatar);
     const avName = tAvatarName(av);
     const homePreview = $('avatar-preview-box');
@@ -1231,21 +1424,43 @@
     const varContainer = $('avatar-variant-picker');
     if (varContainer) {
       varContainer.innerHTML = '';
+      const playedWithChar = getAvatarMatchCount(state.selectedAvatar);
       state.avatarVariants.forEach((v) => {
         const vName = tVariantName(v);
+        const unlocked = isVariantUnlocked(state.selectedAvatar, v.id);
+        const req = getVariantReq(v.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `variant-dot ${state.selectedVariant === v.id ? 'selected' : ''}`;
+        btn.className = `variant-dot ${state.selectedVariant === v.id ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
         btn.style.backgroundColor = v.swatch;
-        btn.title = vName;
-        btn.setAttribute('aria-label', vName);
+        btn.title = unlocked ? vName : `🔒 ${vName} (${playedWithChar}/${req} partidas)`;
+        btn.setAttribute('aria-label', btn.title);
+        if (!unlocked) {
+          btn.textContent = '🔒';
+        }
         btn.addEventListener('click', () => {
+          if (!unlocked) {
+            showToast(`🔒 Juega ${req} partidas con ${avName} para desbloquear ${vName} (${playedWithChar}/${req})`);
+            return;
+          }
+          playSound('tick');
           state.selectedVariant = v.id;
           saveProfile();
           renderAvatarPicker();
         });
         varContainer.appendChild(btn);
       });
+    }
+
+    const unlockHintEl = $('variant-unlock-hint');
+    if (unlockHintEl) {
+      const playedWithChar = getAvatarMatchCount(state.selectedAvatar);
+      const nextLock = getNextLockedVariant(state.selectedAvatar);
+      if (nextLock) {
+        unlockHintEl.textContent = `🎮 ${playedWithChar} partidas con ${avName} · Próximo color: ${tVariantName(nextLock.variant)} (${nextLock.played}/${nextLock.req})`;
+      } else {
+        unlockHintEl.textContent = `✨ ¡Todos los colores desbloqueados con ${avName}! (${playedWithChar} partidas)`;
+      }
     }
 
     const tabsEl = $('avatar-pack-tabs');
@@ -1274,9 +1489,14 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `avatar-option ${state.selectedAvatar === item.id ? 'selected' : ''}`;
-        btn.innerHTML = `${renderAvatarImg(item.id, state.selectedVariant, 'avatar-sprite-card')}<span class="avatar-name">${escapeHtml(tAvatarName(item))}</span>`;
+        const itemVar = isVariantUnlocked(item.id, state.selectedVariant) ? state.selectedVariant : 'base';
+        btn.innerHTML = `${renderAvatarImg(item.id, itemVar, 'avatar-sprite-card')}<span class="avatar-name">${escapeHtml(tAvatarName(item))}</span>`;
         btn.addEventListener('click', () => {
+          playSound('tick');
           state.selectedAvatar = item.id;
+          if (!isVariantUnlocked(item.id, state.selectedVariant)) {
+            state.selectedVariant = 'base';
+          }
           saveProfile();
           renderAvatarPicker();
         });
@@ -1355,6 +1575,7 @@
         <div class="player-card-sprite-wrap">${renderAvatarImg(p.avatarId, p.avatarVariant, 'avatar-sprite')}</div>
         <span class="player-card-name">${escapeHtml(p.name)}</span>
         <div>
+          ${p.rank ? `<span class="player-rank-tag">${escapeHtml(p.rank)}</span>` : ''}
           ${showHostBadge ? '<span class="player-role-badge">Anfitrión</span>' : ''}
           ${!room.isPublic && p.isBot ? '<span class="player-bot-badge">BOT</span>' : ''}
         </div>
@@ -2148,6 +2369,7 @@
         name: state.playerName,
         avatarId: state.selectedAvatar,
         avatarVariant: state.selectedVariant,
+        rank: getPlayerRank().label,
         isPublic,
         pin: !isPublic ? pin : '',
         rules: createDefaultRules()
@@ -2322,6 +2544,89 @@
       renderAvatarPicker();
       openModal('modal-avatar');
     });
+    $('btn-quick-match')?.addEventListener('click', async () => {
+      playSound('tick');
+      readProfile();
+      showLoading('Buscando la mejor sala disponible…');
+      try {
+        const res = await fetch('/api/rooms', { cache: 'no-store' });
+        const data = await res.json();
+        const pubs = (data.publicRooms || data.rooms || []).filter(
+          (r) => r.phase === 'lobby' && r.playerCount < r.maxPlayers
+        );
+        // Prefer room with active countdown or most players, then official rooms
+        pubs.sort((a, b) => {
+          const aCd = typeof a.lobbyCountdown === 'number' ? 1 : 0;
+          const bCd = typeof b.lobbyCountdown === 'number' ? 1 : 0;
+          if (aCd !== bCd) return bCd - aCd;
+          if (a.playerCount !== b.playerCount) return b.playerCount - a.playerCount;
+          return (b.isOfficial ? 1 : 0) - (a.isOfficial ? 1 : 0);
+        });
+        if (pubs.length > 0) {
+          const best = pubs[0];
+          connectWS(() => {
+            sendWS({
+              type: 'join_room',
+              code: best.code,
+              name: state.playerName,
+              avatarId: state.selectedAvatar,
+              avatarVariant: state.selectedVariant,
+              rank: getPlayerRank().label
+            });
+          }, `Entrando a ${best.name}…`);
+        } else {
+          createOnlineRoom(true);
+        }
+      } catch {
+        hideLoading();
+        showToast('No se pudo conectar. Intenta de nuevo.');
+      }
+    });
+
+    // Live Emote Reaction Buttons
+    document.querySelectorAll('.emote-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const emoji = btn.dataset.emote;
+        if (!emoji) return;
+        playSound('tick');
+        sendWS({ type: 'emote', emoji });
+      });
+    });
+
+    // Share Final Podium Results
+    $('btn-share-podium')?.addEventListener('click', () => {
+      playSound('tick');
+      if (!state.room) return;
+      const sorted = [...state.room.players].sort((a, b) => b.score - a.score);
+      const medals = ['🥇', '🥈', '🥉'];
+      const lines = sorted.slice(0, 5).map((p, idx) => {
+        const icon = medals[idx] || `${idx + 1}°`;
+        return `${icon} ${p.name} — ${p.score} pts`;
+      });
+      const text = `🏆 ¡Resultados en STOPIX!\n${lines.join('\n')}\n¿Me ganas la próxima? Juega gratis aquí:`;
+      shareTextOrCopy('Resultados STOPIX', text);
+    });
+
+    // Celebratory Color Unlock Modal Buttons
+    $('btn-unlock-equip')?.addEventListener('click', () => {
+      playSound('tick');
+      if (lastUnlockedInfo) {
+        state.selectedAvatar = lastUnlockedInfo.avatarId;
+        state.selectedVariant = lastUnlockedInfo.variantId;
+        saveProfile();
+        renderAvatarPicker();
+        showToast(`⚡ ¡Equipaste ${lastUnlockedInfo.vName} en ${lastUnlockedInfo.avName}!`);
+      }
+      closeModal('modal-unlock');
+    });
+
+    $('btn-unlock-share')?.addEventListener('click', () => {
+      playSound('tick');
+      if (!lastUnlockedInfo) return;
+      const text = `🎨 ¡Desbloqueé el color ${lastUnlockedInfo.vName} para ${lastUnlockedInfo.avName} en STOPIX tras completar ${lastUnlockedInfo.reqMatches} partidas! 🔥 Únete a jugar:`;
+      shareTextOrCopy('Nuevo color desbloqueado en STOPIX', text);
+    });
+
     $('btn-open-public')?.addEventListener('click', () => {
       showView('rooms');
       updateCreateVisUI();

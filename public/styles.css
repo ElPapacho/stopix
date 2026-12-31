@@ -4083,4 +4083,170 @@ html[data-theme="light"] .room-card-rich.expanded {
   border-color: #D97706;
 }
 
+/* Home Rank Pill & Player Rank Tag */
+.home-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #FCD34D;
+  margin-top: -2px;
+}
+
+.player-rank-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="light"] .home-rank-pill {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #B45309;
+}
+
+html[data-theme="light"] .player-rank-tag {
+  background: rgba(2, 132, 199, 0.1);
+  color: #0369A1;
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+/* Locked Color Swatches & Progress Hint */
+.variant-dot.locked {
+  opacity: 0.55;
+  position: relative;
+  filter: grayscale(0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+
+.variant-unlock-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Celebratory Color Unlock Modal */
+.unlock-hero-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 8px 4px;
+}
+
+.unlock-avatar-ring {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(16, 185, 129, 0.12) 70%);
+  border: 3px solid var(--amber);
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: unlockPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.unlock-variant-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--amber);
+}
+
+@keyframes unlockPop {
+  0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+  70% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* Live Emote Reaction Bar & Floating Layer */
+.emote-reaction-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.emote-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  font-size: 1.25rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.emote-btn:active {
+  transform: scale(0.88);
+  border-color: var(--amber);
+}
+
+html[data-theme="light"] .emote-btn {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+.emote-float-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  overflow: hidden;
+}
+
+.emote-bubble {
+  position: absolute;
+  bottom: 18vh;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(245, 158, 11, 0.65);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  animation: emoteFloatUp 2.2s ease-out forwards;
+  white-space: nowrap;
+}
+
+.emote-bubble-emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+@keyframes emoteFloatUp {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.7); }
+  15% { opacity: 1; transform: translate(-50%, -18px) scale(1.06); }
+  80% { opacity: 1; transform: translate(-50%, -150px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -210px) scale(0.92); }
+}
+
+
 

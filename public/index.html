@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body>
   <!-- Exclusive STOPIX Animated Loading Overlay -->
@@ -56,6 +56,9 @@
     </div>
   </div>
 
+  <!-- Floating Live Emotes Layer -->
+  <div id="emote-float-layer" class="emote-float-layer" aria-hidden="true"></div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="alert" aria-live="polite"></div>
 
@@ -87,6 +90,7 @@
             <span class="avatar-edit-hex" aria-hidden="true">✏️</span>
           </button>
           <span id="avatar-selected-label" class="avatar-selected-label">Kairo</span>
+          <span id="home-rank-pill" class="home-rank-pill">🌱 Novato · 0 partidas</span>
         </div>
 
         <!-- Centered Name Input -->
@@ -104,9 +108,14 @@
 
         <!-- Giant Tactile Arcade Action Buttons -->
         <div class="home-arcade-actions">
+          <button id="btn-quick-match" class="arcade-cta arcade-cta-emerald" type="button">
+            <span class="cta-hex">⚡</span>
+            <span class="cta-label">PARTIDA RÁPIDA</span>
+          </button>
+
           <button id="btn-open-public" class="arcade-cta arcade-cta-amber" type="button">
             <span class="cta-hex">🎮</span>
-            <span class="cta-label" data-i18n="btn_play">JUGAR</span>
+            <span class="cta-label" data-i18n="btn_play">JUGAR · SALAS</span>
           </button>
 
           <button id="btn-open-offline" class="arcade-cta arcade-cta-dark" type="button">
@@ -203,6 +212,13 @@
               <h3><span data-i18n="players_title">Jugadores</span> (<span id="player-count">1</span>)</h3>
             </div>
             <ul id="lobby-players-list" class="player-cards-grid"></ul>
+            <div class="emote-reaction-bar" aria-label="Reacciones rápidas">
+              <button type="button" class="emote-btn" data-emote="🔥">🔥</button>
+              <button type="button" class="emote-btn" data-emote="😂">😂</button>
+              <button type="button" class="emote-btn" data-emote="😱">😱</button>
+              <button type="button" class="emote-btn" data-emote="👏">👏</button>
+              <button type="button" class="emote-btn" data-emote="😤">😤</button>
+            </div>
           </div>
 
           <div class="panel chat-panel" id="lobby-chat-panel">
@@ -477,6 +493,14 @@
 
         <ul id="round-ranking-list" class="round-ranking-list"></ul>
 
+        <div class="emote-reaction-bar" aria-label="Reacciones rápidas">
+          <button type="button" class="emote-btn" data-emote="🔥">🔥</button>
+          <button type="button" class="emote-btn" data-emote="😂">😂</button>
+          <button type="button" class="emote-btn" data-emote="😱">😱</button>
+          <button type="button" class="emote-btn" data-emote="👏">👏</button>
+          <button type="button" class="emote-btn" data-emote="😤">😤</button>
+        </div>
+
         <details class="round-details-toggle">
           <summary data-i18n="results_details">📋 Ver detalle de respuestas de esta ronda</summary>
           <div class="panel table-panel" style="margin-top:10px;">
@@ -514,7 +538,19 @@
           <ul id="podium-rest-list" class="round-ranking-list"></ul>
         </div>
 
+        <div class="emote-reaction-bar" style="margin-top:12px;" aria-label="Reacciones rápidas">
+          <button type="button" class="emote-btn" data-emote="🏆">🏆</button>
+          <button type="button" class="emote-btn" data-emote="🔥">🔥</button>
+          <button type="button" class="emote-btn" data-emote="😂">😂</button>
+          <button type="button" class="emote-btn" data-emote="👏">👏</button>
+          <button type="button" class="emote-btn" data-emote="😱">😱</button>
+        </div>
+
         <div class="gameover-actions">
+          <button id="btn-share-podium" class="arcade-cta arcade-cta-emerald" type="button">
+            <span class="cta-hex">📤</span>
+            <span class="cta-label">COMPARTIR RESULTADOS</span>
+          </button>
           <button id="btn-play-again" class="arcade-cta arcade-cta-amber" type="button">
             <span class="cta-hex">↻</span>
             <span class="cta-label" data-i18n="btn_play_again">JUGAR DE NUEVO</span>
@@ -544,6 +580,7 @@
           <span class="stage-pack-pill" id="modal-avatar-pack">⚡ Guerreros Ki</span>
           <strong class="stage-char-name" id="modal-avatar-name">Kairo</strong>
           <div class="variant-swatches" id="avatar-variant-picker"></div>
+          <span id="variant-unlock-hint" class="variant-unlock-hint"></span>
         </div>
       </div>
 
@@ -723,7 +760,32 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=30"></script>
-  <script src="app.js?v=30"></script>
+  <!-- MODAL: COLOR UNLOCK CELEBRATION + SHARE -->
+  <div id="modal-unlock" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Nuevo color desbloqueado">
+    <div class="modal-sheet modal-sheet-sm unlock-modal-sheet">
+      <div class="modal-header">
+        <h3>🎉 ¡NUEVO COLOR DESBLOQUEADO!</h3>
+        <button type="button" class="hex-btn" data-close-modal="modal-unlock" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="unlock-hero-box">
+        <div id="unlock-avatar-preview" class="unlock-avatar-ring"></div>
+        <strong id="unlock-variant-title" class="unlock-variant-title">Azul Hielo</strong>
+        <p id="unlock-variant-desc" class="muted-text" style="text-align:center;">¡Completaste 5 partidas con Kairo!</p>
+      </div>
+      <div class="pin-actions-col" style="margin-top:16px;">
+        <button type="button" id="btn-unlock-equip" class="arcade-cta arcade-cta-amber">
+          <span class="cta-hex">⚡</span>
+          <span class="cta-label">EQUIPAR AHORA</span>
+        </button>
+        <button type="button" id="btn-unlock-share" class="arcade-cta arcade-cta-emerald">
+          <span class="cta-hex">📤</span>
+          <span class="cta-label">COMPARTIR LOGRO</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js?v=31"></script>
+  <script src="app.js?v=31"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ const {
   BOT_WORDS
 } = require('./data/presets');
 const analytics = require('./data/analytics');
+const { getPoolForCategory } = require('./data/bot_dictionary');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -435,13 +436,13 @@ function pickLetter(room) {
 }
 
 function generateBotAnswers(letter, categories) {
-  const pool = BOT_WORDS[letter] || [];
+  // Human-like fill rate per bot per round (52%–72%), leaving some categories blank so bots don't always win
+  const fillChance = 0.52 + (crypto.randomInt(0, 21) / 100);
   const answers = {};
   for (const cat of categories) {
-    // 82% chance bot fills a category
-    if (Math.random() < 0.82 && pool.length > 0) {
-      const candidate = pool[Math.floor(Math.random() * pool.length)];
-      answers[cat] = candidate;
+    const pool = getPoolForCategory(letter, cat);
+    if (pool.length > 0 && Math.random() < fillChance) {
+      answers[cat] = pool[crypto.randomInt(0, pool.length)];
     } else {
       answers[cat] = '';
     }

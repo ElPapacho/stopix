@@ -1,10 +1,10 @@
-const CACHE_NAME = 'stopix-v29';
+const CACHE_NAME = 'stopix-v30';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=29',
-  '/i18n.js?v=29',
-  '/app.js?v=29',
+  '/styles.css?v=30',
+  '/i18n.js?v=30',
+  '/app.js?v=30',
   '/manifest.json?v=3',
   '/icons/icon-192.png?v=3',
   '/icons/icon-512.png?v=3',

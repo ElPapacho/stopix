@@ -1176,16 +1176,26 @@
     });
   }
 
-  async function fetchPublicRooms() {
+  let roomsLoadedOnce = false;
+  async function fetchPublicRooms(retryCount = 0) {
+    const listEl = $('public-rooms-list');
+    if (!roomsLoadedOnce && listEl && !cachedPublicRooms.length && !cachedPrivateRooms.length) {
+      listEl.innerHTML = '<div class="empty-rooms-msg">⏳ Cargando salas…</div>';
+    }
     try {
-      const res = await fetch('/api/rooms');
-      if (!res.ok) return;
+      const res = await fetch('/api/rooms', { cache: 'no-store' });
+      if (!res.ok) throw new Error('rooms_fetch_failed');
       const data = await res.json();
       cachedPublicRooms = data.publicRooms || data.rooms || [];
       cachedPrivateRooms = data.privateRooms || [];
+      roomsLoadedOnce = true;
       renderRoomsList();
     } catch {
-      // ignore
+      if (retryCount < 2) {
+        setTimeout(() => fetchPublicRooms(retryCount + 1), 800);
+      } else if (!roomsLoadedOnce) {
+        renderRoomsList();
+      }
     }
   }
 
@@ -2314,6 +2324,7 @@
     });
     $('btn-open-public')?.addEventListener('click', () => {
       showView('rooms');
+      updateCreateVisUI();
       fetchPublicRooms();
     });
     $('btn-open-private')?.addEventListener('click', () => showView('private'));
@@ -2624,6 +2635,7 @@
     loadProfile();
     renderAvatarPicker();
     bindEvents();
+    fetchPublicRooms();
 
     // Auto-refresh public rooms every 5s when viewing Public Rooms
     setInterval(() => {

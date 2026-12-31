@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
-> **Última actualización:** 30 de diciembre de 2026  
-> **Versión en producción:** `stopix-v49` (Teclado móvil visible con lienzo en Adivina + Rotación 3 modos horizontal/vertical)  
+> **Última actualización:** 31 de diciembre de 2026  
+> **Versión en producción:** `stopix-v50` (Tablero horizontal a pantalla completa sin pie en partida + Teclado móvil + Rotación 3 modos)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  

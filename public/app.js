@@ -1354,8 +1354,11 @@
     listEl.innerHTML = '';
     rooms.forEach((r) => {
       const isExpanded = expandedRoomCode === r.code;
+      const isPlaying = r.phase !== 'lobby';
+      const isFull = r.playerCount >= r.maxPlayers;
+      const canJoin = !isPlaying && !isFull;
       const card = document.createElement('div');
-      card.className = `room-card-rich ${r.isOfficial ? 'is-official' : ''} ${isExpanded ? 'expanded' : ''}`;
+      card.className = `room-card-rich ${r.isOfficial ? 'is-official' : ''} ${isPlaying ? 'is-playing' : ''} ${isExpanded ? 'expanded' : ''}`;
 
       let statusHtml = '';
       if (r.phase === 'lobby') {
@@ -1376,10 +1379,16 @@
       const timeShort = r.roundTime > 0 ? `${r.roundTime}s` : '∞';
       const allCats = (r.categories && r.categories.length ? r.categories : r.categoriesPreview || []).map((c) => tCat(c));
 
-      const canJoin = r.phase === 'lobby' && r.playerCount < r.maxPlayers;
-      const btnLabel = !canJoin
-        ? (r.playerCount >= r.maxPlayers ? 'Llena' : 'En juego')
-        : (r.hasPin ? `🔑 ${t('btn_enter', 'Entrar')}` : t('btn_enter', 'Entrar →'));
+      const btnClass = isPlaying
+        ? 'btn-in-game'
+        : isFull
+          ? 'btn-room-full'
+          : (r.hasPin ? 'btn-amber' : 'btn-emerald');
+      const btnLabel = isPlaying
+        ? '🎮 En juego'
+        : isFull
+          ? 'Llena'
+          : (r.hasPin ? `🔑 ${t('btn_enter', 'Entrar')}` : t('btn_enter', 'Entrar →'));
 
       card.innerHTML = `
         <div class="room-card-summary">
@@ -1394,7 +1403,7 @@
               <span class="room-expand-chevron" aria-hidden="true">${isExpanded ? '▴' : '▾'}</span>
             </div>
           </button>
-          <button type="button" class="btn ${r.hasPin ? 'btn-amber' : 'btn-emerald'} room-join-btn" ${canJoin ? '' : 'disabled'}>${escapeHtml(btnLabel)}</button>
+          <button type="button" class="btn ${btnClass} room-join-btn" ${canJoin ? '' : 'disabled'}>${escapeHtml(btnLabel)}</button>
         </div>
         <div class="room-card-details ${isExpanded ? '' : 'hidden'}">
           <div class="room-rule-pills">

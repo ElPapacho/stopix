@@ -529,7 +529,13 @@ function computeScores(room) {
       setTimeout(() => {
         if (room.phase !== 'results' && room.phase !== 'gameover') return;
         const emoji = botEmotes[crypto.randomInt(0, botEmotes.length)];
-        broadcastRoom(room, 'player_emote', { playerId: bot.id, name: bot.name, emoji });
+        broadcastRoom(room, 'player_emote', {
+          playerId: bot.id,
+          name: bot.name,
+          avatarId: bot.avatarId,
+          avatarVariant: bot.avatarVariant || 'base',
+          emoji
+        });
       }, delay);
     }
   });
@@ -1298,7 +1304,13 @@ wss.on('connection', (ws) => {
       if (p.lastEmoteAt && now - p.lastEmoteAt < 700) return;
       p.lastEmoteAt = now;
       analytics.recordEmote();
-      broadcastRoom(room, 'player_emote', { playerId: p.id, name: p.name, emoji });
+      broadcastRoom(room, 'player_emote', {
+        playerId: p.id,
+        name: p.name,
+        avatarId: p.avatarId,
+        avatarVariant: p.avatarVariant || 'base',
+        emoji
+      });
       return;
     }
 

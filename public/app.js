@@ -784,14 +784,15 @@
     }
   }
 
-  function spawnFloatingEmote(name, emoji) {
+  function spawnFloatingEmote(name, emoji, avatarId = null, avatarVariant = 'base') {
     const layer = $('emote-float-layer');
     if (!layer) return;
     const bubble = document.createElement('div');
     bubble.className = 'emote-bubble';
     const leftPct = 18 + Math.floor(Math.random() * 64);
     bubble.style.left = `${leftPct}%`;
-    bubble.innerHTML = `<span class="emote-bubble-emoji">${escapeHtml(emoji)}</span><span>${escapeHtml(name)}</span>`;
+    const spriteHtml = avatarId ? renderAvatarImg(avatarId, avatarVariant, 'avatar-sprite-xs') : '';
+    bubble.innerHTML = `${spriteHtml}<span class="emote-bubble-name">${escapeHtml(name)}</span><span class="emote-bubble-emoji">${escapeHtml(emoji)}</span>`;
     layer.appendChild(bubble);
     setTimeout(() => bubble.remove(), 2300);
   }
@@ -1178,7 +1179,7 @@
 
       case 'player_emote':
         if (msg.emoji) {
-          spawnFloatingEmote(msg.name || '', msg.emoji);
+          spawnFloatingEmote(msg.name || '', msg.emoji, msg.avatarId, msg.avatarVariant || 'base');
         }
         break;
 

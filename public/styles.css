@@ -4295,6 +4295,277 @@ html[data-theme="light"] .offline-note {
   to { transform: rotate(360deg); }
 }
 
+/* =========================================================
+   STOPIX v39 — Ambient Arcade Background & Borderless Splash
+   ========================================================= */
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
+.arcade-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.arcade-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(245, 158, 11, 0.09) 1px, transparent 1px),
+    radial-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+  opacity: 0.7;
+}
+
+.arcade-bg-glow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(239, 68, 68, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 80% 24%, rgba(245, 158, 11, 0.11) 0%, transparent 44%),
+    radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.09) 0%, transparent 46%);
+  animation: arcadeGlowBreath 12s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes arcadeGlowBreath {
+  0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.75; }
+  100% { transform: scale(1.06) translate3d(0, -14px, 0); opacity: 1; }
+}
+
+.arcade-bg-floaters {
+  position: absolute;
+  inset: 0;
+}
+
+.arcade-floater {
+  position: absolute;
+  bottom: -14vh;
+  font-family: var(--font-display);
+  font-weight: 800;
+  user-select: none;
+  color: rgba(245, 158, 11, 0.10);
+  text-shadow: 0 0 18px rgba(245, 158, 11, 0.12);
+  border: 1.5px solid rgba(245, 158, 11, 0.10);
+  background: rgba(19, 27, 42, 0.25);
+  border-radius: 12px;
+  width: var(--sz, 44px);
+  height: var(--sz, 44px);
+  font-size: calc(var(--sz, 44px) * 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: arcadeFloatUp var(--dur, 18s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.arcade-floater.af-shape {
+  border: none;
+  background: transparent;
+  color: rgba(14, 165, 233, 0.16);
+  text-shadow: 0 0 16px rgba(14, 165, 233, 0.18);
+}
+
+@keyframes arcadeFloatUp {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, -10deg)) scale(0.92);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--drift, 18px), -122vh, 0) rotate(var(--r1, 14deg)) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.af-1  { left: 4%;  --sz: 42px; --dur: 20s; --delay: -2s;  --drift: 16px;  --r0: -12deg; --r1: 14deg; }
+.af-2  { left: 13%; --sz: 34px; --dur: 17s; --delay: -9s;  --drift: -18px; --r0: 8deg;   --r1: -14deg; color: rgba(239, 68, 68, 0.11); border-color: rgba(239, 68, 68, 0.11); }
+.af-3  { left: 23%; --sz: 50px; --dur: 24s; --delay: -15s; --drift: 22px;  --r0: -8deg;  --r1: 16deg;  color: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.10); }
+.af-4  { left: 34%; --sz: 38px; --dur: 19s; --delay: -5s;  --drift: -14px; --r0: 10deg;  --r1: -10deg; }
+.af-5  { left: 45%; --sz: 44px; --dur: 22s; --delay: -12s; --drift: 18px;  --r0: -14deg; --r1: 10deg;  color: rgba(14, 165, 233, 0.11); border-color: rgba(14, 165, 233, 0.11); }
+.af-6  { left: 56%; --sz: 48px; --dur: 21s; --delay: -18s; --drift: -20px; --r0: 6deg;   --r1: -18deg; color: rgba(239, 68, 68, 0.11); border-color: rgba(239, 68, 68, 0.11); }
+.af-7  { left: 67%; --sz: 36px; --dur: 18s; --delay: -4s;  --drift: 14px;  --r0: -10deg; --r1: 12deg;  color: rgba(16, 185, 129, 0.11); border-color: rgba(16, 185, 129, 0.11); }
+.af-8  { left: 77%; --sz: 46px; --dur: 25s; --delay: -11s; --drift: -16px; --r0: 12deg;  --r1: -12deg; }
+.af-9  { left: 86%; --sz: 38px; --dur: 19s; --delay: -7s;  --drift: -12px; --r0: -6deg;  --r1: 14deg;  color: rgba(14, 165, 233, 0.11); border-color: rgba(14, 165, 233, 0.11); }
+.af-10 { left: 92%; --sz: 42px; --dur: 23s; --delay: -16s; --drift: -18px; --r0: 8deg;   --r1: -16deg; color: rgba(239, 68, 68, 0.10); border-color: rgba(239, 68, 68, 0.10); }
+.af-11 { left: 19%; --sz: 32px; --dur: 16s; --delay: -13s; --drift: 12px;  --r0: -15deg; --r1: 12deg; }
+.af-12 { left: 62%; --sz: 34px; --dur: 17s; --delay: -1s;  --drift: -14px; --r0: 14deg;  --r1: -8deg;  color: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.10); }
+.af-13 { left: 38%; --sz: 30px; --dur: 15s; --delay: -6s;  --drift: 20px;  --r0: 0deg;   --r1: 90deg; }
+.af-14 { left: 81%; --sz: 30px; --dur: 14s; --delay: -10s; --drift: -16px; --r0: -12deg; --r1: 18deg;  color: rgba(245, 158, 11, 0.18); }
+
+/* Light Mode Adaptation for Animated Arcade Background */
+html[data-theme="light"] .arcade-bg-grid {
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(217, 119, 6, 0.08) 1px, transparent 1px);
+  opacity: 0.65;
+}
+
+html[data-theme="light"] .arcade-bg-glow {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(239, 68, 68, 0.07) 0%, transparent 44%),
+    radial-gradient(circle at 80% 22%, rgba(245, 158, 11, 0.09) 0%, transparent 46%),
+    radial-gradient(circle at 50% 86%, rgba(16, 185, 129, 0.07) 0%, transparent 48%);
+}
+
+html[data-theme="light"] .arcade-floater {
+  color: rgba(217, 119, 6, 0.16);
+  border-color: rgba(217, 119, 6, 0.15);
+  background: rgba(255, 255, 255, 0.45);
+  text-shadow: none;
+}
+
+html[data-theme="light"] .af-2,
+html[data-theme="light"] .af-6,
+html[data-theme="light"] .af-10 {
+  color: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.14);
+}
+
+html[data-theme="light"] .af-3,
+html[data-theme="light"] .af-7,
+html[data-theme="light"] .af-12 {
+  color: rgba(5, 150, 105, 0.14);
+  border-color: rgba(5, 150, 105, 0.14);
+}
+
+html[data-theme="light"] .af-5,
+html[data-theme="light"] .af-9 {
+  color: rgba(2, 132, 199, 0.15);
+  border-color: rgba(2, 132, 199, 0.15);
+}
+
+html[data-theme="light"] .arcade-floater.af-shape {
+  background: transparent;
+  border: none;
+  color: rgba(2, 132, 199, 0.2);
+}
+
+/* Upgraded Borderless STOPIX Splash / Loading Overlay */
+.loading-overlay {
+  background: radial-gradient(circle at 50% 44%, rgba(26, 36, 56, 0.96) 0%, rgba(11, 15, 23, 0.98) 72%);
+  backdrop-filter: blur(10px);
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+  gap: 18px;
+}
+
+.loading-overlay.is-hiding {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-bg-burst {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(239, 68, 68, 0.10) 45%, transparent 72%);
+  filter: blur(14px);
+  animation: loaderBurstPulse 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes loaderBurstPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.7; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+
+.loader-brand-wrap {
+  width: 152px;
+  height: 152px;
+}
+
+.loader-logo-img {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 10px 26px rgba(245, 158, 11, 0.42)) drop-shadow(0 0 12px rgba(239, 68, 68, 0.35));
+  animation: loaderLogoFloat 1.9s ease-in-out infinite;
+}
+
+.loader-orbit-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-top-color: var(--amber);
+  border-right-color: var(--crimson);
+  animation: spinOrbit 1.4s linear infinite;
+}
+
+@keyframes spinOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.loader-pulse-ring {
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 158, 11, 0.45);
+}
+
+.loader-bar {
+  width: min(210px, 60vw);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.loader-bar-fill {
+  width: 42%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--crimson), var(--amber), var(--emerald));
+  animation: loaderBarSlide 1.15s ease-in-out infinite;
+}
+
+@keyframes loaderBarSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+html[data-theme="light"] .loading-overlay {
+  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.98) 74%);
+}
+
+html[data-theme="light"] .loader-bar {
+  background: rgba(15, 23, 42, 0.10);
+}
+
+html[data-theme="light"] .loader-text {
+  color: #334155;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-bg-glow,
+  .arcade-floater,
+  .loader-bg-burst,
+  .loader-logo-img,
+  .loader-orbit-ring,
+  .loader-pulse-ring,
+  .loader-bar-fill {
+    animation: none !important;
+  }
+}
+
+
 
 
 

@@ -1,15 +1,15 @@
-const CACHE_NAME = 'stopix-v38';
+const CACHE_NAME = 'stopix-v39';
 const AVATAR_CACHE = 'stopix-avatars-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=38',
-  '/i18n.js?v=38',
-  '/app.js?v=38',
-  '/manifest.json?v=3',
-  '/icons/icon-192.png?v=3',
-  '/icons/icon-512.png?v=3',
-  '/icons/icon-maskable-512.png?v=3'
+  '/styles.css?v=39',
+  '/i18n.js?v=39',
+  '/app.js?v=39',
+  '/manifest.json?v=4',
+  '/icons/icon-192.png?v=4',
+  '/icons/icon-512.png?v=4',
+  '/icons/icon-maskable-512.png?v=4'
 ];
 
 self.addEventListener('install', (event) => {

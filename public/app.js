@@ -37,15 +37,29 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  let hideLoadingTimer = null;
   function showLoading(text = 'Conectando…') {
     const el = $('loading-overlay');
     if (!el) return;
-    $('loading-text').textContent = text;
-    el.classList.remove('hidden');
+    if (hideLoadingTimer) {
+      clearTimeout(hideLoadingTimer);
+      hideLoadingTimer = null;
+    }
+    el.classList.remove('is-hiding', 'hidden');
+    const txt = $('loading-text');
+    if (txt) txt.textContent = text;
   }
 
   function hideLoading() {
-    $('loading-overlay')?.classList.add('hidden');
+    const el = $('loading-overlay');
+    if (!el || el.classList.contains('hidden')) return;
+    el.classList.add('is-hiding');
+    if (hideLoadingTimer) clearTimeout(hideLoadingTimer);
+    hideLoadingTimer = setTimeout(() => {
+      el.classList.add('hidden');
+      el.classList.remove('is-hiding');
+      hideLoadingTimer = null;
+    }, 280);
   }
 
   let phaseBannerTimer = null;
@@ -3033,6 +3047,7 @@
   }
 
   async function init() {
+    const bootStart = performance.now();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
@@ -3092,6 +3107,9 @@
             name: state.playerName
           });
         }, 'Reconectando partida…');
+      } else {
+        const elapsed = performance.now() - bootStart;
+        setTimeout(hideLoading, Math.max(0, 620 - elapsed));
       }
     }
 

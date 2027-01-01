@@ -95,14 +95,32 @@ export function renderPlayScreen(withRoulette = false) {
   form.onsubmit = (e) => e.preventDefault();
   form.innerHTML = '';
 
+  const totalCats = room.rules.categories.length;
   room.rules.categories.forEach((cat, idx) => {
     const card = document.createElement('div');
     card.className = 'answer-card';
     const inputId = `ans-input-${idx}`;
+    const existingVal = String(state.answers[cat] || '');
+    const hintKey = idx === totalCats - 1 ? 'done' : 'next';
     card.innerHTML = `
-      <label for="${inputId}">${escapeHtml(tCat(cat))}</label>
-      <input type="text" id="${inputId}" enterkeyhint="next" placeholder="${room.currentLetter}…" value="${escapeHtml(state.answers[cat] || '')}" />
+      <div class="answer-card-head">
+        <label for="${inputId}">${escapeHtml(tCat(cat))}</label>
+        <span class="answer-status-dot" aria-hidden="true"></span>
+      </div>
+      <div class="answer-input-wrap">
+        <span class="answer-letter-tag" aria-hidden="true">${escapeHtml(room.currentLetter)}</span>
+        <input type="text" id="${inputId}" enterkeyhint="${hintKey}" placeholder="${escapeHtml(room.currentLetter)}…" value="${escapeHtml(existingVal)}" />
+      </div>
     `;
+    const applyCardValidation = (raw) => {
+      const val = raw.trim();
+      card.classList.remove('valid-card', 'mismatch-card');
+      if (val.length > 0) {
+        card.classList.add(startsWithLetter(val, room.currentLetter) ? 'valid-card' : 'mismatch-card');
+      }
+    };
+    applyCardValidation(existingVal);
+
     const input = card.querySelector('input');
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -115,11 +133,7 @@ export function renderPlayScreen(withRoulette = false) {
     });
     input.addEventListener('input', () => {
       state.answers[cat] = input.value;
-      const val = input.value.trim();
-      card.classList.remove('valid-card', 'mismatch-card');
-      if (val.length > 0) {
-        card.classList.add(startsWithLetter(val, room.currentLetter) ? 'valid-card' : 'mismatch-card');
-      }
+      applyCardValidation(input.value);
       updateStopButtonState();
       sendWS({ type: 'update_answers', answers: state.answers });
     });

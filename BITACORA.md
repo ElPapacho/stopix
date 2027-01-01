@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v68` (Pista de categoría a los 30s + Semáforo animado y sonido 10s en reloj + Balance adaptativo de bots en Adivina)  
+> **Versión en producción:** `stopix-v69` (Reloj fijo arriba en Clásico + Tarjetas táctiles 3D con indicador de letra y estado ✓/!)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -152,6 +152,9 @@
   - **Pista automática a los 30s en `🎨 ADIVINA`:** cuando faltan 30 segundos (si la categoría estaba oculta por regla), `server/drawEngine.js` revela automáticamente la categoría a los adivinadores (`draw_category_hint`), aparece animada en el HUD (`💡 Categoría`), se registra en el feed de adivinanzas y suena una campanilla (`'hint'`) en los **20 idiomas** + Modo Claro/Oscuro.
   - **Semáforo animado y sonido desde los 10s (Clásico y Adivina):** barra de tiempo y reloj con transiciones 🟢 Verde (`>40%`) → 🟡 Amarillo pulsante (`≤40%` o `≤30s`) → 🔴 Rojo con latido animado (`≤10s`) y sonido de cuenta regresiva en cada segundo desde `10s` hasta `1s` (acelerando tono en los últimos `3s`).
   - **Balance adaptativo de bots en `🎨 ADIVINA` (`server/drawBots.js`):** probabilidad reducida si un bot ya supera al humano líder (`34%` vs `58%`), límite de bots que aciertan por ronda (`≤65%`), orden aleatorio y ventana de acierto desplazada (`24s–74s`) para que los humanos tengan ventaja real de llevarse el 1.er lugar (`+15 pts`).
+- **Tablero Clásico Renovado + Reloj Superior Fijo (`v69` — Último cambio):**
+  - **Reloj semáforo fijo arriba:** movido `.play-top-timer-track` encima de las casillas de respuesta (`position: sticky`) con efecto cristal y resplandor 🟢/🟡/🔴 para que el tiempo siempre sea visible incluso con el teclado abierto en móvil.
+  - **Casillas táctiles 3D (`public/js/views/play.js`, `game.css`, `light-theme.css`):** diseño elevado con franja superior de acento, badge de letra dentro del campo, punto de estado en vivo (`✓` verde / `!` rojo), sin doble borde al enfocar, y ajuste automático de ancho completo si hay un número impar de categorías en móvil (Modo Oscuro y Modo Claro).
 
 ---
 

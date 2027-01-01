@@ -119,6 +119,9 @@ function sanitizeRoomState(room, viewerId = null) {
           suggestions: room.phase === 'draw_pick' && viewerId && viewerId === ds.drawerId
             ? (ds.suggestions || [])
             : undefined,
+          rerollsLeft: room.phase === 'draw_pick' && viewerId && viewerId === ds.drawerId
+            ? (typeof ds.rerollsLeft === 'number' ? ds.rerollsLeft : 0)
+            : undefined,
           secretWord: room.phase === 'drawing' && viewerId && viewerId === ds.drawerId
             ? ds.secretWord
             : undefined

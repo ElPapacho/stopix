@@ -238,7 +238,8 @@ export function renderDrawScreen(resetCanvas = false) {
       }
       const suggWrap = $('draw-suggestions-list');
       if (suggWrap) {
-        const sig = `${room.currentRound}|${room.currentLetter}|${(ds.suggestions || []).join(',')}`;
+        const rerollsLeft = typeof ds.rerollsLeft === 'number' ? ds.rerollsLeft : 0;
+        const sig = `${room.currentRound}|${room.currentLetter}|${rerollsLeft}|${(ds.suggestions || []).join(',')}`;
         if (suggWrap.dataset.sig !== sig) {
           suggWrap.dataset.sig = sig;
           suggWrap.innerHTML = '';
@@ -253,6 +254,18 @@ export function renderDrawScreen(resetCanvas = false) {
             });
             suggWrap.appendChild(btn);
           });
+          if (rerollsLeft > 0) {
+            const rerollBtn = document.createElement('button');
+            rerollBtn.type = 'button';
+            rerollBtn.className = 'draw-reroll-btn';
+            rerollBtn.textContent = `🔄 ${t('draw_reroll_words', 'Otras palabras')} (${rerollsLeft})`;
+            rerollBtn.addEventListener('click', () => {
+              playSound('tick');
+              rerollBtn.disabled = true;
+              sendWS({ type: 'draw_reroll_words' });
+            });
+            suggWrap.appendChild(rerollBtn);
+          }
         }
       }
       const customInp = $('draw-custom-word-input');

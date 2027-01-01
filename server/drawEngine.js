@@ -5,7 +5,11 @@
 // =========================================================
 const crypto = require('crypto');
 const analytics = require('../data/analytics');
-const { getPoolForCategory } = require('../data/bot_dictionary');
+const {
+  MAX_REROLLS_PER_TURN,
+  pickRotatedSuggestions,
+  hasDrawableWords
+} = require('./drawWordManager');
 const { recordGuessedHumanDrawing } = require('../data/learned_drawings');
 const {
   normalizeText,
@@ -68,11 +72,8 @@ function levenshtein(a, b) {
   return dp[a.length][b.length];
 }
 
-function pickWordSuggestions(letter, category) {
-  const pool = getPoolForCategory(letter, category);
-  if (!pool || pool.length === 0) return [];
-  const shuffled = [...pool].sort(() => crypto.randomInt(-1, 2));
-  return shuffled.slice(0, 3);
+function pickWordSuggestions(room, letter, category) {
+  return pickRotatedSuggestions(room, letter, category, 3);
 }
 
 function pickCategoryForDraw(room, letter) {
@@ -80,7 +81,7 @@ function pickCategoryForDraw(room, letter) {
     ? room.rules.categories
     : ['Animal', 'Personaje', 'Famoso', 'País', 'Objeto / Cosa', 'Deporte'];
   // Prefer categories that actually have drawable dictionary words for this letter
-  const withWords = cats.filter((c) => getPoolForCategory(letter, c).length > 0);
+  const withWords = cats.filter((c) => hasDrawableWords(letter, c));
   const pool = withWords.length > 0 ? withWords : cats;
   return pool[crypto.randomInt(0, pool.length)];
 }
@@ -157,11 +158,11 @@ function startDrawRound(room) {
     if (letter && !room.usedLetters.includes(letter)) {
       room.usedLetters.push(letter);
     }
-    suggestions = botDrawing ? [botDrawing.word] : pickWordSuggestions(letter, category);
+    suggestions = botDrawing ? [botDrawing.word] : pickWordSuggestions(room, letter, category);
   } else {
     letter = pickLetter(room);
     category = pickCategoryForDraw(room, letter);
-    suggestions = pickWordSuggestions(letter, category);
+    suggestions = pickWordSuggestions(room, letter, category);
   }
 
   room.currentLetter = letter;
@@ -171,6 +172,7 @@ function startDrawRound(room) {
     drawerName: drawer ? drawer.name : 'Jugador',
     category,
     suggestions,
+    rerollsLeft: MAX_REROLLS_PER_TURN,
     secretWord: '',
     maskedHint: '',
     pickTimeLeft: DRAW_PICK_SECONDS,
@@ -490,11 +492,26 @@ function finishDrawTurn(room, reason = 'timeout') {
   }, 1000);
 }
 
+function rerollDrawSuggestions(room, playerId) {
+  if (!room || room.phase !== 'draw_pick' || !room.drawState) return { ok: false };
+  if (room.drawState.drawerId && playerId !== room.drawState.drawerId) return { ok: false };
+  if ((room.drawState.rerollsLeft || 0) <= 0) return { ok: false };
+
+  const next = pickWordSuggestions(room, room.currentLetter, room.drawState.category);
+  if (!next || next.length === 0) return { ok: false };
+
+  room.drawState.suggestions = next;
+  room.drawState.rerollsLeft = Math.max(0, (room.drawState.rerollsLeft || 0) - 1);
+  broadcastRoom(room, 'room_updated');
+  return { ok: true, suggestions: next, rerollsLeft: room.drawState.rerollsLeft };
+}
+
 module.exports = {
   bindDrawEngineHooks,
   clearDrawTimers,
   startDrawRound,
   selectDrawWord,
+  rerollDrawSuggestions,
   handleDrawStroke,
   handleDrawClear,
   handleDrawUndo,

@@ -25,6 +25,7 @@ const {
 } = require('./gameEngine');
 const {
   selectDrawWord,
+  rerollDrawSuggestions,
   handleDrawStroke,
   handleDrawClear,
   handleDrawUndo,
@@ -659,6 +660,11 @@ function attachWebSocketHandlers(wss) {
         if (!res.ok && res.error) {
           ws.send(JSON.stringify({ type: 'error_msg', message: res.error }));
         }
+        return;
+      }
+
+      if (type === 'draw_reroll_words' && room.phase === 'draw_pick') {
+        rerollDrawSuggestions(room, currentPlayerId);
         return;
       }
 

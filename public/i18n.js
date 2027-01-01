@@ -3236,8 +3236,31 @@
     uk: { you_were_reported_toast: '⚠️ {name} поскаржився на вас ({count}/{threshold}). Дотримуйтесь правил, щоб уникнути виключення.', you_were_reported_warn: '⚠️ {name} поскаржився на вашу поведінку. Поважайте правила кімнати.', report_limit_toast: '⛔ Досягнуто ліміт у 2 скарги за гру.', report_cooldown_toast: '⏳ Зачекайте {sec}с перед наступною скаргою.', report_host_protected: '🛡️ Попередження надіслано хосту (захищений у приватній кімнаті).' }
   };
 
+  const EXTRA_UI_V64 = {
+    es: { draw_reroll_words: 'Otras palabras' },
+    en: { draw_reroll_words: 'Other words' },
+    pt: { draw_reroll_words: 'Outras palavras' },
+    fr: { draw_reroll_words: 'Autres mots' },
+    de: { draw_reroll_words: 'Andere Wörter' },
+    it: { draw_reroll_words: 'Altre parole' },
+    ru: { draw_reroll_words: 'Другие слова' },
+    zh: { draw_reroll_words: '换一批词' },
+    ja: { draw_reroll_words: '別の単語' },
+    ko: { draw_reroll_words: '다른 단어' },
+    ar: { draw_reroll_words: 'كلمات أخرى' },
+    hi: { draw_reroll_words: 'अन्य शब्द' },
+    tr: { draw_reroll_words: 'Başka kelimeler' },
+    nl: { draw_reroll_words: 'Andere woorden' },
+    pl: { draw_reroll_words: 'Inne słowa' },
+    id: { draw_reroll_words: 'Kata lain' },
+    vi: { draw_reroll_words: 'Từ khác' },
+    th: { draw_reroll_words: 'คำอื่น' },
+    sv: { draw_reroll_words: 'Andra ord' },
+    uk: { draw_reroll_words: 'Інші слова' }
+  };
+
   Object.keys(EXTRA_UI).forEach((code) => {
-    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {}, EXTRA_UI_V47[code] || {}, EXTRA_UI_V58[code] || {}, EXTRA_UI_V60[code] || {}, EXTRA_UI_V61[code] || {}, EXTRA_UI_V62[code] || {});
+    if (UI[code]) Object.assign(UI[code], EXTRA_UI[code], EXTRA_UI_2[code] || {}, EXTRA_UI_V42[code] || {}, EXTRA_UI_V43[code] || {}, EXTRA_UI_V44[code] || {}, EXTRA_UI_V47[code] || {}, EXTRA_UI_V58[code] || {}, EXTRA_UI_V60[code] || {}, EXTRA_UI_V61[code] || {}, EXTRA_UI_V62[code] || {}, EXTRA_UI_V64[code] || {});
   });
   Object.keys(EXTRA_CATS_V42).forEach((code) => {
     if (CATS[code]) Object.assign(CATS[code], EXTRA_CATS_V42[code]);

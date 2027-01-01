@@ -748,6 +748,16 @@ html[data-theme="light"] .draw-tool-btn.active {
   color: #92400E;
 }
 
+html[data-theme="light"] .draw-reroll-btn {
+  background: #F3E8FF;
+  border-color: #9333EA;
+  color: #6B21A8;
+}
+
+html[data-theme="light"] .draw-reroll-btn:hover {
+  background: #E9D5FF;
+}
+
 html[data-theme="light"] .draw-color-btn {
   border-color: rgba(15, 23, 42, 0.22);
 }

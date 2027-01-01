@@ -343,6 +343,35 @@
   transform: scale(0.97);
 }
 
+.draw-reroll-btn {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(168, 85, 247, 0.55);
+  background: rgba(168, 85, 247, 0.14);
+  color: #E9D5FF;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.draw-reroll-btn:hover {
+  background: rgba(168, 85, 247, 0.24);
+  border-color: #C084FC;
+}
+
+.draw-reroll-btn:active {
+  transform: scale(0.97);
+}
+
+.draw-reroll-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .draw-custom-word-form {
   width: 100%;
   display: flex;

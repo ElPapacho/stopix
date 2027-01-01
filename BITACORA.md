@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v62` (Lógica anti-abuso en 4 capas para reportes 🚩 + protección al líder/bot 1.º + aviso al reportado)  
+> **Versión en producción:** `stopix-v63` (Pantalla sin conexión rediseñada con animación, sonido arcade, Dark/Light y verificación real)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  

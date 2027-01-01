@@ -5,78 +5,622 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sin conexión · STOPIX</title>
   <meta name="theme-color" content="#0B0F17" />
-  <link rel="icon" type="image/png" href="/icons/icon-192.png?v=4" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png?v=5" />
   <style>
+    :root {
+      --bg-canvas: #0B0F17;
+      --bg-surface: #131B2A;
+      --bg-elevated: #1A2438;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --amber: #F59E0B;
+      --amber-dark: #B45309;
+      --crimson: #EF4444;
+      --emerald: #10B981;
+      --emerald-dark: #047857;
+      --cyan: #0EA5E9;
+      --border-card: rgba(245, 158, 11, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg-canvas: #EEF2F8;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F8FAFC;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --amber: #D97706;
+      --amber-dark: #B45309;
+      --crimson: #DC2626;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --border-card: rgba(217, 119, 6, 0.45);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100svh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      min-height: 100dvh;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at 50% 20%, #1e293b, #0b0f17 70%);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
     }
+
+    html[data-theme="light"] body {
+      background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #E8EFFA 60%, #DDE6F4 100%);
+    }
+
+    /* Ambient STOPIX Arcade Background */
+    .arcade-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .arcade-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(245, 158, 11, 0.10) 1px, transparent 1px),
+        radial-gradient(rgba(14, 165, 233, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    .arcade-bg-glow {
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(239, 68, 68, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 24%, rgba(245, 158, 11, 0.14) 0%, transparent 46%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.10) 0%, transparent 48%);
+      animation: glowBreath 10s ease-in-out infinite alternate;
+    }
+
+    html[data-theme="light"] .arcade-bg-glow {
+      background:
+        radial-gradient(circle at 20% 16%, rgba(239, 68, 68, 0.15) 0%, transparent 48%),
+        radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.19) 0%, transparent 50%),
+        radial-gradient(circle at 50% 86%, rgba(16, 185, 129, 0.11) 0%, transparent 50%);
+    }
+
+    @keyframes glowBreath {
+      0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.78; }
+      100% { transform: scale(1.06) translate3d(0, -12px, 0); opacity: 1; }
+    }
+
+    .floater {
+      position: absolute;
+      bottom: -14vh;
+      width: var(--sz, 40px);
+      height: var(--sz, 40px);
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: calc(var(--sz, 40px) * 0.48);
+      color: rgba(251, 191, 36, 0.25);
+      border: 1.5px solid rgba(251, 191, 36, 0.22);
+      background: rgba(30, 41, 59, 0.42);
+      animation: floatUp var(--dur, 18s) linear var(--delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    html[data-theme="light"] .floater {
+      color: rgba(217, 119, 6, 0.22);
+      border-color: rgba(217, 119, 6, 0.2);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate3d(0, 0, 0) rotate(-10deg) scale(0.92); opacity: 0; }
+      12% { opacity: 1; }
+      85% { opacity: 0.9; }
+      100% { transform: translate3d(16px, -122vh, 0) rotate(14deg) scale(1.05); opacity: 0; }
+    }
+
+    /* Main Card */
     .offline-card {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 400px;
-      background: #131a28;
-      border: 2px solid rgba(245, 158, 11, 0.45);
-      border-radius: 22px;
-      padding: 28px 22px;
+      max-width: 410px;
+      background: linear-gradient(180deg, rgba(26, 36, 56, 0.94) 0%, rgba(19, 27, 42, 0.96) 100%);
+      border: 2px solid var(--border-card);
+      border-radius: 24px;
+      padding: 28px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      gap: 12px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: cardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
+    html[data-theme="light"] .offline-card {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12);
+    }
+
+    .offline-card.is-shake {
+      animation: cardShake 0.42s ease;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      45% { transform: translateX(7px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+
+    /* Animated STOPIX Logo Orbit */
+    .logo-orbit-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px dashed rgba(245, 158, 11, 0.42);
+      animation: orbitSpin 10s linear infinite;
+    }
+
+    .offline-card.is-checking .orbit-ring {
+      border-color: rgba(16, 185, 129, 0.85);
+      animation-duration: 1.4s;
+    }
+
+    .offline-card.is-online .orbit-ring {
+      border-style: solid;
+      border-color: var(--emerald);
+      animation-duration: 2.2s;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 2px solid rgba(239, 68, 68, 0.45);
+      animation: radarPulse 2.2s ease-out infinite;
+    }
+
+    .offline-card.is-checking .pulse-ring {
+      border-color: rgba(16, 185, 129, 0.65);
+      animation-duration: 1s;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes radarPulse {
+      0% { transform: scale(0.88); opacity: 0.9; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
     .offline-logo {
-      width: 84px;
-      height: 84px;
-      border-radius: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);
+      position: relative;
+      z-index: 1;
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+      animation: logoFloat 2.6s ease-in-out infinite;
     }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Status Pill */
     .offline-badge {
-      display: inline-block;
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
       border-radius: 999px;
       background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
+      border: 1.5px solid rgba(239, 68, 68, 0.5);
+      color: #FCA5A5;
       font-size: 0.78rem;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
     }
-    h1 { font-size: 1.45rem; margin-bottom: 10px; color: #fbbf24; }
-    p { font-size: 0.94rem; line-height: 1.55; color: #cbd5e1; margin-bottom: 20px; }
-    .retry-btn {
+
+    html[data-theme="light"] .offline-badge {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-color: #EF4444;
+    }
+
+    .offline-card.is-checking .offline-badge {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #FCD34D;
+    }
+
+    html[data-theme="light"] .offline-card.is-checking .offline-badge {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #D97706;
+    }
+
+    .offline-card.is-online .offline-badge {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #6EE7B7;
+    }
+
+    html[data-theme="light"] .offline-card.is-online .offline-badge {
+      background: #D1FAE5;
+      color: #065F46;
+      border-color: #059669;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: dotBlink 1.3s ease-in-out infinite;
+    }
+
+    @keyframes dotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 5vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--amber);
+      text-shadow: 0 3px 0 rgba(180, 83, 9, 0.35);
+    }
+
+    html[data-theme="light"] h1 {
+      color: #0F172A;
+      text-shadow: 0 2px 0 rgba(217, 119, 6, 0.25);
+    }
+
+    .desc {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 330px;
+    }
+
+    /* Animated Progress Track while checking */
+    .check-track {
       width: 100%;
-      min-height: 50px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #06281e;
-      font-size: 1rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #047857;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      opacity: 0;
+      transform: scaleY(0.5);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .retry-btn:active { transform: translateY(2px); }
-    .watermark { margin-top: 20px; font-size: 0.74rem; color: rgba(148, 163, 184, 0.65); }
+
+    .offline-card.is-checking .check-track,
+    .offline-card.is-online .check-track {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .check-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber), var(--emerald), var(--cyan));
+      transition: width 0.35s ease;
+    }
+
+    .offline-card.is-checking .check-fill {
+      width: 78%;
+      animation: checkSweep 1.1s ease-in-out infinite alternate;
+    }
+
+    .offline-card.is-online .check-fill {
+      width: 100%;
+      animation: none;
+    }
+
+    @keyframes checkSweep {
+      from { width: 25%; }
+      to { width: 88%; }
+    }
+
+    .status-feedback {
+      min-height: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .status-feedback.is-error { color: #FCA5A5; }
+    html[data-theme="light"] .status-feedback.is-error { color: #DC2626; }
+    .status-feedback.is-ok { color: #6EE7B7; }
+    html[data-theme="light"] .status-feedback.is-ok { color: #059669; }
+
+    /* Arcade Beveled CTA Button */
+    .retry-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 5px 0 #047857, 0 10px 24px rgba(16, 185, 129, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+    }
+
+    .retry-btn::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -45%;
+      width: 34%;
+      height: 140%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: btnShimmer 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes btnShimmer {
+      0%, 58% { left: -45%; opacity: 0; }
+      66% { opacity: 1; }
+      100% { left: 125%; opacity: 0; }
+    }
+
+    .retry-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #047857, 0 4px 12px rgba(16, 185, 129, 0.24);
+    }
+
+    .retry-btn:disabled {
+      opacity: 0.85;
+      cursor: wait;
+    }
+
+    .retry-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.2);
+      font-size: 1.05rem;
+    }
+
+    .offline-card.is-checking .retry-icon {
+      animation: orbitSpin 0.75s linear infinite;
+    }
+
+    .watermark {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+      color: rgba(148, 163, 184, 0.62);
+    }
+
+    html[data-theme="light"] .watermark {
+      color: rgba(51, 65, 85, 0.68);
+    }
+
+    .watermark strong {
+      color: var(--text-primary);
+      opacity: 0.85;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
   </style>
 </head>
 <body>
-  <main class="offline-card">
-    <img src="/icons/icon-192.png?v=4" alt="STOPIX" class="offline-logo" />
-    <div class="offline-badge">📡 SIN CONEXIÓN</div>
-    <h1>¡Ups! Sin internet</h1>
-    <p>No pudimos conectar con los servidores de <strong>STOPIX</strong>. Revisa tu Wi-Fi o datos móviles e intenta de nuevo.</p>
-    <button type="button" class="retry-btn" onclick="location.reload()">↻ REINTENTAR CONEXIÓN</button>
+  <div class="arcade-bg" aria-hidden="true">
+    <div class="arcade-bg-grid"></div>
+    <div class="arcade-bg-glow"></div>
+    <span class="floater" style="left:7%;  --sz:38px; --dur:19s; --delay:-2s;">S</span>
+    <span class="floater" style="left:21%; --sz:34px; --dur:16s; --delay:-8s;">T</span>
+    <span class="floater" style="left:38%; --sz:44px; --dur:22s; --delay:-14s;">O</span>
+    <span class="floater" style="left:58%; --sz:36px; --dur:18s; --delay:-5s;">P</span>
+    <span class="floater" style="left:74%; --sz:42px; --dur:21s; --delay:-11s;">I</span>
+    <span class="floater" style="left:88%; --sz:36px; --dur:17s; --delay:-3s;">X</span>
+  </div>
+
+  <main id="offline-card" class="offline-card" role="main">
+    <div class="logo-orbit-wrap" aria-hidden="true">
+      <div class="orbit-ring"></div>
+      <div class="pulse-ring"></div>
+      <img src="/icons/icon-512.png?v=5" alt="STOPIX" class="offline-logo" />
+    </div>
+
+    <div id="status-badge" class="offline-badge">
+      <span class="status-dot"></span>
+      <span id="badge-text">SIN CONEXIÓN</span>
+    </div>
+
+    <h1 id="offline-title">¡Ups! Sin internet</h1>
+    <p id="offline-desc" class="desc">No pudimos conectar con los servidores de <strong>STOPIX</strong>. Revisa tu Wi-Fi o datos móviles e intenta de nuevo.</p>
+
+    <div class="check-track" aria-hidden="true">
+      <div class="check-fill"></div>
+    </div>
+    <div id="status-feedback" class="status-feedback" aria-live="polite"></div>
+
+    <button id="btn-retry" type="button" class="retry-btn">
+      <span class="retry-icon" aria-hidden="true">↻</span>
+      <span id="retry-label">REINTENTAR CONEXIÓN</span>
+    </button>
+
     <div class="watermark">Creado por <strong>DECJ GROUP</strong> · Desarrollado por <strong>TECH GROUP</strong></div>
   </main>
+
   <script>
-    window.addEventListener('online', () => location.replace('/'));
+    (function () {
+      const COPY = {
+        es: { badge: 'SIN CONEXIÓN', badgeChecking: 'VERIFICANDO…', badgeOk: '¡CONECTADO!', title: '¡Ups! Sin internet', desc: 'No pudimos conectar con los servidores de <strong>STOPIX</strong>. Revisa tu Wi-Fi o datos móviles e intenta de nuevo.', btn: 'REINTENTAR CONEXIÓN', btnChecking: 'VERIFICANDO CONEXIÓN…', checkingMsg: 'Comprobando señal con STOPIX…', stillOff: 'Sigue sin conexión. Revisa tu Wi-Fi o datos móviles.', okMsg: '✅ ¡Conexión restaurada! Cargando STOPIX…' },
+        en: { badge: 'OFFLINE', badgeChecking: 'CHECKING…', badgeOk: 'CONNECTED!', title: 'Oops! No internet', desc: 'Could not reach <strong>STOPIX</strong> servers. Check your Wi-Fi or mobile data and try again.', btn: 'RETRY CONNECTION', btnChecking: 'CHECKING CONNECTION…', checkingMsg: 'Checking signal with STOPIX…', stillOff: 'Still offline. Check your Wi-Fi or mobile data.', okMsg: '✅ Connection restored! Loading STOPIX…' },
+        pt: { badge: 'SEM CONEXÃO', badgeChecking: 'VERIFICANDO…', badgeOk: 'CONECTADO!', title: 'Ops! Sem internet', desc: 'Não foi possível conectar aos servidores do <strong>STOPIX</strong>. Verifique seu Wi-Fi ou dados móveis.', btn: 'TENTAR NOVAMENTE', btnChecking: 'VERIFICANDO CONEXÃO…', checkingMsg: 'Verificando sinal com STOPIX…', stillOff: 'Ainda sem conexão. Verifique seu Wi-Fi ou dados.', okMsg: '✅ Conexão restaurada! Carregando STOPIX…' },
+        fr: { badge: 'HORS LIGNE', badgeChecking: 'VÉRIFICATION…', badgeOk: 'CONNECTÉ !', title: 'Oups ! Pas d’internet', desc: 'Impossible de joindre les serveurs <strong>STOPIX</strong>. Vérifiez votre Wi-Fi ou données mobiles.', btn: 'RÉESSAYER', btnChecking: 'VÉRIFICATION EN COURS…', checkingMsg: 'Vérification du signal STOPIX…', stillOff: 'Toujours hors ligne. Vérifiez votre connexion.', okMsg: '✅ Connexion rétablie ! Chargement…' },
+        de: { badge: 'OFFLINE', badgeChecking: 'PRÜFE…', badgeOk: 'VERBUNDEN!', title: 'Ups! Kein Internet', desc: '<strong>STOPIX</strong>-Server nicht erreichbar. Prüfe WLAN oder mobile Daten und versuche es erneut.', btn: 'ERNEUT VERSUCHEN', btnChecking: 'VERBINDUNG WIRD GEPRÜFT…', checkingMsg: 'Verbindung zu STOPIX wird geprüft…', stillOff: 'Weiterhin offline. Prüfe deine Verbindung.', okMsg: '✅ Verbunden! STOPIX wird geladen…' },
+        it: { badge: 'OFFLINE', badgeChecking: 'VERIFICA…', badgeOk: 'CONNESSO!', title: 'Ops! Nessuna connessione', desc: 'Impossibile raggiungere i server di <strong>STOPIX</strong>. Controlla Wi-Fi o dati mobili.', btn: 'RIPROVA', btnChecking: 'VERIFICA CONNESSIONE…', checkingMsg: 'Controllo segnale con STOPIX…', stillOff: 'Ancora offline. Controlla la connessione.', okMsg: '✅ Connessione ripristinata! Caricamento…' }
+      };
+
+      // Sync saved theme, language & sound settings from localStorage
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem('stopix_profile_v1') || '{}') || {};
+      } catch {}
+
+      const theme = saved.theme === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#EEF2F8' : '#0B0F17');
+
+      const rawLang = (saved.lang || (navigator.language || 'es').slice(0, 2)).toLowerCase();
+      const dict = COPY[rawLang] || (rawLang.startsWith('es') ? COPY.es : COPY.en);
+      document.documentElement.lang = rawLang;
+
+      const soundEnabled = typeof saved.soundVolume === 'number' ? saved.soundVolume > 0 : saved.soundEnabled !== false;
+      const volumeScale = typeof saved.soundVolume === 'number' ? Math.max(0.05, saved.soundVolume / 100) : 0.7;
+
+      const card = document.getElementById('offline-card');
+      const badgeText = document.getElementById('badge-text');
+      const titleEl = document.getElementById('offline-title');
+      const descEl = document.getElementById('offline-desc');
+      const feedbackEl = document.getElementById('status-feedback');
+      const retryBtn = document.getElementById('btn-retry');
+      const retryLabel = document.getElementById('retry-label');
+
+      badgeText.textContent = dict.badge;
+      titleEl.textContent = dict.title;
+      descEl.innerHTML = dict.desc;
+      retryLabel.textContent = dict.btn;
+
+      let audioCtx = null;
+      function playTone(freqs, dur = 0.09, type = 'triangle') {
+        if (!soundEnabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f, now + idx * dur);
+            gain.gain.setValueAtTime(0.14 * volumeScale, now + idx * dur);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + (idx + 1) * dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * dur);
+            osc.stop(now + (idx + 1) * dur + 0.02);
+          });
+        } catch {}
+      }
+
+      let checking = false;
+      async function checkConnection() {
+        if (checking) return;
+        checking = true;
+        playTone([440, 587], 0.07, 'triangle');
+
+        card.classList.remove('is-shake', 'is-online');
+        card.classList.add('is-checking');
+        retryBtn.disabled = true;
+        badgeText.textContent = dict.badgeChecking;
+        retryLabel.textContent = dict.btnChecking;
+        feedbackEl.className = 'status-feedback';
+        feedbackEl.textContent = dict.checkingMsg;
+
+        const minAnim = new Promise((r) => setTimeout(r, 950));
+        let ok = false;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 4000);
+          const res = await fetch('/health?t=' + Date.now(), { cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(timer);
+          ok = res.ok;
+        } catch {
+          ok = false;
+        }
+        await minAnim;
+
+        if (ok) {
+          card.classList.remove('is-checking');
+          card.classList.add('is-online');
+          badgeText.textContent = dict.badgeOk;
+          feedbackEl.className = 'status-feedback is-ok';
+          feedbackEl.textContent = dict.okMsg;
+          playTone([523.25, 659.25, 783.99], 0.09, 'sine');
+          setTimeout(() => location.replace('/'), 650);
+          return;
+        }
+
+        card.classList.remove('is-checking');
+        void card.offsetWidth;
+        card.classList.add('is-shake');
+        badgeText.textContent = dict.badge;
+        retryLabel.textContent = dict.btn;
+        retryBtn.disabled = false;
+        feedbackEl.className = 'status-feedback is-error';
+        feedbackEl.textContent = dict.stillOff;
+        playTone([280, 190], 0.1, 'sawtooth');
+        checking = false;
+      }
+
+      retryBtn.addEventListener('click', checkConnection);
+      window.addEventListener('online', checkConnection);
+    })();
   </script>
 </body>
 </html>

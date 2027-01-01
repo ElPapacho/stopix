@@ -150,9 +150,9 @@ async function init() {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 
-  try {
-    const res = await fetch('/api/presets');
-    const data = await res.json();
+  const PRESETS_CACHE_KEY = 'stopix_presets_cache_v1';
+  const applyPresetsData = (data) => {
+    if (!data || typeof data !== 'object') return;
     state.suggestedCategories = data.suggestedCategories || [];
     state.defaultCategories = data.defaultCategories || [];
     state.drawDefaultCategories = data.drawDefaultCategories || [];
@@ -162,8 +162,48 @@ async function init() {
     state.avatarVariants = data.avatarVariants || [];
     state.allLetters = data.allLetters || [];
     state.defaultExcludedLetters = data.defaultExcludedLetters || [];
+  };
+
+  let hadCachedPresets = false;
+  try {
+    const cachedRaw = localStorage.getItem(PRESETS_CACHE_KEY);
+    if (cachedRaw) {
+      const parsed = JSON.parse(cachedRaw);
+      if (parsed && Array.isArray(parsed.avatars) && parsed.avatars.length > 0) {
+        applyPresetsData(parsed);
+        hadCachedPresets = true;
+      }
+    }
   } catch {
-    showToast('Error al cargar datos del servidor.');
+    // ignore storage errors
+  }
+
+  const refreshPresets = async () => {
+    try {
+      const res = await fetch('/api/presets');
+      if (!res.ok) return;
+      const data = await res.json();
+      applyPresetsData(data);
+      try {
+        localStorage.setItem(PRESETS_CACHE_KEY, JSON.stringify(data));
+      } catch {
+        // ignore quota errors
+      }
+      if (hadCachedPresets) {
+        renderAvatarPicker();
+      }
+    } catch {
+      if (!hadCachedPresets) {
+        showToast('Error al cargar datos del servidor.');
+      }
+    }
+  };
+
+  if (hadCachedPresets) {
+    // Instant boot on repeat visits & weak Wi-Fi; refresh presets silently in background
+    refreshPresets();
+  } else {
+    await refreshPresets();
   }
 
   // Load saved profile, theme, volume, language & progression
@@ -229,7 +269,7 @@ async function init() {
       }, 'Reconectando partida…');
     } else {
       const elapsed = performance.now() - bootStart;
-      setTimeout(hideLoading, Math.max(0, 620 - elapsed));
+      setTimeout(hideLoading, Math.max(0, 180 - elapsed));
     }
   }
 

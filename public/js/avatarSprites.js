@@ -171,7 +171,7 @@ window.__stopixRetryImg = function (el) {
 export function renderAvatarImg(avatarId, variantId = 'base', sizeClass = 'avatar-sprite-sm') {
   const av = getAvatar(avatarId);
   if (!av.img) return `<span>${av.emoji || '🎮'}</span>`;
-  const baseAttr = `data-base-src="${av.img}" decoding="async" onerror="window.__stopixRetryImg(this)"`;
+  const baseAttr = `data-base-src="${av.img}" loading="lazy" decoding="async" onerror="window.__stopixRetryImg(this)"`;
   if (!variantId || variantId === 'base') {
     return `<img src="${av.img}" ${baseAttr} alt="${escapeHtml(av.name)}" class="avatar-sprite ${sizeClass}" />`;
   }

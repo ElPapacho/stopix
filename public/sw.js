@@ -1,19 +1,19 @@
-const CACHE_NAME = 'stopix-v71';
+const CACHE_NAME = 'stopix-v72';
 const AVATAR_CACHE = 'stopix-avatars-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/offline.html',
-  '/css/base.css?v=71',
-  '/css/home.css?v=71',
-  '/css/rooms.css?v=71',
-  '/css/lobby.css?v=71',
-  '/css/game.css?v=71',
-  '/css/draw.css?v=71',
-  '/css/modals.css?v=71',
-  '/css/light-theme.css?v=71',
-  '/i18n.js?v=71',
-  '/js/main.js?v=71',
+  '/css/base.css?v=72',
+  '/css/home.css?v=72',
+  '/css/rooms.css?v=72',
+  '/css/lobby.css?v=72',
+  '/css/game.css?v=72',
+  '/css/draw.css?v=72',
+  '/css/modals.css?v=72',
+  '/css/light-theme.css?v=72',
+  '/i18n.js?v=72',
+  '/js/main.js?v=72',
   '/js/store.js',
   '/js/audio.js',
   '/js/avatarSprites.js',
@@ -34,10 +34,7 @@ const STATIC_ASSETS = [
   '/js/views/voting.js',
   '/js/views/results.js',
   '/manifest.json?v=7',
-  '/icons/pwa-192.png',
-  '/icons/pwa-512.png',
-  '/icons/icon-192.png?v=5',
-  '/icons/icon-512.png?v=5'
+  '/icons/pwa-192.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -60,13 +57,29 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+function fetchWithTimeout(req, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), timeoutMs);
+    fetch(req)
+      .then((res) => {
+        clearTimeout(timer);
+        resolve(res);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname === '/health') return;
 
-  // Cache-first for pixel avatar sprites & icons so 20-player rooms load instantly on mobile
+  // 1. Cache-first for pixel avatar sprites & icons (instant on weak Wi-Fi)
   if (url.pathname.startsWith('/avatars/') || url.pathname.startsWith('/icons/')) {
     event.respondWith(
       caches.open(AVATAR_CACHE).then((cache) =>
@@ -82,11 +95,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML/CSS/JS with dedicated offline screen fallback on failed navigations
+  // 2. Cache-first for CSS, JS & static assets (busted cleanly via CACHE_NAME + ?v=NN)
+  const isAsset =
+    url.pathname.startsWith('/css/') ||
+    url.pathname.startsWith('/js/') ||
+    url.pathname === '/i18n.js' ||
+    url.pathname === '/manifest.json';
+
+  if (isAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // 3. HTML navigations: Network-first with fast 2.5s timeout fallback to cache
+  //    so weak/flaky Wi-Fi opens the game immediately instead of hanging!
   event.respondWith(
-    fetch(req)
+    fetchWithTimeout(req, 2500)
       .then((res) => {
-        if (res && res.ok && url.origin === self.location.origin) {
+        if (res && res.ok) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
@@ -96,7 +132,7 @@ self.addEventListener('fetch', (event) => {
         caches.match(req).then((cached) => {
           if (cached) return cached;
           if (req.mode === 'navigate') {
-            return caches.match('/offline.html') || caches.match('/index.html');
+            return caches.match('/index.html').then((idx) => idx || caches.match('/offline.html'));
           }
           return caches.match('/index.html');
         })

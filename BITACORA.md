@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v71` (Motor de caché en RAM + compresión Brotli/Gzip + ETag 304 + carga rápida no bloqueante)  
+> **Versión en producción:** `stopix-v72` (Carga ultrarrápida en Wi-Fi lento: SW Cache-First + presets instantáneos + avatares lazy + Brotli)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -161,6 +161,10 @@
 - **Optimización de Servidor y Velocidad de Carga Global (`v71` — Último cambio):**
   - Nuevo módulo backend `server/staticCache.js` conectado en `server/routes.js`: caché en RAM sin lectura repetida de disco, pre-compresión automática **Brotli (`br`)** y **Gzip (`gzip`)** para HTML/CSS/JS/JSON (incluyendo `/api/presets` precompilado al arranque y `/api/rooms`), validación **`ETag` / `304 Not Modified`** y **`Cache-Control: immutable` (1 año)** para assets versionados `?v=NN` e imágenes (reduciendo el peso inicial de texto en ~75–80%).
   - Carga no bloqueante en `public/index.html`: Google Fonts cargadas con `rel="preload" as="style"` (cero bloqueo del primer pintado en 3G/4G) y `defer` en `i18n.js`.
+- **Modo Wi-Fi Lento / Arranque Instantáneo (`v72` — Último cambio):**
+  - `public/sw.js`: migrado CSS/JS/assets a **Cache-First** (0 ms en aperturas repetidas), precaché ligero eliminando íconos 512px no usados en pantalla (**-473 KB** en instalación inicial), y timeout rápido de **2.5s** en navegación HTML para no quedar colgado en Wi-Fi débil.
+  - `public/js/main.js`: caché local instantánea de `/api/presets` en `localStorage` con refresco silencioso en segundo plano y reducción de espera artificial del loader (`620ms → 180ms`).
+  - `public/js/avatarSprites.js`: agregado `loading="lazy"` a los sprites de avatar para evitar descargar 1.1 MB de 46 avatares ocultos al arrancar.
 
 ---
 

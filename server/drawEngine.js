@@ -189,7 +189,7 @@ function startDrawRound(room) {
 
   // If the drawer is a stealth bot, schedule its realistic word pick + stroke playback
   if (drawer && drawer.isBot && botDrawing) {
-    scheduleBotDrawingTurn(room, drawer, botDrawing, { selectDrawWord, handleDrawStroke });
+    scheduleBotDrawingTurn(room, drawer, botDrawing, { selectDrawWord, handleDrawStroke, handleDrawUndo });
     return;
   }
 

@@ -106,13 +106,14 @@ function pickBotDrawingForRoom(room) {
   return finalPool[crypto.randomInt(0, finalPool.length)];
 }
 
-// Start bot's drawing turn: wait 3.5-5.5s to "choose" word, then draw stroke by stroke
-function scheduleBotDrawingTurn(room, botPlayer, drawingEntry, { selectDrawWord, handleDrawStroke }) {
+// Start bot's drawing turn: human-like word selection, slow organic stroke playback,
+// natural thinking pauses, and realistic 1-2 mistake -> undo -> redraw moments
+function scheduleBotDrawingTurn(room, botPlayer, drawingEntry, { selectDrawWord, handleDrawStroke, handleDrawUndo }) {
   clearDrawBotTimers(room);
   if (!room || !botPlayer || !drawingEntry) return;
 
-  // Wait for 3.4s letter roulette + 1.8-3.8s human-like word selection pause
-  const pickDelayMs = 4800 + crypto.randomInt(600, 2600);
+  // Wait for 3.4s letter roulette + 2.4-5.2s human-like word selection pause
+  const pickDelayMs = 5400 + crypto.randomInt(800, 3200);
   addBotTimer(room, () => {
     if (room.phase !== 'draw_pick' || !room.drawState || room.drawState.drawerId !== botPlayer.id) {
       return;
@@ -123,37 +124,107 @@ function scheduleBotDrawingTurn(room, botPlayer, drawingEntry, { selectDrawWord,
     const segments = expandDrawingToSegments(drawingEntry);
     if (!segments.length) return;
 
+    // Group segments by stroke id so we can cleanly simulate mistake -> undo -> redraw on whole strokes
+    const strokeGroups = [];
+    for (const seg of segments) {
+      if (seg.newStroke || strokeGroups.length === 0) {
+        strokeGroups.push([seg]);
+      } else {
+        strokeGroups[strokeGroups.length - 1].push(seg);
+      }
+    }
+
+    // Pick 1-2 strokes to intentionally draw slightly crooked, pause, undo, and redraw properly
+    const mistakeStrokeIndices = new Set();
+    if (handleDrawUndo && strokeGroups.length >= 3) {
+      const wantMistakes = strokeGroups.length >= 6 && crypto.randomInt(0, 100) < 42 ? 2 : (crypto.randomInt(0, 100) < 80 ? 1 : 0);
+      let attempts = 0;
+      while (mistakeStrokeIndices.size < wantMistakes && attempts < 10) {
+        attempts += 1;
+        const idx = crypto.randomInt(1, strokeGroups.length);
+        if (strokeGroups[idx].length >= 2) {
+          mistakeStrokeIndices.add(idx);
+        }
+      }
+    }
+
     // Slight organic hand jitter so repeated drawings never look robotically identical
-    const jitter = () => (crypto.randomInt(-3, 4) * 0.0012);
+    const jitter = () => (crypto.randomInt(-3, 4) * 0.0014);
     const offsetX = crypto.randomInt(-2, 3) * 0.012;
     const offsetY = crypto.randomInt(-2, 3) * 0.012;
+    const clamp01 = (v) => Math.max(0.02, Math.min(0.98, v));
 
-    let elapsed = 700 + crypto.randomInt(200, 600);
-    // Spread total drawing across ~18–34 seconds so players have fun guessing progressively
-    const targetDurationMs = Math.min(34000, Math.max(14000, (room.timeLeft || 60) * 520));
-    const baseStepMs = Math.max(35, Math.min(130, Math.floor(targetDurationMs / Math.max(1, segments.length))));
+    // Human-like initial pause before placing finger/pen on canvas (1.4s - 2.6s)
+    let elapsed = 1400 + crypto.randomInt(0, 1200);
 
-    segments.forEach((seg) => {
-      if (seg.newStroke) {
-        elapsed += crypto.randomInt(240, 580);
-      } else {
-        elapsed += baseStepMs + crypto.randomInt(-15, 25);
-      }
+    // Spread total drawing naturally across ~44–68% of round time (e.g. ~42-62s on a 90s round)
+    const roundMs = (room.timeLeft || 90) * 1000;
+    const targetDurationMs = Math.min(Math.floor(roundMs * 0.72), Math.max(28000, Math.floor(roundMs * 0.54)));
+    const totalDrawableSteps = Math.max(1, segments.length);
+    const baseStepMs = Math.max(75, Math.min(220, Math.floor((targetDurationMs * 0.58) / totalDrawableSteps)));
+
+    const scheduleSegment = (seg, strokeIdOverride, dx, dy, stepDelayMs) => {
+      elapsed += stepDelayMs;
+      const fireAt = elapsed;
       addBotTimer(room, () => {
         if (room.phase !== 'drawing' || !room.drawState || room.drawState.drawerId !== botPlayer.id) {
           return;
         }
         handleDrawStroke(room, botPlayer.id, {
-          id: seg.id,
+          id: strokeIdOverride || seg.id,
           color: '#0F172A',
           size: seg.size,
           erase: false,
-          x0: Math.max(0.02, Math.min(0.98, seg.x0 + offsetX + jitter())),
-          y0: Math.max(0.02, Math.min(0.98, seg.y0 + offsetY + jitter())),
-          x1: Math.max(0.02, Math.min(0.98, seg.x1 + offsetX + jitter())),
-          y1: Math.max(0.02, Math.min(0.98, seg.y1 + offsetY + jitter()))
+          x0: clamp01(seg.x0 + offsetX + dx + jitter()),
+          y0: clamp01(seg.y0 + offsetY + dy + jitter()),
+          x1: clamp01(seg.x1 + offsetX + dx + jitter()),
+          y1: clamp01(seg.y1 + offsetY + dy + jitter())
         });
-      }, elapsed);
+      }, fireAt);
+    };
+
+    strokeGroups.forEach((group, gIdx) => {
+      // Natural pause between lifting pen and starting the next stroke
+      if (gIdx > 0) {
+        const isThinkingPause = crypto.randomInt(0, 100) < 26;
+        elapsed += isThinkingPause
+          ? crypto.randomInt(1800, 3500) // "thinking what detail to draw next"
+          : crypto.randomInt(650, 1550); // normal hand reposition pause
+      }
+
+      // Optional simulated mistake: draw partial crooked stroke -> hesitate -> undo -> redraw cleanly
+      if (mistakeStrokeIndices.has(gIdx)) {
+        const errId = `err_${gIdx}_${Date.now()}_${crypto.randomInt(100, 999)}`;
+        const errDx = (crypto.randomInt(0, 2) === 0 ? -1 : 1) * (0.045 + crypto.randomInt(0, 25) * 0.001);
+        const errDy = (crypto.randomInt(0, 2) === 0 ? -1 : 1) * (0.04 + crypto.randomInt(0, 25) * 0.001);
+        const partialLen = Math.max(2, Math.min(group.length, Math.ceil(group.length * 0.65)));
+
+        for (let i = 0; i < partialLen; i++) {
+          const driftFactor = (i + 1) / partialLen;
+          const stepMs = Math.max(65, baseStepMs + crypto.randomInt(-15, 45));
+          scheduleSegment(group[i], errId, errDx * driftFactor, errDy * driftFactor, stepMs);
+        }
+
+        // Hesitate ("hmm that looks off"), then undo the crooked stroke
+        elapsed += crypto.randomInt(700, 1400);
+        const undoAt = elapsed;
+        addBotTimer(room, () => {
+          if (room.phase !== 'drawing' || !room.drawState || room.drawState.drawerId !== botPlayer.id) {
+            return;
+          }
+          handleDrawUndo(room, botPlayer.id);
+        }, undoAt);
+
+        // Brief pause after undoing before carefully redrawing the real stroke
+        elapsed += crypto.randomInt(600, 1150);
+      }
+
+      // Draw the actual stroke with organic human speed variation
+      group.forEach((seg, sIdx) => {
+        const speedJitter = crypto.randomInt(-20, 55);
+        const stepMs = sIdx === 0 ? Math.max(80, baseStepMs + 35) : Math.max(60, baseStepMs + speedJitter);
+        scheduleSegment(seg, seg.id, 0, 0, stepMs);
+      });
     });
   }, pickDelayMs);
 }

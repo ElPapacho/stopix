@@ -169,6 +169,10 @@ function resetOfficialRoomToLobby(room) {
   room.resolvingVoteStep = false;
   room.roundAnswers = {};
   room.roundScores = null;
+  room.chat = [];
+  room.reports = {};
+  room.conduct = {};
+  room.reporterState = {};
   room.drawState = null;
   room.drawTurnCursor = 0;
   room.drawTurnBag = [];

@@ -139,11 +139,15 @@ function attachWebSocketHandlers(wss) {
           room.cleanupTimeout = null;
         }
 
-        // Returning player reconnecting (by playerId or matching disconnected name)
+        // Returning player reconnecting:
+        // - Always allow exact playerId match (same device session)
+        // - Only allow name-only fallback during an active match (never in lobby!) for a disconnected player
         const normReqName = normalizeText(msg.name || '');
         const returningPlayer =
           (msg.playerId && room.players.find((p) => !p.isBot && p.id === msg.playerId)) ||
-          (normReqName && room.players.find((p) => !p.isBot && !p.connected && normalizeText(p.name) === normReqName));
+          (room.phase !== 'lobby' &&
+            normReqName &&
+            room.players.find((p) => !p.isBot && !p.connected && !p.explicitLeave && normalizeText(p.name) === normReqName));
 
         if (returningPlayer) {
           returningPlayer.connected = true;
@@ -219,9 +223,24 @@ function attachWebSocketHandlers(wss) {
         const playerId = 'p_' + Math.random().toString(36).slice(2, 9);
         const joinedAvatar = msg.avatarId || AVATARS[room.players.length % AVATARS.length].id;
         const joinedVariant = msg.avatarVariant || 'base';
+        const baseNick = sanitizeNickname(msg.name, `Jugador ${room.players.length + 1}`);
+        const usedNorms = new Set(room.players.map((p) => normalizeText(p.name)));
+        let uniqueNick = baseNick;
+        if (usedNorms.has(normalizeText(uniqueNick))) {
+          let suffix = 2;
+          while (suffix < 99) {
+            const tag = ` (${suffix})`;
+            const candidate = baseNick.slice(0, Math.max(2, 18 - tag.length)).trim() + tag;
+            if (!usedNorms.has(normalizeText(candidate))) {
+              uniqueNick = candidate;
+              break;
+            }
+            suffix += 1;
+          }
+        }
         room.players.push({
           id: playerId,
-          name: sanitizeNickname(msg.name, `Jugador ${room.players.length + 1}`),
+          name: uniqueNick,
           avatarId: joinedAvatar,
           avatarVariant: joinedVariant,
           rank: typeof msg.rank === 'string' ? msg.rank.slice(0, 24) : '',
@@ -258,8 +277,11 @@ function attachWebSocketHandlers(wss) {
         }
         const normReqName = normalizeText(msg.name || '');
         const existing =
-          room.players.find((p) => !p.isBot && p.id === msg.playerId) ||
-          (normReqName && room.players.find((p) => !p.isBot && !p.connected && normalizeText(p.name) === normReqName));
+          (msg.playerId && room.players.find((p) => !p.isBot && p.id === msg.playerId)) ||
+          (!msg.playerId &&
+            room.phase !== 'lobby' &&
+            normReqName &&
+            room.players.find((p) => !p.isBot && !p.connected && !p.explicitLeave && normalizeText(p.name) === normReqName));
         if (!existing) {
           ws.send(JSON.stringify({ type: 'error_msg', message: 'No se pudo reconectar a la sala.' }));
           return;
@@ -643,6 +665,10 @@ function attachWebSocketHandlers(wss) {
         clearVotingTimers(room);
         room.phase = 'lobby';
         room.currentRound = 0;
+        room.chat = [];
+        room.reports = {};
+        room.conduct = {};
+        room.reporterState = {};
         room.drawState = null;
         room.drawTurnCursor = 0;
         if (room.usedLetters && room.usedLetters.length > 0) {

@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
-> **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v72` (Carga ultrarrápida en Wi-Fi lento: SW Cache-First + presets instantáneos + avatares lazy + Brotli)  
+> **Última actualización:** 1 de enero de 2027  
+> **Versión en producción:** `stopix-v72` (+ fix backend: limpieza de chat entre partidas y aislamiento multi-dispositivo con mismo nombre)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -165,6 +165,9 @@
   - `public/sw.js`: migrado CSS/JS/assets a **Cache-First** (0 ms en aperturas repetidas), precaché ligero eliminando íconos 512px no usados en pantalla (**-473 KB** en instalación inicial), y timeout rápido de **2.5s** en navegación HTML para no quedar colgado en Wi-Fi débil.
   - `public/js/main.js`: caché local instantánea de `/api/presets` en `localStorage` con refresco silencioso en segundo plano y reducción de espera artificial del loader (`620ms → 180ms`).
   - `public/js/avatarSprites.js`: agregado `loading="lazy"` a los sprites de avatar para evitar descargar 1.1 MB de 46 avatares ocultos al arrancar.
+  - **Fix backend (`server/officialRooms.js`, `server/wsHandlers.js`):**
+    - Limpieza automática de `room.chat`, `room.reports` y estado de conducta al reiniciar salas oficiales (`resetOfficialRoomToLobby`) y privadas (`play_again`) para que los mensajes nunca se arrastren a la siguiente partida.
+    - Aislamiento multi-dispositivo con el mismo nombre: en Lobby cada dispositivo nuevo recibe su propio `playerId` y sufijo automático (`Nombre (2)`, `Nombre (3)`) sin secuestrar la sesión de otro dispositivo; la reconexión por nombre solo aplica durante partida activa a jugadores desconectados sin salida explícita.
 
 ---
 

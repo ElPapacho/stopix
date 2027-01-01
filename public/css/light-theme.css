@@ -791,10 +791,54 @@ html[data-theme="light"] .draw-guess-item.is-correct {
   color: #065F46;
 }
 
+html[data-theme="light"] .draw-guess-item.is-hint {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+html[data-theme="light"] .draw-category-pill.is-hint-revealed {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+  box-shadow: 0 2px 10px rgba(217, 119, 6, 0.22);
+}
+
+html[data-theme="light"] .draw-timer-chip {
+  background: #D1FAE5;
+  border-color: #059669;
+  color: #065F46;
+}
+
+html[data-theme="light"] .draw-timer-chip:has(.warn) {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+html[data-theme="light"] .draw-timer-chip:has(.urgent) {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #991B1B;
+}
+
+html[data-theme="light"] .timer-clock-badge.ok {
+  color: #059669;
+}
+
+html[data-theme="light"] .timer-clock-badge.warn {
+  color: #D97706;
+}
+
+html[data-theme="light"] .timer-clock-badge.urgent {
+  color: #DC2626;
+}
+
 html[data-theme="light"] .draw-custom-word-form input,
 html[data-theme="light"] .draw-guess-form input {
   background: #F8FAFC;
   color: #0F172A;
   border-color: rgba(15, 23, 42, 0.2);
 }
+
 

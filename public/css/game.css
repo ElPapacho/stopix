@@ -135,14 +135,33 @@
   font-weight: 800;
   min-width: 44px;
   text-align: center;
-  color: var(--amber);
+  color: #34D399;
+  transition: color 0.25s ease, transform 0.2s ease;
 }
 
+.timer-clock-badge.ok {
+  color: #34D399;
+}
+
+.timer-clock-badge.warn {
+  color: #FBBF24;
+  animation: timerWarnPulse 1.4s ease-in-out infinite;
+}
 
 .timer-clock-badge.urgent {
-  color: var(--crimson);
+  color: #F87171;
+  animation: timerUrgentBeat 0.72s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
 }
 
+@keyframes timerWarnPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.84; transform: scale(1.04); }
+}
+
+@keyframes timerUrgentBeat {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.13); }
+}
 
 .timer-bar-wrap {
   flex: 1;
@@ -152,17 +171,32 @@
   overflow: hidden;
 }
 
-
 .timer-bar-fill {
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, var(--amber), #FDE047);
-  transition: width 0.35s linear, background-color 0.3s ease;
+  background: linear-gradient(90deg, #10B981, #34D399);
+  transition: width 0.35s linear, background 0.35s ease, box-shadow 0.35s ease;
 }
 
+.timer-bar-fill.ok {
+  background: linear-gradient(90deg, #10B981, #34D399);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
+}
+
+.timer-bar-fill.warn {
+  background: linear-gradient(90deg, #F59E0B, #FDE047);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
 
 .timer-bar-fill.urgent {
-  background: var(--crimson);
+  background: linear-gradient(90deg, #DC2626, #F87171);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
+  animation: timerBarFlash 0.75s ease-in-out infinite;
+}
+
+@keyframes timerBarFlash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.28); }
 }
 
 

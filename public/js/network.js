@@ -563,10 +563,23 @@ function handleWSMessage(msg) {
 
     case 'draw_timer_tick':
       syncViewWithRoomPhase();
-      netCallbacks.updateDrawTimer(state.room.timeLeft, state.room.rules.roundTime || 60);
+      netCallbacks.updateDrawTimer(state.room.timeLeft, state.room.rules.roundTime || 90);
       if (state.room?.draw?.guessesLog?.length) {
         netCallbacks.appendDrawGuessEntry(null);
       }
+      break;
+
+    case 'draw_category_hint':
+      syncViewWithRoomPhase();
+      playSound('hint');
+      netCallbacks.updateDrawTimer(state.room.timeLeft, state.room.rules.roundTime || 90);
+      if (msg.entry) {
+        netCallbacks.appendDrawGuessEntry(msg.entry);
+      }
+      if (msg.category) {
+        showToast(`💡 ${t('draw_cat_hint_toast', 'Pista (30s): Categoría')} ${tCat(msg.category)}`);
+      }
+      netCallbacks.renderDrawScreen(false);
       break;
 
     case 'draw_stroke':

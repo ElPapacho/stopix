@@ -84,7 +84,7 @@ function sanitizeRoomState(room, viewerId = null) {
   const ds = room.drawState;
   const isDrawPhase = room.phase === 'draw_pick' || room.phase === 'drawing';
   const canSeeDrawCategory = Boolean(
-    ds && ((viewerId && viewerId === ds.drawerId) || room.rules?.showDrawCategory)
+    ds && ((viewerId && viewerId === ds.drawerId) || room.rules?.showDrawCategory || ds.categoryHintRevealed)
   );
   return {
     code: room.code,
@@ -111,6 +111,7 @@ function sanitizeRoomState(room, viewerId = null) {
           drawerId: ds.drawerId,
           drawerName: ds.drawerName,
           category: canSeeDrawCategory ? ds.category : '',
+          categoryHintRevealed: Boolean(ds.categoryHintRevealed),
           pickTimeLeft: ds.pickTimeLeft,
           maskedHint: ds.maskedHint || '',
           guessedIds: ds.guessedIds || [],

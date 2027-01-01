@@ -93,6 +93,14 @@ export function playSound(kind) {
       playTone(ctx, { type: 'square', freq: 620, endFreq: 930, duration: 0.045, vol: 0.14 });
     } else if (kind === 'tick') {
       playTone(ctx, { type: 'square', freq: 1046, endFreq: 784, duration: 0.055, vol: 0.18 });
+    } else if (kind === 'countdown') {
+      playTone(ctx, { type: 'triangle', freq: 880, endFreq: 660, duration: 0.065, vol: 0.22 });
+    } else if (kind === 'countdown_urgent') {
+      playTone(ctx, { type: 'square', freq: 1175, endFreq: 1397, duration: 0.055, vol: 0.24 });
+      playTone(ctx, { type: 'square', freq: 1568, startOffset: 0.075, duration: 0.06, vol: 0.22 });
+    } else if (kind === 'hint') {
+      playTone(ctx, { type: 'triangle', freq: 659, duration: 0.08, vol: 0.22 });
+      playTone(ctx, { type: 'triangle', freq: 988, startOffset: 0.075, duration: 0.14, vol: 0.24 });
     } else if (kind === 'vote') {
       playTone(ctx, { type: 'square', freq: 988, duration: 0.06, vol: 0.18 });
       playTone(ctx, { type: 'square', freq: 1319, startOffset: 0.06, duration: 0.14, vol: 0.2 });

@@ -15,26 +15,41 @@ export function cancelLetterReveal() {
   letterRevealTimers = [];
 }
 
+let lastPlayCountdownSec = null;
+
 export function updateTimerDisplay(timeLeft, totalTime) {
   const timerEl = $('play-timer');
   const barEl = $('timer-bar-fill');
   if (!timerEl || !barEl) return;
   if (!totalTime || totalTime <= 0) {
+    lastPlayCountdownSec = null;
     timerEl.textContent = '∞';
-    timerEl.classList.remove('urgent');
+    timerEl.classList.remove('ok', 'warn', 'urgent');
     barEl.style.width = '100%';
-    barEl.classList.remove('urgent', 'warn');
+    barEl.classList.remove('ok', 'warn', 'urgent');
     return;
   }
-  timerEl.textContent = `${timeLeft}s`;
-  const pct = Math.max(0, Math.min(100, (timeLeft / totalTime) * 100));
+  const left = Math.max(0, Math.round(Number(timeLeft || 0)));
+  timerEl.textContent = `${left}s`;
+  const pct = Math.max(0, Math.min(100, (left / totalTime) * 100));
   barEl.style.width = `${pct}%`;
-  const isUrgent = timeLeft <= 10;
+  const isUrgent = left <= 10;
   const isWarn = !isUrgent && pct <= 40;
+  const isOk = !isUrgent && !isWarn;
+  timerEl.classList.toggle('ok', isOk);
+  timerEl.classList.toggle('warn', isWarn);
   timerEl.classList.toggle('urgent', isUrgent);
-  barEl.classList.toggle('urgent', isUrgent);
+  barEl.classList.toggle('ok', isOk);
   barEl.classList.toggle('warn', isWarn);
-  if (timeLeft > 0 && timeLeft <= 5) playSound('tick');
+  barEl.classList.toggle('urgent', isUrgent);
+  if (left > 0 && left <= 10) {
+    if (lastPlayCountdownSec !== left) {
+      lastPlayCountdownSec = left;
+      playSound(left <= 3 ? 'countdown_urgent' : 'countdown');
+    }
+  } else {
+    lastPlayCountdownSec = null;
+  }
 }
 
 export function updateStopButtonState() {

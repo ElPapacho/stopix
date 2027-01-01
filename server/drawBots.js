@@ -251,16 +251,25 @@ function scheduleBotGuesses(room, { handleDrawGuess }) {
     ? sameLetterPool
     : ['perro', 'gato', 'casa', 'sol', 'flor', 'carro', 'mesa', 'pelota'];
 
-  bots.forEach((bot, idx) => {
+  // Adaptive fairness: check top human score so bots ahead of humans ease off naturally
+  const humans = room.players.filter((p) => !p.isBot && p.connected);
+  const topHumanScore = humans.length ? Math.max(...humans.map((h) => Number(h.score || 0))) : 0;
+  const maxCorrectBots = Math.max(1, Math.ceil(bots.length * 0.65));
+  let scheduledCorrectBots = 0;
+
+  // Shuffle bot order each round so the same bot doesn't always guess first
+  const shuffledBots = [...bots].sort(() => crypto.randomInt(-1, 2));
+
+  shuffledBots.forEach((bot, idx) => {
     // 1 to 2 believable wrong guesses before possibly getting it right
     const wrongCount = crypto.randomInt(1, 3);
-    let cursorMs = 9000 + idx * 3200 + crypto.randomInt(0, 4500);
+    let cursorMs = 11000 + idx * 3800 + crypto.randomInt(0, 5000);
 
     for (let i = 0; i < wrongCount; i++) {
       const wrongWord = fallbackWrong[crypto.randomInt(0, fallbackWrong.length)];
       const casualGuess = crypto.randomInt(0, 100) < 70 ? wrongWord.toLowerCase() : wrongWord;
       const delay = cursorMs;
-      cursorMs += 6500 + crypto.randomInt(1500, 6500);
+      cursorMs += 7500 + crypto.randomInt(2000, 7000);
 
       addBotTimer(room, () => {
         if (room.phase !== 'drawing' || !room.drawState) return;
@@ -271,11 +280,19 @@ function scheduleBotGuesses(room, { handleDrawGuess }) {
       }, delay);
     }
 
-    // ~78% chance to guess correctly later in the round IF the drawer drew enough strokes
-    const willGuess = crypto.randomInt(0, 100) < 78;
+    // Adaptive guess probability: if this bot is already beating the top human, ease off (34%);
+    // otherwise balanced 58% chance, and cap total bots who guess right in the same round.
+    const botAhead = humans.length > 0 && Number(bot.score || 0) > topHumanScore;
+    const guessChance = botAhead ? 34 : 58;
+    const willGuess = scheduledCorrectBots < maxCorrectBots && crypto.randomInt(0, 100) < guessChance;
+
     if (willGuess) {
-      const minCorrectMs = Math.min(roundSec * 1000 - 8000, Math.max(18000, cursorMs + 2500));
-      const maxCorrectMs = Math.max(minCorrectMs + 3000, Math.min(roundSec * 1000 - 4000, 46000));
+      scheduledCorrectBots += 1;
+      // Leave generous early window for humans to win 1st place (+15 pts)
+      const baseMinMs = botAhead ? 36000 : 24000;
+      const baseMaxMs = botAhead ? 74000 : 64000;
+      const minCorrectMs = Math.min(roundSec * 1000 - 10000, Math.max(baseMinMs, cursorMs + 3000));
+      const maxCorrectMs = Math.max(minCorrectMs + 3000, Math.min(roundSec * 1000 - 5000, baseMaxMs));
       const correctDelay = crypto.randomInt(minCorrectMs, maxCorrectMs + 1);
       const casualAnswer = crypto.randomInt(0, 100) < 75 ? secretWord.toLowerCase() : secretWord;
 

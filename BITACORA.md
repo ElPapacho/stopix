@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v67` (HUD de Adivina en 2 filas limpias sin solapamiento Ronda/Tiempo + 108 bots rotativos)  
+> **Versión en producción:** `stopix-v68` (Pista de categoría a los 30s + Semáforo animado y sonido 10s en reloj + Balance adaptativo de bots en Adivina)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -148,6 +148,10 @@
   - **Teclado y vista horizontal (`v49`–`v50`):** viewport con `interactive-widget=resizes-content` + detección `visualViewport` (`body.kbd-open`) para que al escribir en móvil no tape el tablero; layout horizontal a 2 columnas ocultando el pie de página durante partida activa para maximizar el lienzo; `manifest.json?v=5` con `"orientation": "any"`.
   - **Reconexión resiliente en `🎨 ADIVINA` (`v51`):** corregido el orden de renderizado (`showView('draw')` antes de `renderDrawScreen` y `requestAnimationFrame(() => syncAllStrokes(...))` para evitar lienzo `0×0` en reconexión), reseteo de `explicitLeave = false` al reconectar, protección en `ws.on('close')` para que un socket zombi antiguo nunca desconecte una sesión nueva (`player.ws !== ws`), confirmación de salida incluyendo fases `draw_pick`/`drawing`, y evento `ping_sync` con watchdog de 4s para detectar sockets colgados al volver desde segundo plano y resincronizar trazos automáticamente.
   - **Fondo ambiental dinámico por modo (`v52`):** al seleccionar `🎨 ADIVINA`, `html[data-game-mode="draw"]` cambia el resplandor superior y la trama de puntos de tonos cálidos (rojo/ámbar de Clásico) a tonos **morado/violeta y cian**, tanto en Modo Oscuro como en Modo Claro (`base.css`, `light-theme.css`, `main.js`).
+- **Pista de Categoría a los 30s, Semáforo Animado + Sonido 10s y Balance Justo de Bots (`v68` — Último cambio):**
+  - **Pista automática a los 30s en `🎨 ADIVINA`:** cuando faltan 30 segundos (si la categoría estaba oculta por regla), `server/drawEngine.js` revela automáticamente la categoría a los adivinadores (`draw_category_hint`), aparece animada en el HUD (`💡 Categoría`), se registra en el feed de adivinanzas y suena una campanilla (`'hint'`) en los **20 idiomas** + Modo Claro/Oscuro.
+  - **Semáforo animado y sonido desde los 10s (Clásico y Adivina):** barra de tiempo y reloj con transiciones 🟢 Verde (`>40%`) → 🟡 Amarillo pulsante (`≤40%` o `≤30s`) → 🔴 Rojo con latido animado (`≤10s`) y sonido de cuenta regresiva en cada segundo desde `10s` hasta `1s` (acelerando tono en los últimos `3s`).
+  - **Balance adaptativo de bots en `🎨 ADIVINA` (`server/drawBots.js`):** probabilidad reducida si un bot ya supera al humano líder (`34%` vs `58%`), límite de bots que aciertan por ronda (`≤65%`), orden aleatorio y ventana de acierto desplazada (`24s–74s`) para que los humanos tengan ventaja real de llevarse el 1.er lugar (`+15 pts`).
 
 ---
 

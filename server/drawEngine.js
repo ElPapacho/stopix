@@ -235,6 +235,7 @@ function selectDrawWord(room, playerId, rawWord) {
   room.drawState.guessedIds = [];
   room.drawState.guessOrder = [];
   room.drawState.guessesLog = [];
+  room.drawState.categoryHintRevealed = Boolean(room.rules?.showDrawCategory);
   room.timeLeft = room.rules.roundTime > 0 ? room.rules.roundTime : DRAW_DEFAULT_SECONDS;
 
   // Send personalized draw_turn_started so ONLY the drawer sees secretWord (and category if hidden)
@@ -259,7 +260,27 @@ function selectDrawWord(room, playerId, rawWord) {
       room.timeLeft = 0;
       finishDrawTurn(room, 'timeout');
     } else {
-      broadcastRoom(room, 'draw_timer_tick');
+      // Reveal category as a helpful hint to guessers when 30 seconds remain (if hidden by default)
+      if (
+        room.timeLeft <= 30 &&
+        !room.rules?.showDrawCategory &&
+        !room.drawState.categoryHintRevealed &&
+        room.drawState.category
+      ) {
+        room.drawState.categoryHintRevealed = true;
+        const entry = {
+          id: 'hint_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          type: 'hint',
+          category: room.drawState.category
+        };
+        room.drawState.guessesLog.push(entry);
+        if (room.drawState.guessesLog.length > 40) {
+          room.drawState.guessesLog = room.drawState.guessesLog.slice(-40);
+        }
+        broadcastRoom(room, 'draw_category_hint', { category: room.drawState.category, entry });
+      } else {
+        broadcastRoom(room, 'draw_timer_tick');
+      }
     }
   }, 1000);
 

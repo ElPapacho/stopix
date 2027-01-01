@@ -99,34 +99,53 @@ function formatDrawTime(sec) {
   return `${s}s`;
 }
 
+let lastDrawCountdownSec = null;
+
 export function updateDrawTimer(timeLeft, totalTime) {
   const timerEl = $('draw-timer');
   const barEl = $('draw-timer-bar-fill');
   if (!timerEl || !barEl) return;
   const total = totalTime || 90;
-  const left = Math.max(0, Number(timeLeft || 0));
+  const left = Math.max(0, Math.round(Number(timeLeft || 0)));
   timerEl.textContent = formatDrawTime(left);
   const pct = Math.max(0, Math.min(100, (left / total) * 100));
   barEl.style.width = `${pct}%`;
   const isUrgent = left <= 10;
-  const isWarn = !isUrgent && pct <= 40;
+  const isWarn = !isUrgent && (left <= 30 || pct <= 40);
+  const isOk = !isUrgent && !isWarn;
+  timerEl.classList.toggle('ok', isOk);
+  timerEl.classList.toggle('warn', isWarn);
   timerEl.classList.toggle('urgent', isUrgent);
-  barEl.classList.toggle('urgent', isUrgent);
+  barEl.classList.toggle('ok', isOk);
   barEl.classList.toggle('warn', isWarn);
-  if (left > 0 && left <= 5) playSound('tick');
+  barEl.classList.toggle('urgent', isUrgent);
+  if (left > 0 && left <= 10) {
+    if (lastDrawCountdownSec !== left) {
+      lastDrawCountdownSec = left;
+      playSound(left <= 3 ? 'countdown_urgent' : 'countdown');
+    }
+  } else {
+    lastDrawCountdownSec = null;
+  }
 }
 
 export function renderDrawGuesses() {
   const box = $('draw-guesses-list');
   const ds = state.room && state.room.draw;
   if (!box || !ds) return;
-  const logs = (ds.guessesLog || []).filter((m) => m.type === 'correct' || !state.mutedPlayerIds.has(m.playerId));
+  const logs = (ds.guessesLog || []).filter((m) => m.type === 'correct' || m.type === 'hint' || !state.mutedPlayerIds.has(m.playerId));
   if (!logs.length) {
     box.innerHTML = `<div class="muted-text-sm">${escapeHtml(t('draw_guess_empty', 'Escribe tus intentos para adivinar el dibujo…'))}</div>`;
     return;
   }
   box.innerHTML = logs
     .map((m) => {
+      if (m.type === 'hint') {
+        return `<div class="draw-guess-item is-hint">
+          <strong>💡 ${escapeHtml(t('draw_cat_hint_badge', 'Pista (30s)'))}:</strong>
+          <span>${escapeHtml(t('draw_cat_hint_label', 'Categoría'))}: <strong>${escapeHtml(tCat(m.category))}</strong></span>
+        </div>`;
+      }
       if (m.type === 'correct') {
         const medal = m.order === 1 ? '🥇' : m.order === 2 ? '🥈' : m.order === 3 ? '🥉' : '✅';
         return `<div class="draw-guess-item is-correct">
@@ -195,7 +214,11 @@ export function renderDrawScreen(resetCanvas = false) {
   if (catPill) {
     const hasCat = Boolean(ds.category);
     catPill.classList.toggle('hidden', !hasCat);
-    if (hasCat) catPill.textContent = `🎯 ${tCat(ds.category)}`;
+    const isHintReveal = Boolean(hasCat && ds.categoryHintRevealed && !drawer && !room.rules?.showDrawCategory);
+    catPill.classList.toggle('is-hint-revealed', isHintReveal);
+    if (hasCat) {
+      catPill.textContent = isHintReveal ? `💡 ${tCat(ds.category)}` : `🎯 ${tCat(ds.category)}`;
+    }
   }
 
   const wordBanner = $('draw-word-banner');

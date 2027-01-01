@@ -1,4 +1,3 @@
-const fs = require('fs');
 const path = require('path');
 const {
   SUGGESTED_CATEGORIES,
@@ -14,42 +13,39 @@ const {
 } = require('../data/presets');
 const analytics = require('../data/analytics');
 const { PUBLIC_DIR, MIME_TYPES, rooms } = require('./state');
+const {
+  serveStaticFile,
+  createCachedJsonEntry,
+  sendEntry,
+  sendCompressedJson
+} = require('./staticCache');
 
-function serveHtmlFile(res, filename) {
+// Pre-build and pre-compress /api/presets once at startup (Brotli + Gzip in RAM)
+const PRESETS_CACHE_ENTRY = createCachedJsonEntry({
+  suggestedCategories: SUGGESTED_CATEGORIES,
+  defaultCategories: DEFAULT_CATEGORIES,
+  drawDefaultCategories: DRAW_DEFAULT_CATEGORIES,
+  drawSuggestedCategories: DRAW_SUGGESTED_CATEGORIES,
+  avatars: AVATARS,
+  avatarPacks: AVATAR_PACKS,
+  avatarVariants: AVATAR_VARIANTS,
+  allLetters: ALL_LETTERS,
+  defaultExcludedLetters: DEFAULT_EXCLUDED_LETTERS,
+  botWords: BOT_WORDS
+});
+
+const INDEX_HTML_PATH = path.join(PUBLIC_DIR, 'index.html');
+
+function serveHtmlFile(req, res, filename) {
   const target = path.join(PUBLIC_DIR, filename);
-  fs.readFile(target, (err, content) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Not found');
-      return;
-    }
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-cache, no-store, must-revalidate'
-    });
-    res.end(content);
-  });
+  serveStaticFile(req, res, target, MIME_TYPES, null);
 }
 
 function handleHttpRequest(req, res) {
   const urlPath = req.url.split('?')[0];
 
   if (urlPath === '/api/presets') {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(
-      JSON.stringify({
-        suggestedCategories: SUGGESTED_CATEGORIES,
-        defaultCategories: DEFAULT_CATEGORIES,
-        drawDefaultCategories: DRAW_DEFAULT_CATEGORIES,
-        drawSuggestedCategories: DRAW_SUGGESTED_CATEGORIES,
-        avatars: AVATARS,
-        avatarPacks: AVATAR_PACKS,
-        avatarVariants: AVATAR_VARIANTS,
-        allLetters: ALL_LETTERS,
-        defaultExcludedLetters: DEFAULT_EXCLUDED_LETTERS,
-        botWords: BOT_WORDS
-      })
-    );
+    sendEntry(req, res, PRESETS_CACHE_ENTRY, 'public, max-age=300, stale-while-revalidate=86400');
     return;
   }
 
@@ -80,12 +76,12 @@ function handleHttpRequest(req, res) {
   }
 
   if (urlPath === '/privacy') {
-    serveHtmlFile(res, 'privacy.html');
+    serveHtmlFile(req, res, 'privacy.html');
     return;
   }
 
   if (urlPath === '/terms') {
-    serveHtmlFile(res, 'terms.html');
+    serveHtmlFile(req, res, 'terms.html');
     return;
   }
 
@@ -127,27 +123,22 @@ function handleHttpRequest(req, res) {
       if (a.isOfficial !== b.isOfficial) return a.isOfficial ? -1 : 1;
       return a.code.localeCompare(b.code);
     });
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ rooms: publicRooms, publicRooms, privateRooms }));
+    sendCompressedJson(req, res, { rooms: publicRooms, publicRooms, privateRooms }, 'no-cache, must-revalidate');
     return;
   }
 
   if (urlPath === '/api/analytics') {
-    res.writeHead(200, {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-cache, no-store, must-revalidate'
-    });
-    res.end(JSON.stringify(analytics.getReport()));
+    sendCompressedJson(req, res, analytics.getReport(), 'no-cache, no-store, must-revalidate');
     return;
   }
 
   if (urlPath === '/stats') {
-    serveHtmlFile(res, 'stats.html');
+    serveHtmlFile(req, res, 'stats.html');
     return;
   }
 
   if (urlPath === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ ok: true }));
     return;
   }
@@ -159,37 +150,7 @@ function handleHttpRequest(req, res) {
     return;
   }
 
-  fs.readFile(filePath, (err, content) => {
-    if (err) {
-      if (err.code === 'ENOENT') {
-        fs.readFile(path.join(PUBLIC_DIR, 'index.html'), (err2, indexContent) => {
-          if (err2) {
-            res.writeHead(500);
-            res.end('Server Error');
-          } else {
-            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-            res.end(indexContent);
-          }
-        });
-      } else {
-        res.writeHead(500);
-        res.end('Server Error');
-      }
-      return;
-    }
-
-    const ext = path.extname(filePath);
-    const headers = {
-      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream'
-    };
-    if (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json') {
-      headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
-    } else if (ext === '.png' || ext === '.svg' || ext === '.ico') {
-      headers['Cache-Control'] = 'public, max-age=604800, immutable';
-    }
-    res.writeHead(200, headers);
-    res.end(content);
-  });
+  serveStaticFile(req, res, filePath, MIME_TYPES, INDEX_HTML_PATH);
 }
 
 module.exports = { handleHttpRequest };

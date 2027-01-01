@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v70` (Intro animada de 3s con logo STOPIX antes de sortear la letra + Tablero Clásico renovado)  
+> **Versión en producción:** `stopix-v71` (Motor de caché en RAM + compresión Brotli/Gzip + ETag 304 + carga rápida no bloqueante)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -158,6 +158,9 @@
 - **Intro Animada de 3 Segundos con Logo STOPIX (`v70` — Último cambio):**
   - Al iniciar cualquier partida (Ronda 1, tanto en Clásico como en Adivina), antes de que salga la ruleta de la letra aparece una pantalla completa con el **logo STOPIX con aura pulsante**, aviso `¡PREPÁRENSE!` y contador animado **`3 → 2 → 1`** con sonido de cuenta regresiva en los **20 idiomas** + Modo Claro/Oscuro (`public/index.html`, `public/js/views/play.js`, `game.css`, `light-theme.css`, `i18n.js`).
   - Temporizadores del servidor (`server/gameEngine.js`, `server/drawEngine.js`, `server/drawBots.js`) sincronizados con +3s exactos en Ronda 1 para no descontar ni un segundo del tiempo real de juego.
+- **Optimización de Servidor y Velocidad de Carga Global (`v71` — Último cambio):**
+  - Nuevo módulo backend `server/staticCache.js` conectado en `server/routes.js`: caché en RAM sin lectura repetida de disco, pre-compresión automática **Brotli (`br`)** y **Gzip (`gzip`)** para HTML/CSS/JS/JSON (incluyendo `/api/presets` precompilado al arranque y `/api/rooms`), validación **`ETag` / `304 Not Modified`** y **`Cache-Control: immutable` (1 año)** para assets versionados `?v=NN` e imágenes (reduciendo el peso inicial de texto en ~75–80%).
+  - Carga no bloqueante en `public/index.html`: Google Fonts cargadas con `rel="preload" as="style"` (cero bloqueo del primer pintado en 3G/4G) y `defer` en `i18n.js`.
 
 ---
 

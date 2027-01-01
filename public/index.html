@@ -21,14 +21,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/base.css?v=64" />
-  <link rel="stylesheet" href="css/home.css?v=64" />
-  <link rel="stylesheet" href="css/rooms.css?v=64" />
-  <link rel="stylesheet" href="css/lobby.css?v=64" />
-  <link rel="stylesheet" href="css/game.css?v=64" />
-  <link rel="stylesheet" href="css/draw.css?v=64" />
-  <link rel="stylesheet" href="css/modals.css?v=64" />
-  <link rel="stylesheet" href="css/light-theme.css?v=64" />
+  <link rel="stylesheet" href="css/base.css?v=67" />
+  <link rel="stylesheet" href="css/home.css?v=67" />
+  <link rel="stylesheet" href="css/rooms.css?v=67" />
+  <link rel="stylesheet" href="css/lobby.css?v=67" />
+  <link rel="stylesheet" href="css/game.css?v=67" />
+  <link rel="stylesheet" href="css/draw.css?v=67" />
+  <link rel="stylesheet" href="css/modals.css?v=67" />
+  <link rel="stylesheet" href="css/light-theme.css?v=67" />
 </head>
 <body>
   <!-- Ambient Animated Arcade Background (GPU-accelerated, Dark & Light Mode adaptive) -->
@@ -495,17 +495,19 @@
           </div>
           <div class="draw-hud-center">
             <span id="draw-letter" class="draw-letter-badge">P</span>
-            <div class="draw-meta-stack">
-              <span id="draw-category-pill" class="draw-category-pill">🎯 Animal</span>
-              <span id="draw-round-badge" class="round-chip">R1/5</span>
-            </div>
           </div>
           <div class="play-hud-right">
-            <span id="draw-timer" class="timer-pill">1:30</span>
             <button type="button" class="hex-btn" data-open-sound aria-label="Sonido"><span class="sound-icon-sync">🔊</span></button>
             <button type="button" class="hex-btn" data-toggle-theme aria-label="Tema"><span class="theme-icon-sync">☀️</span></button>
             <button type="button" class="hex-btn hex-btn-danger" data-leave-room aria-label="Salir">✕</button>
           </div>
+        </div>
+        <div class="draw-hud-meta-row">
+          <div class="draw-meta-left">
+            <span id="draw-round-badge" class="round-chip">🏁 Ronda 1 / 5</span>
+            <span id="draw-category-pill" class="draw-category-pill">🎯 Animal</span>
+          </div>
+          <span class="draw-timer-chip">⏱ <span id="draw-timer">1:30</span></span>
         </div>
         <div class="timer-bar-track">
           <div id="draw-timer-bar-fill" class="timer-bar-fill" style="width: 100%"></div>
@@ -994,7 +996,7 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=64"></script>
-  <script type="module" src="js/main.js?v=64"></script>
+  <script src="i18n.js?v=67"></script>
+  <script type="module" src="js/main.js?v=67"></script>
 </body>
 </html>

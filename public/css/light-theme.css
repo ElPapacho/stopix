@@ -687,6 +687,24 @@ html[data-theme="light"] .round-chip {
   color: #92400E;
 }
 
+html[data-theme="light"] .draw-category-pill {
+  background: #F3E8FF;
+  border-color: #9333EA;
+  color: #6B21A8;
+}
+
+html[data-theme="light"] .draw-timer-chip {
+  background: #E0F2FE;
+  border-color: #0284C7;
+  color: #0369A1;
+}
+
+html[data-theme="light"] .draw-timer-chip:has(.urgent) {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #B91C1C;
+}
+
 html[data-theme="light"] .chat-muted-bar {
   background: #FEF3C7;
   border-color: #D97706;

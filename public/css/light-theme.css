@@ -944,5 +944,29 @@ html[data-theme="light"] .answer-card.mismatch-card .answer-status-dot {
   color: #B91C1C;
 }
 
+/* Match Intro 3-2-1 Overlay (Light Mode) */
+html[data-theme="light"] .letter-reveal-overlay {
+  background: radial-gradient(circle at 50% 45%, #FFFBEB 0%, #F1F5F9 72%);
+}
+
+html[data-theme="light"] .reveal-intro-title {
+  color: #047857;
+}
+
+html[data-theme="light"] .reveal-intro-sub {
+  color: #334155;
+}
+
+html[data-theme="light"] .reveal-intro-num {
+  color: #D97706;
+  text-shadow: 0 5px 0 rgba(180, 83, 9, 0.3), 0 8px 26px rgba(245, 158, 11, 0.32);
+}
+
+html[data-theme="light"] .reveal-intro-num.is-one {
+  color: #059669;
+  text-shadow: 0 5px 0 rgba(4, 120, 87, 0.3), 0 8px 26px rgba(16, 185, 129, 0.34);
+}
+
+
 
 

@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v69` (Reloj fijo arriba en Clásico + Tarjetas táctiles 3D con indicador de letra y estado ✓/!)  
+> **Versión en producción:** `stopix-v70` (Intro animada de 3s con logo STOPIX antes de sortear la letra + Tablero Clásico renovado)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
@@ -155,6 +155,9 @@
 - **Tablero Clásico Renovado + Reloj Superior Fijo (`v69` — Último cambio):**
   - **Reloj semáforo fijo arriba:** movido `.play-top-timer-track` encima de las casillas de respuesta (`position: sticky`) con efecto cristal y resplandor 🟢/🟡/🔴 para que el tiempo siempre sea visible incluso con el teclado abierto en móvil.
   - **Casillas táctiles 3D (`public/js/views/play.js`, `game.css`, `light-theme.css`):** diseño elevado con franja superior de acento, badge de letra dentro del campo, punto de estado en vivo (`✓` verde / `!` rojo), sin doble borde al enfocar, y ajuste automático de ancho completo si hay un número impar de categorías en móvil (Modo Oscuro y Modo Claro).
+- **Intro Animada de 3 Segundos con Logo STOPIX (`v70` — Último cambio):**
+  - Al iniciar cualquier partida (Ronda 1, tanto en Clásico como en Adivina), antes de que salga la ruleta de la letra aparece una pantalla completa con el **logo STOPIX con aura pulsante**, aviso `¡PREPÁRENSE!` y contador animado **`3 → 2 → 1`** con sonido de cuenta regresiva en los **20 idiomas** + Modo Claro/Oscuro (`public/index.html`, `public/js/views/play.js`, `game.css`, `light-theme.css`, `i18n.js`).
+  - Temporizadores del servidor (`server/gameEngine.js`, `server/drawEngine.js`, `server/drawBots.js`) sincronizados con +3s exactos en Ronda 1 para no descontar ni un segundo del tiempo real de juego.
 
 ---
 

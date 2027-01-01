@@ -21,14 +21,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/base.css?v=69" />
-  <link rel="stylesheet" href="css/home.css?v=69" />
-  <link rel="stylesheet" href="css/rooms.css?v=69" />
-  <link rel="stylesheet" href="css/lobby.css?v=69" />
-  <link rel="stylesheet" href="css/game.css?v=69" />
-  <link rel="stylesheet" href="css/draw.css?v=69" />
-  <link rel="stylesheet" href="css/modals.css?v=69" />
-  <link rel="stylesheet" href="css/light-theme.css?v=69" />
+  <link rel="stylesheet" href="css/base.css?v=70" />
+  <link rel="stylesheet" href="css/home.css?v=70" />
+  <link rel="stylesheet" href="css/rooms.css?v=70" />
+  <link rel="stylesheet" href="css/lobby.css?v=70" />
+  <link rel="stylesheet" href="css/game.css?v=70" />
+  <link rel="stylesheet" href="css/draw.css?v=70" />
+  <link rel="stylesheet" href="css/modals.css?v=70" />
+  <link rel="stylesheet" href="css/light-theme.css?v=70" />
 </head>
 <body>
   <!-- Ambient Animated Arcade Background (GPU-accelerated, Dark & Light Mode adaptive) -->
@@ -74,16 +74,30 @@
     <p id="loading-text" class="loader-text" data-i18n="loading_connecting">Cargando STOPIX…</p>
   </div>
 
-  <!-- Fixed Hexagon Letter Reveal Animation Overlay -->
+  <!-- Fixed Match Intro (3-2-1 + STOPIX Logo) & Hexagon Letter Reveal Overlay -->
   <div id="letter-reveal-overlay" class="letter-reveal-overlay hidden" aria-live="assertive">
     <div class="reveal-rays"></div>
-    <p id="reveal-round-label" class="reveal-round-label">RONDA 1</p>
-    <div id="reveal-hex-frame" class="reveal-hex-frame">
-      <div class="reveal-hex-inner">
-        <span id="reveal-letter-char" class="reveal-letter-char">?</span>
+
+    <div id="reveal-intro-stage" class="reveal-intro-stage hidden">
+      <div class="reveal-intro-logo-wrap">
+        <div class="reveal-intro-ring" aria-hidden="true"></div>
+        <img src="/icons/pwa-192.png" alt="STOPIX" class="reveal-intro-logo" width="96" height="96" />
       </div>
+      <div class="reveal-intro-brand">STOPIX</div>
+      <p id="reveal-intro-title" class="reveal-intro-title">¡PREPÁRENSE!</p>
+      <div id="reveal-intro-num" class="reveal-intro-num">3</div>
+      <p id="reveal-intro-sub" class="reveal-intro-sub">La partida está por comenzar…</p>
     </div>
-    <p id="reveal-sub-label" class="reveal-sub-label">Sorteando letra…</p>
+
+    <div id="reveal-letter-stage" class="reveal-letter-stage">
+      <p id="reveal-round-label" class="reveal-round-label">RONDA 1</p>
+      <div id="reveal-hex-frame" class="reveal-hex-frame">
+        <div class="reveal-hex-inner">
+          <span id="reveal-letter-char" class="reveal-letter-char">?</span>
+        </div>
+      </div>
+      <p id="reveal-sub-label" class="reveal-sub-label">Sorteando letra…</p>
+    </div>
   </div>
 
   <!-- Arcade Event Transition Overlay (STOP / Time Up / Next Voting Category) -->
@@ -997,7 +1011,7 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=69"></script>
-  <script type="module" src="js/main.js?v=69"></script>
+  <script src="i18n.js?v=70"></script>
+  <script type="module" src="js/main.js?v=70"></script>
 </body>
 </html>

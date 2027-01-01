@@ -112,8 +112,9 @@ function scheduleBotDrawingTurn(room, botPlayer, drawingEntry, { selectDrawWord,
   clearDrawBotTimers(room);
   if (!room || !botPlayer || !drawingEntry) return;
 
-  // Wait for 3.4s letter roulette + 2.4-5.2s human-like word selection pause
-  const pickDelayMs = 5400 + crypto.randomInt(800, 3200);
+  // Wait for 3s match intro (Round 1) + 3.4s letter roulette + 2.4-5.2s human-like word selection pause
+  const introExtraMs = room.currentRound === 1 ? 3000 : 0;
+  const pickDelayMs = introExtraMs + 5400 + crypto.randomInt(800, 3200);
   addBotTimer(room, () => {
     if (room.phase !== 'draw_pick' || !room.drawState || room.drawState.drawerId !== botPlayer.id) {
       return;

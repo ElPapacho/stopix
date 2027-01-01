@@ -152,6 +152,11 @@ export function runLetterReveal(targetLetter, roundNum) {
   const myToken = letterRevealToken;
 
   const overlay = $('letter-reveal-overlay');
+  const introStage = $('reveal-intro-stage');
+  const introTitle = $('reveal-intro-title');
+  const introNum = $('reveal-intro-num');
+  const introSub = $('reveal-intro-sub');
+  const letterStage = $('reveal-letter-stage');
   const frame = $('reveal-hex-frame');
   const charEl = $('reveal-letter-char');
   const roundEl = $('reveal-round-label');
@@ -166,15 +171,6 @@ export function runLetterReveal(targetLetter, roundNum) {
   const activePool = basePool.filter((l) => !excluded.has(l));
   const pool = activePool.length >= 2 ? activePool : basePool;
 
-  overlay.classList.remove('hidden', 'exiting');
-  frame.classList.remove('locked', 'fly-up');
-  charEl.classList.add('spinning');
-  if (roundEl) roundEl.textContent = `RONDA ${roundNum || 1}`;
-  if (subEl) subEl.textContent = 'Sorteando letra…';
-
-  let step = 0;
-  let lastRand = '';
-  const delays = [50, 55, 65, 75, 90, 110, 130, 160, 195, 235, 280];
   const schedule = (fn, ms) => {
     const id = setTimeout(() => {
       if (myToken !== letterRevealToken) return;
@@ -183,46 +179,85 @@ export function runLetterReveal(targetLetter, roundNum) {
     letterRevealTimers.push(id);
   };
 
-  const tick = () => {
-    if (myToken !== letterRevealToken) return;
-    const authLetter = (state.room && state.room.currentLetter) || targetLetter;
+  overlay.classList.remove('hidden', 'exiting');
+  frame.classList.remove('locked', 'fly-up');
 
-    if (step < delays.length) {
-      let nextChar = pool[Math.floor(Math.random() * pool.length)];
-      if (pool.length > 1 && nextChar === lastRand) {
-        nextChar = pool[(pool.indexOf(nextChar) + 1) % pool.length];
-      }
-      if (step === delays.length - 1 && pool.length > 1 && nextChar === authLetter) {
-        nextChar = pool[(pool.indexOf(nextChar) + 1) % pool.length];
-      }
-      lastRand = nextChar;
-      charEl.textContent = nextChar;
-      if (step >= delays.length - 3 || step % 2 === 0) {
-        playSound('tick');
-      }
-      const wait = delays[step++];
-      schedule(tick, wait);
-    } else {
-      const finalLetter = (state.room && state.room.currentLetter) || targetLetter;
-      charEl.classList.remove('spinning');
-      charEl.textContent = finalLetter;
-      if ($('play-letter')) $('play-letter').textContent = finalLetter;
-      frame.classList.add('locked');
-      if (subEl) subEl.textContent = `¡Letra ${finalLetter}!`;
-      playSound('start');
+  const startLetterRoulette = () => {
+    if (introStage) introStage.classList.add('hidden');
+    if (letterStage) letterStage.classList.remove('hidden');
+    charEl.classList.add('spinning');
+    if (roundEl) roundEl.textContent = `${t('round_word', 'Ronda').toUpperCase()} ${roundNum || 1}`;
+    if (subEl) subEl.textContent = 'Sorteando letra…';
 
-      schedule(() => {
-        frame.classList.add('fly-up');
-        overlay.classList.add('exiting');
+    let step = 0;
+    let lastRand = '';
+    const delays = [50, 55, 65, 75, 90, 110, 130, 160, 195, 235, 280];
+
+    const tick = () => {
+      if (myToken !== letterRevealToken) return;
+      const authLetter = (state.room && state.room.currentLetter) || targetLetter;
+
+      if (step < delays.length) {
+        let nextChar = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && nextChar === lastRand) {
+          nextChar = pool[(pool.indexOf(nextChar) + 1) % pool.length];
+        }
+        if (step === delays.length - 1 && pool.length > 1 && nextChar === authLetter) {
+          nextChar = pool[(pool.indexOf(nextChar) + 1) % pool.length];
+        }
+        lastRand = nextChar;
+        charEl.textContent = nextChar;
+        if (step >= delays.length - 3 || step % 2 === 0) {
+          playSound('tick');
+        }
+        const wait = delays[step++];
+        schedule(tick, wait);
+      } else {
+        const finalLetter = (state.room && state.room.currentLetter) || targetLetter;
+        charEl.classList.remove('spinning');
+        charEl.textContent = finalLetter;
+        if ($('play-letter')) $('play-letter').textContent = finalLetter;
+        frame.classList.add('locked');
+        if (subEl) subEl.textContent = `¡Letra ${finalLetter}!`;
+        playSound('start');
+
         schedule(() => {
-          overlay.classList.add('hidden');
-          overlay.classList.remove('exiting');
-          frame.classList.remove('locked', 'fly-up');
-        }, 380);
-      }, 1050);
-    }
+          frame.classList.add('fly-up');
+          overlay.classList.add('exiting');
+          schedule(() => {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('exiting');
+            frame.classList.remove('locked', 'fly-up');
+          }, 380);
+        }, 1050);
+      }
+    };
+    tick();
   };
-  tick();
+
+  // On Round 1 (match start), show a 3-second STOPIX logo countdown before revealing the letter
+  if (Number(roundNum || 1) === 1 && introStage && introNum) {
+    if (letterStage) letterStage.classList.add('hidden');
+    introStage.classList.remove('hidden');
+    if (introTitle) introTitle.textContent = t('match_intro_ready', '¡PREPÁRENSE!');
+    if (introSub) introSub.textContent = t('match_intro_sub', 'La partida comienza en…');
+
+    const showCount = (num, isFinal) => {
+      introNum.textContent = String(num);
+      introNum.classList.remove('pop', 'is-one');
+      void introNum.offsetWidth;
+      introNum.classList.add('pop');
+      if (isFinal) introNum.classList.add('is-one');
+      playSound(isFinal ? 'countdown_urgent' : 'countdown');
+    };
+
+    showCount(3, false);
+    schedule(() => showCount(2, false), 950);
+    schedule(() => showCount(1, true), 1900);
+    schedule(() => startLetterRoulette(), 2850);
+  } else {
+    startLetterRoulette();
+  }
 }
 
 export function initPlayView() {

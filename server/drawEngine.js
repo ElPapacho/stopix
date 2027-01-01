@@ -193,7 +193,8 @@ function startDrawRound(room) {
     return;
   }
 
-  // Delay pick countdown slightly so the 3.4s hexagon letter roulette finishes first
+  // Delay pick countdown so the 3s match intro (Round 1) + 3.4s hexagon letter roulette finish first
+  const revealDelayMs = room.currentRound === 1 ? 6600 : 3600;
   room.startDelayTimeout = setTimeout(() => {
     if (room.phase !== 'draw_pick') return;
     room.drawPickInterval = setInterval(() => {
@@ -210,7 +211,7 @@ function startDrawRound(room) {
         broadcastRoom(room, 'draw_pick_tick');
       }
     }, 1000);
-  }, 3600);
+  }, revealDelayMs);
 }
 
 function selectDrawWord(room, playerId, rawWord) {

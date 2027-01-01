@@ -399,6 +399,7 @@ function startRound(room) {
 
   if (room.rules.roundTime > 0) {
     if (room.startDelayTimeout) clearTimeout(room.startDelayTimeout);
+    const revealDelayMs = room.currentRound === 1 ? 6800 : 3800;
     room.startDelayTimeout = setTimeout(() => {
       if (room.phase !== 'playing' || room.stoppingRound) return;
       room.timerInterval = setInterval(() => {
@@ -421,7 +422,7 @@ function startRound(room) {
           broadcastRoom(room, 'timer_tick');
         }
       }, 1000);
-    }, 3800);
+    }, revealDelayMs);
   }
 }
 

@@ -9,7 +9,19 @@ const STEALTH_BOT_NAMES = [
   'Lucho_9', 'Fer_C', 'Alejo24', 'Pau_M', 'Javi_S', 'Cata_L',
   'Santi04', 'Isa_M', 'Tati_B', 'pipe_g', 'Gabo_X', 'Meli_V',
   'Rodri_7', 'Caro_N', 'Dieguito', 'Vicky_99', 'Beto_R', 'Luisa_F',
-  'Cris_21', 'Nata_H'
+  'Cris_21', 'Nata_H', 'juanchi_8', 'Mari_14', 'Tomi_Z', 'karen.m',
+  'diegox', 'Lucia_09', 'EstebanR', 'Juli_27', 'manu_ok', 'Pao_18',
+  'Rafa_K', 'Angie_3', 'Bruno_V', 'Clau_12', 'emilio99', 'Gime_S',
+  'Hugo_T', 'Ivanna_L', 'Jero_05', 'Kari_B', 'Leo_16', 'Marce_D',
+  'Nando_4', 'Olga_M', 'Paty_22', 'Quique_7', 'Romi_C', 'Samu_19',
+  'Teo_88', 'Uli_P', 'Vero_15', 'Willy_6', 'Xime_29', 'Yami_L',
+  'Zoe_13', 'adri.v', 'bauti_02', 'coti_94', 'daro_10', 'elena.g',
+  'fede_25', 'gasti_77', 'helen_r', 'iago_31', 'joaco_08', 'kike_55',
+  'lali_17', 'migue_91', 'nacho_03', 'ori_26', 'pepe_44', 'renata_k',
+  'solci_11', 'tobi_64', 'vale.c', 'yago_20', 'abril_97', 'benja_06',
+  'checho_r', 'dulce_28', 'emi_42', 'fran_19', 'guille_5', 'ivan_83',
+  'jime_01', 'lolo_33', 'mica_72', 'noa_14', 'otto_09', 'pili_36',
+  'rochi_50', 'simo_21', 'tina_84', 'vico_12', 'zaira_07', 'alan_95'
 ];
 
 const OFFICIAL_ROOM_CONFIGS = [
@@ -62,12 +74,35 @@ function bindEngineHooks(hooks) {
   engineHooks = { ...engineHooks, ...hooks };
 }
 
-function createStealthBot(existingPlayers = []) {
+function createStealthBot(existingPlayers = [], room = null) {
   const usedNames = new Set(existingPlayers.map((p) => normalizeText(p.name)));
+  const usedAvatars = new Set(existingPlayers.filter((p) => p.isBot).map((p) => p.avatarId));
+
+  // Avoid reusing any bot name currently active in ANY other official room
+  for (const r of rooms.values()) {
+    if (!r || !r.isOfficial || !Array.isArray(r.players)) continue;
+    for (const p of r.players) {
+      if (p && p.isBot && p.name) usedNames.add(normalizeText(p.name));
+    }
+  }
+  // Avoid repeating recently seen bots in this same room (last 16)
+  if (room && Array.isArray(room.recentBotNames)) {
+    room.recentBotNames.forEach((n) => usedNames.add(n));
+  }
+
   const availableNames = STEALTH_BOT_NAMES.filter((n) => !usedNames.has(normalizeText(n)));
   const namePool = availableNames.length ? availableNames : STEALTH_BOT_NAMES;
   const name = namePool[crypto.randomInt(0, namePool.length)];
-  const av = AVATARS[crypto.randomInt(0, AVATARS.length)];
+
+  if (room) {
+    room.recentBotNames = room.recentBotNames || [];
+    room.recentBotNames.push(normalizeText(name));
+    if (room.recentBotNames.length > 16) room.recentBotNames = room.recentBotNames.slice(-16);
+  }
+
+  const avPool = AVATARS.filter((a) => !usedAvatars.has(a.id));
+  const avList = avPool.length ? avPool : AVATARS;
+  const av = avList[crypto.randomInt(0, avList.length)];
   const variant = AVATAR_VARIANTS[crypto.randomInt(0, AVATAR_VARIANTS.length)];
   const botRanks = [
     'Nv. 1 · 🌱 Novato',
@@ -148,7 +183,7 @@ function resetOfficialRoomToLobby(room) {
     p.score = 0;
     p.filledCount = 0;
   });
-  const initialBot = createStealthBot(connectedHumans);
+  const initialBot = createStealthBot(connectedHumans, room);
   room.players = [initialBot, ...connectedHumans];
   room.hostId = initialBot.id;
 
@@ -168,7 +203,7 @@ function reconcileOfficialBotsBeforeStart(room) {
     const needed = targetBots - bots.length;
     for (let i = 0; i < needed; i++) {
       if (room.players.length < 10) {
-        room.players.push(createStealthBot(room.players));
+        room.players.push(createStealthBot(room.players, room));
       }
     }
   } else if (bots.length > targetBots) {
@@ -216,7 +251,7 @@ function startOfficialLobbyCountdown(room) {
       const targetBots = getTargetOfficialBots(connectedHumans.length);
       const currentBots = room.players.filter((p) => p.isBot).length;
       if (currentBots < targetBots && room.players.length < 10) {
-        room.players.push(createStealthBot(room.players));
+        room.players.push(createStealthBot(room.players, room));
         room.extraBotJoinAt = null;
       } else if (currentBots > targetBots) {
         reconcileOfficialBotsBeforeStart(room);
@@ -285,10 +320,30 @@ function initOfficialRooms() {
       officialResetTimeout: null,
       stoppingRound: false,
       resolvingVoteStep: false,
-      cleanupTimeout: null
+      cleanupTimeout: null,
+      recentBotNames: [normalizeText(initialBot.name)]
     };
     rooms.set(cfg.code, room);
   });
+
+  // Gently rotate waiting bots in empty official lobbies every 2 minutes so the same bot
+  // never sits forever in PUB01 / DRAW01
+  if (!initOfficialRooms._rotatorStarted) {
+    initOfficialRooms._rotatorStarted = true;
+    const timer = setInterval(() => {
+      for (const room of rooms.values()) {
+        if (!room || !room.isOfficial || room.phase !== 'lobby') continue;
+        const hasHumans = room.players.some((p) => !p.isBot && p.connected);
+        if (hasHumans) continue;
+        if (crypto.randomInt(0, 100) < 65) {
+          const freshBot = createStealthBot([], room);
+          room.players = [freshBot];
+          room.hostId = freshBot.id;
+        }
+      }
+    }, 120000);
+    if (timer.unref) timer.unref();
+  }
 }
 
 module.exports = {

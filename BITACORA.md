@@ -1,7 +1,7 @@
 # 📓 BITACORA.md — Bitácora Maestra y Guía de Relevo para IA (STOPIX)
 
 > **Última actualización:** 31 de diciembre de 2026  
-> **Versión en producción:** `stopix-v65` (Bots de Adivina con ritmo humano lento, pausas y errores simulados con Deshacer/Redibujar)  
+> **Versión en producción:** `stopix-v66` (Rotación global de 108 identidades de bots + rotación automática en espera + bots Adivina humanos)  
 > **URL en vivo:** https://stopix.fly.dev/  
 > **Panel de estadísticas:** https://stopix.fly.dev/stats (JSON: `/api/analytics`)  
 > **Repositorio GitHub:** https://github.com/ElPapacho/stopix  
